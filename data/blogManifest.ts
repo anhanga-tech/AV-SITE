@@ -3,7 +3,7 @@ import type { PostMeta } from '../types/blog';
 export const BLOG_POST_MANIFEST: PostMeta[] = [
   {
     "title": "Primeiro cruzeiro: quanto custa, como funciona e o que levar",
-    "excerpt": "Preços oficiais da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar na mala. Um guia para quem vai fazer o primeiro cruzeiro no Brasil.",
+    "excerpt": "Exemplos datados da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar. Um guia para o primeiro cruzeiro no Brasil.",
     "date": "2026-12-07",
     "author": "felipe-william",
     "category": "Cruzeiros",
@@ -26,11 +26,11 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       "dicas-de-viagem"
     ],
     "seoTitle": "Quanto custa um cruzeiro: guia 2026/27",
-    "seoDescription": "Quanto custa um cruzeiro na temporada 2026/2027: preços oficiais da Costa, taxas, o que está incluso, o que levar e dicas para o primeiro cruzeiro.",
+    "seoDescription": "Quanto custa um cruzeiro na temporada 2026/2027: exemplos datados da Costa, taxas, o que está incluso, o que levar e dicas para o primeiro cruzeiro.",
     "faq": [
       {
         "question": "Quanto custa um cruzeiro na temporada brasileira 2026/2027?",
-        "answer": "No site da Costa, em 13/11/2026, o minicruzeiro de 4 dias no Costa Diadema saindo de Santos aparecia a partir de R$ 1.999 por pessoa, e o roteiro de 8 dias até Buenos Aires e Montevidéu custava R$ 3.981 por pessoa na saída de fevereiro de 2027, com tarifas marítimas, taxas de serviço e portuárias inclusas. Preço consultado em 13/11/2026, pode mudar: ele varia por data, cabine e número de hóspedes."
+        "answer": "Depende da data, da cabine e da tarifa. Exemplos no site da Costa em 30/11/2026, no Costa Diadema saindo de Santos, cabine interna para 2 adultos: 8 dias a partir de 7/2/2027, no Carnaval, R$ 10.230 no total (R$ 5.115 por pessoa); 8 dias no Natal, a partir de 20/12/2026, R$ 12.827 no total (R$ 6.413 por pessoa). Taxas de serviço e portuárias inclusas. Valores sujeitos a disponibilidade, podem mudar."
       },
       {
         "question": "Como funciona um cruzeiro para quem nunca fez?",
@@ -38,7 +38,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Cruzeiro é tudo incluso?",
-        "answer": "Não. Na Costa, o preço cobre cabine, quatro refeições por dia, entretenimento, piscinas e academia. Bebidas, excursões, internet, restaurantes temáticos, spa, room service e atendimento médico são cobrados à parte. Mesmo a tarifa All Inclusive, que traz bebidas, não cobre excursões, internet ou spa, salvo se a tarifa disser o contrário."
+        "answer": "Não. Na Costa, o preço cobre cabine, quatro refeições por dia, entretenimento, piscinas e academia. Bebidas, excursões, internet, restaurantes temáticos, spa, room service e atendimento médico são cobrados à parte, salvo se a tarifa disser o contrário. A tarifa My Cruise & My Drinks acrescenta um pacote de bebidas."
       },
       {
         "question": "Preciso pagar gorjeta no cruzeiro?",
@@ -50,19 +50,19 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Que documento preciso para embarcar em um cruzeiro?",
-        "answer": "Na Costa, em cruzeiro só pelo Brasil, vale o RG emitido há menos de 10 anos ou outro documento oficial com foto, como a CNH. Em roteiros que passam pela Argentina ou pelo Uruguai, a Costa exige RG original em bom estado, emitido há menos de 10 anos, ou passaporte válido. CNH e carteiras funcionais não valem."
+        "answer": "Na Costa, em cruzeiro só pelo Brasil, adultos podem usar o RG expedido há menos de 10 anos ou outro documento oficial original com foto, como a CNH. Em roteiros para o Mercosul, como Argentina e Uruguai, a regra é RG físico, original, em bom estado e expedido há menos de 10 anos (o contrato cita o RG na cor verde, da Secretaria de Segurança Pública), ou passaporte válido. CNH, carteiras funcionais e documentos digitais não valem."
       },
       {
         "question": "O que levar no cruzeiro?",
-        "answer": "Roupas leves, trajes de banho, chinelo e tênis, uma roupa mais arrumada para a noite, remédios de uso contínuo para a viagem inteira, protetor solar, itens de higiene, carregadores, documentos originais e um cartão de crédito para a conta de bordo. Não leve bebidas nem aparelhos como ferro de passar, chaleira ou secador de cabelo: a Costa proíbe."
+        "answer": "Roupas leves, trajes de banho, chinelo e tênis, uma roupa mais arrumada para a noite, remédios de uso contínuo para a viagem inteira, protetor solar, itens de higiene, carregadores, documentos originais e um cartão de crédito para a conta de bordo. Deixe em casa bebidas, ferro de passar, chaleira, aquecedor de cabelo e drone: a Costa proíbe."
       },
       {
         "question": "Cruzeiro vale a pena para quem nunca foi?",
-        "answer": "Na pesquisa FGV e CLIA no Brasil sobre a temporada 2025/2026, 98,5% dos cruzeiristas disseram que a viagem atendeu ou superou as expectativas e 91,7% pretendem fazer outro cruzeiro. Para testar, um minicruzeiro de 3 ou 4 noites é o caminho mais curto."
+        "answer": "No estudo da FGV com a CLIA sobre a temporada 2025/2026 no Brasil, 98,5% disseram que o cruzeiro atendeu ou superou as expectativas e 91,7% pretendem fazer outro. Para testar, um roteiro curto saindo de um porto perto de casa é um bom começo."
       }
     ],
     "slug": "primeiro-cruzeiro",
-    "readingTime": "14 min de leitura",
+    "readingTime": "13 min de leitura",
     "faqMissingFromBody": true
   },
   {

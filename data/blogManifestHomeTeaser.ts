@@ -7,7 +7,7 @@ export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
   {
     "slug": "primeiro-cruzeiro",
     "title": "Primeiro cruzeiro: quanto custa, como funciona e o que levar",
-    "excerpt": "Preços oficiais da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar na mala. Um guia para quem vai fazer o primeiro cruzeiro no Brasil.",
+    "excerpt": "Exemplos datados da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar. Um guia para o primeiro cruzeiro no Brasil.",
     "date": "2026-12-07",
     "category": "Cruzeiros",
     "author": "felipe-william",
