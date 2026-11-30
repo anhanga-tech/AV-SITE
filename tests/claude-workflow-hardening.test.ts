@@ -183,3 +183,13 @@ test('claude-review keeps the settings required to actually publish its findings
   assert.match(reviewBlock, /use_sticky_comment:\s*true/, 'claude-review must post one consolidated comment per push, not one per commit');
   assert.match(reviewBlock, /classify_inline_comments:\s*true/, 'claude-review must filter test/probe comments before posting inline');
 });
+
+test('claude-review aceita os bots de push conhecidos (cursor e openbotgit)', async () => {
+    const workflow = await readFile(new URL('../.github/workflows/claude.yml', import.meta.url), 'utf8');
+    const match = workflow.match(/^\s*allowed_bots:\s*(.+)$/m);
+    assert.ok(match, 'claude-review deve declarar allowed_bots');
+    const bots = match[1].split(',').map((b) => b.trim());
+    assert.ok(bots.includes('cursor'));
+    assert.ok(bots.includes('openbotgit'), 'push do Dev · AV-SITE (openbotgit[bot]) derrubava o check');
+    assert.ok(!bots.includes('*'), 'não liberar qualquer bot');
+});
