@@ -32,13 +32,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The action's own PR-diff step needs the base commit reachable to
-          # compute the changed-file set locally; a shallow checkout (the
-          # default) forces it onto a GitHub-API changed-files fallback.
-          # This doesn't fix the separate "Scan could not complete" failures
-          # (root-caused to an intermittent CLI stdout-truncation-on-exit race
-          # upstream, filed as millionco/react-doctor#1242), but it's a
-          # correctness improvement in its own right and worth keeping.
           fetch-depth: 0
 
       - uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
