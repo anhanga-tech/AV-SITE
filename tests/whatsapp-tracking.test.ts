@@ -433,3 +433,39 @@ test('getTrackingDataObject preserva vírgulas em valores do cookie de atribuiç
         },
     );
 });
+
+// --- landing_channel: evidência de orgânico real para o CRM ----------------
+
+import { classifyLandingChannel } from '../utils/whatsapp.ts';
+
+test('classifyLandingChannel marca orgânico só para buscador sem campanha', () => {
+    assert.equal(classifyLandingChannel('https://www.google.com.br/', 'www.anhanga.tur.br', false), 'organic_search');
+    assert.equal(classifyLandingChannel('https://www.bing.com/search?q=x', 'www.anhanga.tur.br', false), 'organic_search');
+    assert.equal(classifyLandingChannel('https://duckduckgo.com/', 'www.anhanga.tur.br', false), 'organic_search');
+});
+
+test('classifyLandingChannel não marca orgânico com campanha, acesso direto ou outro site', () => {
+    // Anúncio do Google: referrer de buscador, mas com UTM/gclid na URL.
+    assert.equal(classifyLandingChannel('https://www.google.com/', 'www.anhanga.tur.br', true), 'unknown');
+    // Direto, sem referência.
+    assert.equal(classifyLandingChannel('', 'www.anhanga.tur.br', false), 'unknown');
+    assert.equal(classifyLandingChannel('https://exemplo.com.br/post', 'www.anhanga.tur.br', false), 'unknown');
+    assert.equal(classifyLandingChannel('not a url', 'www.anhanga.tur.br', false), 'unknown');
+});
+
+test('classifyLandingChannel mantém o landing em navegação interna', () => {
+    assert.equal(classifyLandingChannel('https://www.anhanga.tur.br/blog/', 'www.anhanga.tur.br', false), null);
+});
+
+test('classifyLandingChannel não trata Gmail, Docs ou domínio parecido como buscador', () => {
+    for (const ref of ['https://mail.google.com/', 'https://docs.google.com/document/d/x', 'https://google.evil.com/', 'https://ads.google.com/']) {
+        assert.equal(classifyLandingChannel(ref, 'www.anhanga.tur.br', false), 'unknown', ref);
+    }
+});
+
+test('classifyLandingChannel mantém o landing em reload e voltar/avançar (UTM pendente some no reload)', () => {
+    // Anúncio sem consentimento: o reload perde __anhangaPendingAttribution mas mantém o referrer do Google.
+    assert.equal(classifyLandingChannel('https://www.google.com/', 'www.anhanga.tur.br', false, 'reload'), null);
+    assert.equal(classifyLandingChannel('https://www.google.com/', 'www.anhanga.tur.br', false, 'back_forward'), null);
+    assert.equal(classifyLandingChannel('https://www.google.com/', 'www.anhanga.tur.br', false, 'navigate'), 'organic_search');
+});

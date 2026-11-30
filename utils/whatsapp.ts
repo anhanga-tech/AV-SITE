@@ -10,6 +10,13 @@
 import { useEffect, useMemo } from 'react';
 import { isSafeTrackingValue } from './piiRedaction';
 import { hasRegisteredAdsConsent } from '../lib/consent';
+import {
+    isSearchEngineHost,
+    LANDING_CHANNEL_KEY,
+    ORGANIC_SEARCH_CHANNEL,
+    UNKNOWN_CHANNEL,
+    type LandingChannel,
+} from '../lib/landing-channel';
 
 const TRACKING_PARAMS = [
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
@@ -32,6 +39,76 @@ function dropUnconsentedMarketing(trackingData: TrackingData): void {
     for (const key of Object.keys(trackingData)) {
         if (isMarketingKey(key)) delete trackingData[key];
     }
+}
+
+// Real organic evidence for the CRM: see lib/landing-channel.ts. Resolved once
+// per page load, on the landing.
+let landingChannelResolved = false;
+
+function getNavigationType(): string {
+    try {
+        const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+        return entry?.type ?? 'navigate';
+    } catch {
+        return 'navigate';
+    }
+}
+
+function hasPendingAttribution(): boolean {
+    if (typeof window === 'undefined') return false;
+    const pending = window.__anhangaPendingAttribution;
+    return !!pending && Object.values(pending).some(Boolean);
+}
+
+/**
+ * Classifies a landing for the CRM's source/medium. Returns null for a reload or
+ * internal navigation (same host), which must keep what the landing recorded.
+ */
+export function classifyLandingChannel(
+    referrer: string,
+    currentHost: string,
+    hasCampaign: boolean,
+    navigationType = 'navigate',
+): LandingChannel | null {
+    let referrerHost: string;
+    try {
+        referrerHost = referrer ? new URL(referrer).hostname : '';
+    } catch {
+        referrerHost = '';
+    }
+    // A reload or history navigation keeps document.referrer but not the
+    // campaign evidence (index.html moves unconsented UTMs into memory only),
+    // so it is never a new landing.
+    if (navigationType === 'reload' || navigationType === 'back_forward') return null;
+    if (referrerHost && referrerHost === currentHost) return null;
+    if (!hasCampaign && isSearchEngineHost(referrerHost)) return ORGANIC_SEARCH_CHANNEL;
+    return UNKNOWN_CHANNEL;
+}
+
+/**
+ * Records `landing_channel=organic_search` on an organic landing and removes it
+ * on any other new landing. Returns true when it removed a stored value, so the
+ * caller persists even an otherwise empty object over the 30-day cookie.
+ */
+function resolveLandingChannel(trackingData: TrackingData, campaignInUrl: boolean): boolean {
+    if (landingChannelResolved || typeof document === 'undefined') return false;
+    landingChannelResolved = true;
+
+    const channel = classifyLandingChannel(
+        document.referrer,
+        window.location.hostname,
+        campaignInUrl || hasPendingAttribution(),
+        getNavigationType(),
+    );
+    if (channel === ORGANIC_SEARCH_CHANNEL) {
+        trackingData[LANDING_CHANNEL_KEY] = channel;
+        return false;
+    }
+    if (channel === UNKNOWN_CHANNEL && LANDING_CHANNEL_KEY in trackingData) {
+        delete trackingData[LANDING_CHANNEL_KEY];
+        return true;
+    }
+    return false;
 }
 
 function mergePendingAttribution(trackingData: TrackingData): void {
@@ -330,11 +407,12 @@ const captureTrackingDataObject = (): TrackingData | null => {
     mergeCookieTrackingData(trackingData);
     mergeStoredTrackingData(trackingData);
     const foundInUrl = mergeUrlTrackingData(trackingData, urlParams);
+    const landingCleared = resolveLandingChannel(trackingData, foundInUrl);
     mergePendingAttribution(trackingData);
     const { cid, sid } = mergeAnalyticsTrackingData(trackingData);
     dropUnconsentedMarketing(trackingData);
 
-    if (foundInUrl || cid || sid || Object.keys(trackingData).length > 0) {
+    if (foundInUrl || cid || sid || landingCleared || Object.keys(trackingData).length > 0) {
         return persistTrackingData(trackingData);
     }
 
