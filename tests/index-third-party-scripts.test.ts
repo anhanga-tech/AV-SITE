@@ -389,3 +389,31 @@ test('index.html tem listener anhanga:revoke-consent com reload', () => {
   const reloadIdx = indexHtml.indexOf('reloadAfterZarazFlush()', revokeIdx);
   assert.ok(reloadIdx > revokeIdx, 'reload (via reloadAfterZarazFlush) deve ocorrer após revoke-consent');
 });
+
+test('Traks só injeta o coletor em host de produção (prévias *.pages.dev ficam de fora)', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const headHtml = getHeadHtml(indexHtml);
+  const scripts = [...headHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const traksScript = scripts.find((s) => s.includes('analytics-collect.anhanga.tur.br/t.js'));
+  assert.ok(traksScript, 'bloco do gate do Traks deve existir');
+
+  const injects = (hostname: string): boolean => {
+    const appended: string[] = [];
+    const document = {
+      readyState: 'complete',
+      createElement: () => ({ setAttribute() {}, src: '', async: true }),
+      head: { appendChild: (el: { src: string }) => appended.push(el.src) },
+      addEventListener() {},
+    };
+    const window: Record<string, unknown> = {};
+    runInNewContext(traksScript, { window, document, location: { hostname } });
+    return appended.some((src) => src.includes('analytics-collect.anhanga.tur.br/t.js'));
+  };
+
+  assert.equal(injects('www.anhanga.tur.br'), true);
+  assert.equal(injects('anhanga.tur.br'), true);
+  assert.equal(injects('c5bac933.av-site-8ex.pages.dev'), false, 'prévia do Pages não carrega o coletor');
+  assert.equal(injects('dev-x.av-site-8ex.pages.dev'), false);
+  assert.equal(injects('localhost'), false);
+  assert.equal(injects('anhanga.tur.br.evil.com'), false);
+});

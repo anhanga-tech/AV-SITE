@@ -182,7 +182,8 @@
       (window.traks.q = window.traks.q || []).push(arguments);
     };
     // Não carregar o coletor do Traks em ambientes não-produtivos (dev local +
-    // Playwright/CI em 127.0.0.1) — mesmo gate de host do GTM/Mautic mais abaixo:
+    // Playwright/CI em 127.0.0.1 + prévias *.pages.dev do Cloudflare Pages, onde
+    // o coletor responde 403 e só gera ruído) — mesmo gate de host do GTM/Mautic mais abaixo:
     // sem isso, cliques/submits de teste poluem quote_request/whatsapp_click/
     // page_not_found de produção. O stub acima continua definido para não
     // quebrar trackTraks() — os eventos só ficam enfileirados em window.traks.q
@@ -190,6 +191,7 @@
     (function () {
       var h = location.hostname;
       if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === '0.0.0.0' || h.endsWith('.local') || h.endsWith('.test')) return;
+      if (h !== 'anhanga.tur.br' && !h.endsWith('.anhanga.tur.br')) return;
       var injectTraks = function () {
         var script = document.createElement('script');
         // async = false (não .defer, que scripts criados via createElement ignoram)
