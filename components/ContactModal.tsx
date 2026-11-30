@@ -20,11 +20,13 @@ const ContactModal: React.FC = () => {
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const previousBodyOverflow = useRef<string>('');
 
-    const { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, reset, prefillTripDetails, honeypotProps } =
+    const { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, reset, prefillTripDetails, honeypotProps, restartAntiBotTimer } =
         useContactForm(options);
 
     const prefillRef = useRef(prefillTripDetails);
     useEffect(() => { prefillRef.current = prefillTripDetails; });
+    const restartTimerRef = useRef(restartAntiBotTimer);
+    useEffect(() => { restartTimerRef.current = restartAntiBotTimer; });
 
     const close = useCallback(() => {
         setIsOpen(false);
@@ -39,6 +41,9 @@ const ContactModal: React.FC = () => {
             const detail = (event as CustomEvent<ContactModalOptions>).detail ?? {};
             setOptions(detail);
             prefillRef.current(detail.tripDetails);
+            // The modal is mounted app-wide: time the anti-bot signal from the
+            // moment it opens, not from page load.
+            restartTimerRef.current();
             setIsOpen(true);
         };
 

@@ -17,7 +17,9 @@
  */
 import { buildCorsHeaders, buildJsonResponse, buildRateLimitHeaders, createRequestId, getClientIP, readJsonBodyWithLimit } from './network';
 import { checkRateLimit } from './rate-limit';
-import { detectBot } from './bot-detection';
+import { detectBot, ELAPSED_TIME_FIELD } from './bot-detection';
+import { recordBotRejection } from './bot-rejection-log';
+import { getRedisClient } from './redis-client';
 import { logger } from './logger';
 
 // Default error pattern, overridable per handler via `errorPattern` (e.g. Odoo
@@ -335,7 +337,16 @@ export function createSubmitHandler<TData, TPayload = unknown>(
         // signals fail open — see lib/bot-detection).
         const botCheck = detectBot(rawBody);
         if (botCheck.bot) {
-            logger.warn(options.logScope, { requestId, stage: 'bot_rejected', reason: botCheck.reason });
+            const elapsed = (rawBody as Record<string, unknown> | null)?.[ELAPSED_TIME_FIELD];
+            const elapsedMs = typeof elapsed === 'number' && Number.isFinite(elapsed) ? Math.round(elapsed) : null;
+            logger.warn(options.logScope, { requestId, stage: 'bot_rejected', reason: botCheck.reason, elapsedMs });
+            await recordBotRejection(await getRedisClient().catch(() => null), {
+                requestId,
+                form: options.logScope,
+                reason: botCheck.reason,
+                elapsedMs,
+                at: new Date().toISOString(),
+            });
             return buildJsonResponse(
                 {
                     ok: true,

@@ -8,8 +8,9 @@ import { HONEYPOT_FIELD, ELAPSED_TIME_FIELD } from '../lib/bot-detection';
  * hidden `<input>`, and merges `getAntiBotFields()` into its POST body. That
  * ships two zero-friction signals to the `submit-*` handlers:
  *  - the honeypot value (empty for humans; a blind form-filler populates it)
- *  - `elapsedMs`, the client-measured time since mount, so implausibly fast
- *    submits are visible without any cross-clock comparison.
+ *  - `elapsedMs`, the client-measured time since the form was shown (the last
+ *    `restartTimer()` call, or mount when the form never calls it), so
+ *    implausibly fast submits are visible without any cross-clock comparison.
  *
  * The hidden input stays in the layout (off-screen, not `display:none`) so naive
  * bots still "see" it, while `tabIndex=-1` / `aria-hidden` / `autoComplete=off`
@@ -46,6 +47,12 @@ export interface UseAntiBotResult {
     getAntiBotFields: () => AntiBotFields;
     /** Props for the hidden honeypot `<input>` the form must render. */
     honeypotProps: HoneypotProps;
+    /**
+     * Restarts the elapsed-time clock. Forms mounted long before they are shown
+     * (the app-wide contact modal, a collapsed inline CTA) call it when they
+     * open, so the timing signal measures the form, not the page visit.
+     */
+    restartTimer: () => void;
 }
 
 export function useAntiBot(): UseAntiBotResult {
@@ -54,12 +61,18 @@ export function useAntiBot(): UseAntiBotResult {
     // stable across re-renders.
     const [renderedAt] = useState(() => Date.now());
     const honeypotRef = useRef<HTMLInputElement | null>(null);
+    const shownAtRef = useRef<number | null>(null);
+
+    const restartTimer = useCallback(() => {
+        shownAtRef.current = Date.now();
+    }, []);
 
     const getAntiBotFields = useCallback((): AntiBotFields => ({
         [HONEYPOT_FIELD]: honeypotRef.current?.value ?? '',
-        // Elapsed computed here (submit time − mount time), both on the client, so
-        // the wire value carries no absolute timestamp and no clock-skew exposure.
-        [ELAPSED_TIME_FIELD]: Date.now() - renderedAt,
+        // Elapsed computed here (submit time − shown/mount time), both on the
+        // client, so the wire value carries no absolute timestamp and no
+        // clock-skew exposure.
+        [ELAPSED_TIME_FIELD]: Date.now() - (shownAtRef.current ?? renderedAt),
     }), [renderedAt]);
 
     const honeypotProps: HoneypotProps = {
@@ -72,5 +85,5 @@ export function useAntiBot(): UseAntiBotResult {
         style: HIDDEN_STYLE,
     };
 
-    return { getAntiBotFields, honeypotProps };
+    return { getAntiBotFields, honeypotProps, restartTimer };
 }

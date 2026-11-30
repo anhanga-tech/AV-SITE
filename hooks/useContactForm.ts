@@ -71,7 +71,7 @@ function pushContactDataLayerEvent(
 }
 
 export function useContactForm(options: ContactModalOptions = {}) {
-    const { getAntiBotFields, honeypotProps } = useAntiBot();
+    const { getAntiBotFields, honeypotProps, restartTimer: restartAntiBotTimer } = useAntiBot();
     const [fields, setFieldsState] = useState<ContactFormFields>(EMPTY_FIELDS);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const isLocallySubmitting = useRef(false);
@@ -384,5 +384,5 @@ export function useContactForm(options: ContactModalOptions = {}) {
         [fields, options.askTripDetails, options.destination, options.message, options.source, getAntiBotFields, formId],
     );
 
-    return { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, reset, prefillTripDetails, honeypotProps };
+    return { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, reset, prefillTripDetails, honeypotProps, restartAntiBotTimer };
 }
