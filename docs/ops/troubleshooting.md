@@ -91,6 +91,14 @@ pnpm install
 - Verifique `vite.config.ts` - o `base` deve estar correto
 - Verifique se os componentes usam `import.meta.env.BASE_URL` para assets
 
+### Formulário respondeu "enviado" (200) mas o lead não está no Odoo
+
+Os formulários `submit-*` descartam em silêncio o envio que parece de robô: campo isca (`honeypot`) preenchido ou envio menos de 2,5 s depois de a página carregar (`lib/bot-detection.ts`). A resposta é igual à de sucesso, de propósito.
+
+Cada descarte fica registrado por 7 dias no Redis (Upstash) com a chave `bot-rejected:<requestId>`, onde `requestId` é o que veio na resposta do formulário. O valor traz `form`, `reason` (`honeypot` ou `timing`), `elapsedMs` e `at`, sem dado pessoal (`lib/bot-rejection-log.ts`). Para conferir, abra o console do Upstash e faça `GET bot-rejected:<requestId>`. Se a chave existir, o envio foi descartado pela proteção. Se não existir, o resultado é **inconclusivo**: a gravação é de melhor esforço (falha do Redis não muda a resposta) e expira em 7 dias. Nesse caso, procure o log `bot_rejected` com o mesmo `requestId` (só aparece no tail ao vivo das Functions) antes de investigar Odoo ou consentimento.
+
+Em teste automatizado, espere pelo menos 3 s entre carregar a página e enviar.
+
 ## 📋 Checklist de Verificação
 
 Antes de reportar um problema, verifique:
