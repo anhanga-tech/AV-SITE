@@ -46,8 +46,23 @@ test('resolveSourceMedium — whatsapp signal → WhatsApp/organic (19/8)', () =
     assert.deepEqual(resolveSourceMedium(EMPTY_UTMS, 'whatsapp'), { source_id: 19, medium_id: 8 });
 });
 
-test('resolveSourceMedium — default → Site/organic (15/8)', () => {
+test('resolveSourceMedium — utm_medium=organic → Site/organic (15/8)', () => {
     assert.deepEqual(resolveSourceMedium(utms({ utm_source: 'google', utm_medium: 'organic' }), null), { source_id: 15, medium_id: 8 });
+});
+
+test('resolveSourceMedium — landing de buscador sem UTM → Site/organic (15/8)', () => {
+    assert.deepEqual(resolveSourceMedium(EMPTY_UTMS, null, 'organic_search'), { source_id: 15, medium_id: 8 });
+});
+
+test('resolveSourceMedium — origem desconhecida (direto, sem UTM) → Site sem meio, nunca orgânico', () => {
+    assert.deepEqual(resolveSourceMedium(EMPTY_UTMS, null), { source_id: 15 });
+    assert.deepEqual(resolveSourceMedium(EMPTY_UTMS, null, 'unknown'), { source_id: 15 });
+});
+
+test('resolveSourceMedium — UTM fora da tabela (auditoria/teste) → Site sem meio, não orgânico', () => {
+    assert.deepEqual(resolveSourceMedium(utms({ utm_source: 'auditoria', utm_medium: 'teste' }), null), { source_id: 15 });
+    // Campanha explícita vence um landing de buscador.
+    assert.deepEqual(resolveSourceMedium(utms({ utm_source: 'auditoria', utm_medium: 'teste' }), null, 'organic_search'), { source_id: 15 });
 });
 
 // --- buildPartnerFields ------------------------------------------------------
@@ -126,6 +141,28 @@ test('buildLeadFields — opportunity shape with partner_id and resolved source/
     assert.equal(fields.medium_id, 7);
     assert.match(String(fields.description), /<li>BANT: Need: X<\/li>/);
     assert.match(String(fields.description), /<li>Destino: Orlando<\/li>/);
+});
+
+test('buildLeadFields — origem e meio fora da tabela ficam na descrição e sem medium_id', () => {
+    const fields = buildLeadFields(baseInput({ utms: utms({ utm_source: 'auditoria', utm_medium: 'teste', utm_campaign: 'c1' }) }), 7);
+    assert.equal(fields.source_id, 15);
+    assert.equal('medium_id' in fields, false);
+    assert.match(String(fields.description), /<li>utm_source: auditoria<\/li>/);
+    assert.match(String(fields.description), /<li>utm_medium: teste<\/li>/);
+});
+
+test('buildLeadFields — sem atribuição nenhuma não marca orgânico', () => {
+    const fields = buildLeadFields(baseInput({ utms: EMPTY_UTMS }), 7);
+    assert.equal(fields.source_id, 15);
+    assert.equal('medium_id' in fields, false);
+});
+
+test('buildLeadFields — landing de buscador (tracking.extras) mantém orgânico', () => {
+    const fields = buildLeadFields(
+        baseInput({ utms: EMPTY_UTMS, tracking: { ...EMPTY_UTMS, extras: { landing_channel: 'organic_search' } } }),
+        7,
+    );
+    assert.equal(fields.medium_id, 8);
 });
 
 test('buildLeadFields — grava destination no campo estruturado x_destino', () => {

@@ -219,7 +219,8 @@ test('submit-lead upserts a partner and creates a linked crm.lead opportunity', 
     assert.equal(lead.type, 'opportunity');
     assert.equal(lead.email_from, 'felipe@example.com');
     assert.equal(lead.source_id, 15); // sem recibo de medição, UTM/gclid não entram
-    assert.equal(lead.medium_id, 8);
+    // Origem desconhecida não vira orgânico: o meio fica vazio no Odoo.
+    assert.equal('medium_id' in lead, false);
     assert.doesNotMatch(String(lead.description), /gclid-1/);
     assert.match(String(lead.name), /^Lead Site — Felipe William \(Rio de Janeiro\)$/);
 });

@@ -26,7 +26,15 @@ import {
 // utm.source / utm.medium record IDs (see contract §3, validated against instance).
 const SOURCE = { referral: 8, googleAds: 17, metaAds: 18, quiz: 16, whatsapp: 19, site: 15 } as const;
 const MEDIUM = { indicacao: 6, cpc: 7, organic: 8 } as const;
-const DEFAULT_SOURCE_MEDIUM = { source_id: SOURCE.site, medium_id: MEDIUM.organic } as const;
+
+/**
+ * Landing classification the browser records when the visit arrived from a
+ * search engine without campaign parameters (utils/whatsapp.ts). It is the only
+ * evidence of real organic traffic the site has: without it, an unknown origin
+ * stays unknown instead of being booked as organic.
+ */
+export const LANDING_CHANNEL_KEY = 'landing_channel';
+export const ORGANIC_SEARCH_CHANNEL = 'organic_search';
 
 // res.partner.category "Tipo de Contato" tags. Intake only ever sets Lead;
 // Cliente/Fornecedor derive from Odoo's native ranks (customer_rank/supplier_rank).
@@ -98,14 +106,22 @@ export interface OdooLeadInput {
 
 export interface SourceMedium {
     source_id: number;
-    medium_id: number;
+    /** Absent when the medium is unknown: Odoo keeps the field empty. */
+    medium_id?: number;
 }
 
 /**
  * Resolves utm/origin signals to Odoo source/medium IDs (contract §3, first match
- * wins). Default is the safe Site/organic pair.
+ * wins). Organic only with evidence: `utm_medium=organic`, or a search-engine
+ * landing without campaign parameters. Anything else (direct visit, campaign
+ * parameters outside the table, or parameters dropped for lack of ads consent)
+ * is Site with no medium, never organic by default.
  */
-export function resolveSourceMedium(utms: LeadUtms, signal: OriginSignal): SourceMedium {
+export function resolveSourceMedium(
+    utms: LeadUtms,
+    signal: OriginSignal,
+    landingChannel?: string | null,
+): SourceMedium {
     if (signal === 'referral') return { source_id: SOURCE.referral, medium_id: MEDIUM.indicacao };
 
     const source = (utms.utm_source ?? '').toLowerCase();
@@ -117,7 +133,12 @@ export function resolveSourceMedium(utms: LeadUtms, signal: OriginSignal): Sourc
     if (signal === 'quiz') return { source_id: SOURCE.quiz, medium_id: MEDIUM.organic };
     if (signal === 'whatsapp') return { source_id: SOURCE.whatsapp, medium_id: MEDIUM.organic };
 
-    return { ...DEFAULT_SOURCE_MEDIUM };
+    if (medium === 'organic') return { source_id: SOURCE.site, medium_id: MEDIUM.organic };
+    if (!source && !medium && landingChannel === ORGANIC_SEARCH_CHANNEL) {
+        return { source_id: SOURCE.site, medium_id: MEDIUM.organic };
+    }
+
+    return { source_id: SOURCE.site };
 }
 
 function fullName(firstName: string, lastName: string): string {
@@ -185,8 +206,12 @@ function buildDescriptionHtml(input: OdooLeadInput, idempotencyKey?: string): st
     push('fbc', t?.fbc);
     push('GA cid', t?.cid);
     push('GA sid', t?.sid);
-    // utm_campaign is deliberately omitted here — it's resolved to the native
+    // utm_source/utm_medium go here as given: source_id/medium_id only hold the
+    // fixed contract table, so a value outside it would otherwise be lost.
+    // utm_campaign is deliberately omitted — it's resolved to the native
     // crm.lead.campaign_id (utm.campaign) upstream in odoo-submit-handler.ts.
+    push('utm_source', input.utms.utm_source);
+    push('utm_medium', input.utms.utm_medium);
     push('utm_term', input.utms.utm_term);
     push('utm_content', input.utms.utm_content);
     push(IDEMPOTENCY_KEY_LABEL, idempotencyKey);
@@ -219,7 +244,11 @@ export function buildLeadFields(
 ): Record<string, unknown> {
     const name = fullName(input.firstName, input.lastName);
     const title = input.destination ? `Lead Site — ${name} (${input.destination})` : `Lead Site — ${name}`;
-    const { source_id, medium_id } = resolveSourceMedium(input.utms, input.originSignal);
+    const { source_id, medium_id } = resolveSourceMedium(
+        input.utms,
+        input.originSignal,
+        input.tracking?.extras?.[LANDING_CHANNEL_KEY],
+    );
 
     const fields: Record<string, unknown> = {
         name: title,
@@ -229,8 +258,8 @@ export function buildLeadFields(
         partner_id: partnerId,
         contact_name: name,
         source_id,
-        medium_id,
     };
+    if (medium_id !== undefined) fields.medium_id = medium_id;
 
     if (input.email) fields.email_from = input.email;
     if (input.phone) fields.phone = input.phone;

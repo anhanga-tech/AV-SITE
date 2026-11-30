@@ -158,6 +158,48 @@ test('still creates the lead when campaign resolution fails (non-essential enric
     assert.equal('campaign_id' in lead, false);
 });
 
+test('UTM fora da tabela com recibo de medição: campanha no campaign_id, origem e meio na descrição, sem orgânico', async () => {
+    setOdooEnv();
+    const mock = createOdooMock({ existingCampaignId: 11 });
+    global.fetch = mock.fetch;
+
+    const res = await handler(buildRequest(await withAdsReceipt(validBody({
+        utms: { utm_source: 'auditoria', utm_medium: 'teste', utm_campaign: 'teste-form-a1' },
+    }))));
+    assert.equal(res.status, 200);
+
+    const lead = mock.leadFields()!;
+    assert.equal(lead.campaign_id, 11);
+    assert.equal(lead.source_id, 15);
+    assert.equal('medium_id' in lead, false);
+    assert.match(String(lead.description), /<li>utm_source: auditoria<\/li>/);
+    assert.match(String(lead.description), /<li>utm_medium: teste<\/li>/);
+});
+
+test('acesso direto sem atribuição não vira Site/organic', async () => {
+    setOdooEnv();
+    const mock = createOdooMock();
+    global.fetch = mock.fetch;
+
+    const res = await handler(buildRequest(validBody({ utms: {} })));
+    assert.equal(res.status, 200);
+
+    const lead = mock.leadFields()!;
+    assert.equal(lead.source_id, 15);
+    assert.equal('medium_id' in lead, false);
+});
+
+test('landing de buscador sem UTM continua Site/organic', async () => {
+    setOdooEnv();
+    const mock = createOdooMock();
+    global.fetch = mock.fetch;
+
+    const res = await handler(buildRequest(validBody({ utms: {}, tracking: { landing_channel: 'organic_search' } })));
+    assert.equal(res.status, 200);
+
+    assert.equal(mock.leadFields()!.medium_id, 8);
+});
+
 test('omits campaign_id when utm_campaign is absent', async () => {
     setOdooEnv();
     const mock = createOdooMock();

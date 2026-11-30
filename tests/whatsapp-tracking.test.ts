@@ -433,3 +433,26 @@ test('getTrackingDataObject preserva vírgulas em valores do cookie de atribuiç
         },
     );
 });
+
+// --- landing_channel: evidência de orgânico real para o CRM ----------------
+
+import { classifyLandingChannel } from '../utils/whatsapp.ts';
+
+test('classifyLandingChannel marca orgânico só para buscador sem campanha', () => {
+    assert.equal(classifyLandingChannel('https://www.google.com.br/', 'www.anhanga.tur.br', false), 'organic_search');
+    assert.equal(classifyLandingChannel('https://www.bing.com/search?q=x', 'www.anhanga.tur.br', false), 'organic_search');
+    assert.equal(classifyLandingChannel('https://duckduckgo.com/', 'www.anhanga.tur.br', false), 'organic_search');
+});
+
+test('classifyLandingChannel não marca orgânico com campanha, acesso direto ou outro site', () => {
+    // Anúncio do Google: referrer de buscador, mas com UTM/gclid na URL.
+    assert.equal(classifyLandingChannel('https://www.google.com/', 'www.anhanga.tur.br', true), 'unknown');
+    // Direto, sem referência.
+    assert.equal(classifyLandingChannel('', 'www.anhanga.tur.br', false), 'unknown');
+    assert.equal(classifyLandingChannel('https://exemplo.com.br/post', 'www.anhanga.tur.br', false), 'unknown');
+    assert.equal(classifyLandingChannel('not a url', 'www.anhanga.tur.br', false), 'unknown');
+});
+
+test('classifyLandingChannel mantém o landing em navegação interna', () => {
+    assert.equal(classifyLandingChannel('https://www.anhanga.tur.br/blog/', 'www.anhanga.tur.br', false), null);
+});

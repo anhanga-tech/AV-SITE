@@ -34,6 +34,66 @@ function dropUnconsentedMarketing(trackingData: TrackingData): void {
     }
 }
 
+// Real organic evidence for the CRM (lib/odoo-lead-mapping.ts): a landing from
+// a search engine without campaign parameters. Only the class is kept, never
+// the referrer URL or query. Resolved once per page load, on the landing.
+const LANDING_CHANNEL_KEY = 'landing_channel';
+const ORGANIC_SEARCH_CHANNEL = 'organic_search';
+const UNKNOWN_CHANNEL = 'unknown';
+const SEARCH_ENGINE_HOST = /(^|\.)(google|bing|yahoo|duckduckgo|ecosia|yandex|baidu|search\.brave)\.[a-z.]+$/i;
+let landingChannelResolved = false;
+
+function hasPendingAttribution(): boolean {
+    if (typeof window === 'undefined') return false;
+    const pending = window.__anhangaPendingAttribution;
+    return !!pending && Object.values(pending).some(Boolean);
+}
+
+/**
+ * Classifies a landing for the CRM's source/medium. Returns null for a reload or
+ * internal navigation (same host), which must keep what the landing recorded.
+ */
+export function classifyLandingChannel(
+    referrer: string,
+    currentHost: string,
+    hasCampaign: boolean,
+): typeof ORGANIC_SEARCH_CHANNEL | typeof UNKNOWN_CHANNEL | null {
+    let referrerHost: string;
+    try {
+        referrerHost = referrer ? new URL(referrer).hostname : '';
+    } catch {
+        referrerHost = '';
+    }
+    if (referrerHost && referrerHost === currentHost) return null;
+    if (!hasCampaign && SEARCH_ENGINE_HOST.test(referrerHost)) return ORGANIC_SEARCH_CHANNEL;
+    return UNKNOWN_CHANNEL;
+}
+
+/**
+ * Records `landing_channel=organic_search` on an organic landing and removes it
+ * on any other new landing. Returns true when it removed a stored value, so the
+ * caller persists even an otherwise empty object over the 30-day cookie.
+ */
+function resolveLandingChannel(trackingData: TrackingData, campaignInUrl: boolean): boolean {
+    if (landingChannelResolved || typeof document === 'undefined') return false;
+    landingChannelResolved = true;
+
+    const channel = classifyLandingChannel(
+        document.referrer,
+        window.location.hostname,
+        campaignInUrl || hasPendingAttribution(),
+    );
+    if (channel === ORGANIC_SEARCH_CHANNEL) {
+        trackingData[LANDING_CHANNEL_KEY] = channel;
+        return false;
+    }
+    if (channel === UNKNOWN_CHANNEL && LANDING_CHANNEL_KEY in trackingData) {
+        delete trackingData[LANDING_CHANNEL_KEY];
+        return true;
+    }
+    return false;
+}
+
 function mergePendingAttribution(trackingData: TrackingData): void {
     if (typeof window === 'undefined' || !hasRegisteredAdsConsent()) return;
     const pending = window.__anhangaPendingAttribution;
@@ -330,11 +390,12 @@ const captureTrackingDataObject = (): TrackingData | null => {
     mergeCookieTrackingData(trackingData);
     mergeStoredTrackingData(trackingData);
     const foundInUrl = mergeUrlTrackingData(trackingData, urlParams);
+    const landingCleared = resolveLandingChannel(trackingData, foundInUrl);
     mergePendingAttribution(trackingData);
     const { cid, sid } = mergeAnalyticsTrackingData(trackingData);
     dropUnconsentedMarketing(trackingData);
 
-    if (foundInUrl || cid || sid || Object.keys(trackingData).length > 0) {
+    if (foundInUrl || cid || sid || landingCleared || Object.keys(trackingData).length > 0) {
         return persistTrackingData(trackingData);
     }
 
