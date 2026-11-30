@@ -92,9 +92,11 @@ jobs:
           additional_permissions: |
             actions: read
 
-          # PRs do Cursor Cloud Agent chegam como cursor[bot]. A action recusa
-          # bot fora desta lista e o check fica vermelho antes da review.
-          allowed_bots: cursor
+          # PRs do Cursor Cloud Agent chegam como cursor[bot], e pushes dos agentes
+          # do OpenBot (Dev · AV-SITE) como openbotgit[bot]. A action recusa bot
+          # fora desta lista e o check fica vermelho antes da review. O `if` do
+          # job continua exigindo autor da PR confiável.
+          allowed_bots: cursor,openbotgit
 
           # Força modo "tag" com comment tracking. Sem isso, o `prompt` abaixo
           # ativa o modo "agent", que não instala nenhuma ferramenta de escrita
