@@ -8,7 +8,7 @@
  *
  * Never log the message or the secret. The public URL carries only the slug.
  */
-import { buildJsonResponse, buildRateLimitHeaders, createRequestId, getClientIP } from '../lib/network';
+import { buildJsonResponse, buildRateLimitHeaders, createRequestId, getClientIP, readJsonBodyWithLimit } from '../lib/network';
 import { checkRateLimit } from '../lib/rate-limit';
 import { logger } from '../lib/logger';
 import { isOfferLinkAuthorized, getOfferLinkSecret, type OfferLinkApiDeps } from '../lib/offer-link-auth';
@@ -44,9 +44,7 @@ function fail(requestId: string, status: number, code: ErrorCode, error: string,
 
 async function readJson(request: Request): Promise<{ ok: true; value: unknown } | { ok: false }> {
     try {
-        const text = await request.text();
-        if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return { ok: false };
-        return { ok: true, value: JSON.parse(text) };
+        return { ok: true, value: await readJsonBodyWithLimit(request, MAX_BODY_BYTES) };
     } catch {
         return { ok: false };
     }

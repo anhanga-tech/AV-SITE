@@ -298,6 +298,14 @@ test('the API rejects bad slugs, URLs in the text, extra fields and a past expir
     assert.equal((await ok.json()).expiresAt, null);
 });
 
+test('an oversized body with valid credentials is refused with 400 and nothing is stored', async () => {
+    const { deps, strings } = setup();
+    const response = await handleCreateOfferLink(createRequest({ ...VALID, padding: 'x'.repeat(8_192) }), deps);
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'VALIDATION_ERROR');
+    assert.equal(strings.size, 0);
+});
+
 test('accented text is URL-encoded in the redirect and a URL-free sentence is accepted', async () => {
     const { deps } = setup();
     const message = 'Quero a oferta São Paulo';
