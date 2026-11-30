@@ -9,7 +9,7 @@ const FIELD_CLASSNAME =
 
 export function CtaBody() {
   const [formOpen, setFormOpen] = useState(false);
-  const { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, honeypotProps, restartAntiBotTimer } =
+  const { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, honeypotProps } =
     useContactForm({ source: 'cta-homepage' });
 
   if (submitted && formOpen) {
@@ -159,7 +159,6 @@ export function CtaBody() {
       <button
         type="button"
         onClick={() => {
-          restartAntiBotTimer();
           setFormOpen(true);
           pushFormAnalyticsEvent({
             event: 'form_view',
