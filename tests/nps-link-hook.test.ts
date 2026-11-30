@@ -386,6 +386,45 @@ test('hook: rejects bodies that are not an Odoo crm.lead notification', async ()
     }
 });
 
+test('hook: an oversized body with the right secret is refused with 400, also when streamed without Content-Length', async () => {
+    const hookDeps = {
+        webhookSecret: WEBHOOK_SECRET,
+        issue: async (): Promise<never> => assert.fail('must not issue'),
+    };
+
+    const declared = await handleNpsLinkHook(hookRequest({ ...ODOO_BODY, padding: 'x'.repeat(8_192) }), hookDeps);
+    assert.equal(declared.status, 400);
+    assert.equal((await declared.json()).code, 'VALIDATION_ERROR');
+
+    // A stream with no Content-Length: the cap must cut it off while reading,
+    // not after the whole body is buffered.
+    const chunk = new TextEncoder().encode('x'.repeat(1_024));
+    const totalChunks = 64;
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+            if (pulled === 0) controller.enqueue(new TextEncoder().encode(`{"_model":"crm.lead","_id":61,"padding":"`));
+            pulled += 1;
+            if (pulled > totalChunks) controller.close();
+            else controller.enqueue(chunk);
+        },
+    });
+    const url = new URL(`${ORIGIN}/api/nps-link-hook`);
+    url.searchParams.set('secret', WEBHOOK_SECRET);
+    const streamed = new Request(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.250' },
+        body: stream,
+        duplex: 'half',
+    } as RequestInit & { duplex: 'half' });
+    assert.equal(streamed.headers.get('content-length'), null);
+
+    const response = await handleNpsLinkHook(streamed, hookDeps);
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'VALIDATION_ERROR');
+    assert.ok(pulled < totalChunks, `stopped reading early (pulled ${pulled} of ${totalChunks} chunks)`);
+});
+
 test('hook: answers 202 at once and runs the work in waitUntil, with only the lead id from the body', async () => {
     const pending: Promise<unknown>[] = [];
     const ids: number[] = [];

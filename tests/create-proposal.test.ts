@@ -222,6 +222,21 @@ test('malformed bodies and types not yet supported are refused', async (t) => {
     assert.equal(store.writes(), 0);
 });
 
+test('an oversized body with valid credentials is refused with 400 and nothing is stored', async (t) => {
+    withSecrets(t);
+    const { deps } = setup();
+    const store = writesNothing();
+
+    const response = await handleCreateProposal(
+        create({ ...VALID_BODY, padding: 'x'.repeat(40_000) }),
+        { ...deps, redis: store.redis },
+    );
+
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'VALIDATION_ERROR');
+    assert.equal(store.writes(), 0);
+});
+
 test('the endpoint is rate limited per client', async (t) => {
     withSecrets(t);
     // Keep the limiter in memory: never send test traffic to a real Upstash.
