@@ -22,19 +22,12 @@ import {
     resolveQuizDestinoTags,
     resolveRegionTagsFromText,
 } from './destination-region';
+import { LANDING_CHANNEL_KEY, ORGANIC_SEARCH_CHANNEL } from './landing-channel';
 
 // utm.source / utm.medium record IDs (see contract §3, validated against instance).
 const SOURCE = { referral: 8, googleAds: 17, metaAds: 18, quiz: 16, whatsapp: 19, site: 15 } as const;
 const MEDIUM = { indicacao: 6, cpc: 7, organic: 8 } as const;
 
-/**
- * Landing classification the browser records when the visit arrived from a
- * search engine without campaign parameters (utils/whatsapp.ts). It is the only
- * evidence of real organic traffic the site has: without it, an unknown origin
- * stays unknown instead of being booked as organic.
- */
-export const LANDING_CHANNEL_KEY = 'landing_channel';
-export const ORGANIC_SEARCH_CHANNEL = 'organic_search';
 
 // res.partner.category "Tipo de Contato" tags. Intake only ever sets Lead;
 // Cliente/Fornecedor derive from Odoo's native ranks (customer_rank/supplier_rank).

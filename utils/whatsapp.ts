@@ -10,6 +10,13 @@
 import { useEffect, useMemo } from 'react';
 import { isSafeTrackingValue } from './piiRedaction';
 import { hasRegisteredAdsConsent } from '../lib/consent';
+import {
+    isSearchEngineHost,
+    LANDING_CHANNEL_KEY,
+    ORGANIC_SEARCH_CHANNEL,
+    UNKNOWN_CHANNEL,
+    type LandingChannel,
+} from '../lib/landing-channel';
 
 const TRACKING_PARAMS = [
     'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
@@ -34,14 +41,18 @@ function dropUnconsentedMarketing(trackingData: TrackingData): void {
     }
 }
 
-// Real organic evidence for the CRM (lib/odoo-lead-mapping.ts): a landing from
-// a search engine without campaign parameters. Only the class is kept, never
-// the referrer URL or query. Resolved once per page load, on the landing.
-const LANDING_CHANNEL_KEY = 'landing_channel';
-const ORGANIC_SEARCH_CHANNEL = 'organic_search';
-const UNKNOWN_CHANNEL = 'unknown';
-const SEARCH_ENGINE_HOST = /(^|\.)(google|bing|yahoo|duckduckgo|ecosia|yandex|baidu|search\.brave)\.[a-z.]+$/i;
+// Real organic evidence for the CRM: see lib/landing-channel.ts. Resolved once
+// per page load, on the landing.
 let landingChannelResolved = false;
+
+function getNavigationType(): string {
+    try {
+        const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+        return entry?.type ?? 'navigate';
+    } catch {
+        return 'navigate';
+    }
+}
 
 function hasPendingAttribution(): boolean {
     if (typeof window === 'undefined') return false;
@@ -57,15 +68,20 @@ export function classifyLandingChannel(
     referrer: string,
     currentHost: string,
     hasCampaign: boolean,
-): typeof ORGANIC_SEARCH_CHANNEL | typeof UNKNOWN_CHANNEL | null {
+    navigationType = 'navigate',
+): LandingChannel | null {
     let referrerHost: string;
     try {
         referrerHost = referrer ? new URL(referrer).hostname : '';
     } catch {
         referrerHost = '';
     }
+    // A reload or history navigation keeps document.referrer but not the
+    // campaign evidence (index.html moves unconsented UTMs into memory only),
+    // so it is never a new landing.
+    if (navigationType === 'reload' || navigationType === 'back_forward') return null;
     if (referrerHost && referrerHost === currentHost) return null;
-    if (!hasCampaign && SEARCH_ENGINE_HOST.test(referrerHost)) return ORGANIC_SEARCH_CHANNEL;
+    if (!hasCampaign && isSearchEngineHost(referrerHost)) return ORGANIC_SEARCH_CHANNEL;
     return UNKNOWN_CHANNEL;
 }
 
@@ -82,6 +98,7 @@ function resolveLandingChannel(trackingData: TrackingData, campaignInUrl: boolea
         document.referrer,
         window.location.hostname,
         campaignInUrl || hasPendingAttribution(),
+        getNavigationType(),
     );
     if (channel === ORGANIC_SEARCH_CHANNEL) {
         trackingData[LANDING_CHANNEL_KEY] = channel;
