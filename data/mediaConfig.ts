@@ -143,6 +143,12 @@ export interface HeroVideo {
     description: string;
 }
 
+// The poster sits under a dark overlay with text on top and is scaled to cover
+// a portrait viewport on phones, so q70 is visually equivalent to the q85
+// default and cuts the 960w webp from ~90 KB to ~55 KB (auditoria 01/12).
+// index.html preloads the same URLs: change both together.
+export const HERO_POSTER_QUALITY = 70;
+
 export const HERO_VIDEOS: HeroVideo[] = [
     {
         id: 1,

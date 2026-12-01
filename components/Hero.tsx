@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo, memo } from 'react';
 import { m } from 'framer-motion';
-import { HERO_VIDEOS, optimizeRemoteImageUrl } from '../data/mediaConfig';
+import { HERO_POSTER_QUALITY, HERO_VIDEOS, optimizeRemoteImageUrl } from '../data/mediaConfig';
+
 import { NOISE_TEXTURE_URL } from '../lib/static-assets';
 import SearchForm from './SearchForm';
 import MobileHeroForm from './MobileHeroForm';
@@ -24,7 +25,7 @@ const Hero: React.FC = memo(() => {
   const [shouldRenderVideo, setShouldRenderVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const optimizedPoster = useMemo(
-    () => optimizeRemoteImageUrl(backgroundVideo.poster, 1280, 720),
+    () => optimizeRemoteImageUrl(backgroundVideo.poster, 1280, 720, undefined, HERO_POSTER_QUALITY),
     [backgroundVideo.poster]
   );
 
@@ -34,9 +35,9 @@ const Hero: React.FC = memo(() => {
     // so the w-descriptor matches the real pixel width of the generated URL,
     // and force webp to match the preload in index.html (avoiding double download).
     return [
-      `${optimizeRemoteImageUrl(url, 960, 540, 'webp')} 960w`,
-      `${optimizeRemoteImageUrl(url, 1200, 675, 'webp')} 1200w`,
-      `${optimizeRemoteImageUrl(url, 1280, 720, 'webp')} 1280w`,
+      `${optimizeRemoteImageUrl(url, 960, 540, 'webp', HERO_POSTER_QUALITY)} 960w`,
+      `${optimizeRemoteImageUrl(url, 1200, 675, 'webp', HERO_POSTER_QUALITY)} 1200w`,
+      `${optimizeRemoteImageUrl(url, 1280, 720, 'webp', HERO_POSTER_QUALITY)} 1280w`,
     ].join(', ');
   }, [backgroundVideo.poster]);
 
