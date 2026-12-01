@@ -64,6 +64,9 @@ const BetoCarreroFaq: React.FC = () => {
                             <p className="mt-4 text-base md:text-lg font-bold">
                               <Link
                                 to={item.guide.href}
+                                // Painel fechado fica aria-hidden e invisível: o link não pode
+                                // continuar no Tab (WCAG 4.1.2 / 2.4.7).
+                                tabIndex={isOpen ? undefined : -1}
                                 className="text-fun-blue underline underline-offset-4 hover:text-fun-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fun-blue"
                               >
                                 {item.guide.label}
