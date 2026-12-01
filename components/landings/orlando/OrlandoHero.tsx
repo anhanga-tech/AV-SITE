@@ -135,28 +135,10 @@ export function OrlandoHero() {
 
   return (
     <>
-      <header>
-        <Link to="/" className="logo">
-          <img
-            src={LOGO_URL}
-            alt="Anhangá Viagens Logo"
-            width="150"
-            height="78"
-            fetchPriority="high"
-          />
-        </Link>
-        <nav className="nav-links" aria-label="Navegação Interna">
-          <a href="#features">Destaques</a>
-          <a href="#parks">Parques</a>
-          <a href="#itinerary">Roteiro</a>
-          <a href="#contact">Contato</a>
-        </nav>
-      </header>
-
-      <main className="hero">
+      <section className="hero" aria-labelledby="orlando-hero-title">
         <div className="hero-content">
           {/* h1 is unified to include both descriptive keywords and visual branding */}
-          <h1>
+          <h1 id="orlando-hero-title">
             <span className="hero-label">
               Pacote para Orlando 2027: Roteiro Personalizado Disney e Universal
             </span>
@@ -270,7 +252,33 @@ export function OrlandoHero() {
             rotation="-10deg"
           />
         </div>
-      </main>
+      </section>
     </>
+  );
+}
+
+/**
+ * Cabeçalho da landing (logo + navegação interna). Fica fora do <main> para que
+ * o landmark principal comece no conteúdo (auditoria 01/12, P2).
+ */
+export function OrlandoHeader() {
+  return (
+    <header>
+      <Link to="/" className="logo">
+        <img
+          src={LOGO_URL}
+          alt="Anhangá Viagens Logo"
+          width="150"
+          height="78"
+          fetchPriority="high"
+        />
+      </Link>
+      <nav className="nav-links" aria-label="Navegação Interna">
+        <a href="#features">Destaques</a>
+        <a href="#parks">Parques</a>
+        <a href="#itinerary">Roteiro</a>
+        <a href="#contact">Contato</a>
+      </nav>
+    </header>
   );
 }
