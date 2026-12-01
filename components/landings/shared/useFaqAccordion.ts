@@ -4,6 +4,12 @@ import type { AriaAttributes, ButtonHTMLAttributes, HTMLAttributes } from 'react
 export interface FAQItem {
     question: string;
     answer: string;
+    /**
+     * Link opcional para o guia do blog que aprofunda a resposta. Renderizado
+     * abaixo da resposta visível; fica fora do JSON-LD (FAQPageSchema usa só
+     * question/answer), então não muda o texto do schema.
+     */
+    guide?: { href: string; label: string };
 }
 
 export interface FaqAccordionItemProps {
