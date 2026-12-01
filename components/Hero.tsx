@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, memo } from 'react';
 import { m } from 'framer-motion';
 import { HERO_POSTER_QUALITY, HERO_VIDEOS, optimizeRemoteImageUrl } from '../data/mediaConfig';
-
 import { NOISE_TEXTURE_URL } from '../lib/static-assets';
 import SearchForm from './SearchForm';
 import MobileHeroForm from './MobileHeroForm';
