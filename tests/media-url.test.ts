@@ -283,15 +283,16 @@ test('an out-of-range or non-numeric quality degrades to the default instead of 
 // that Hero.tsx generates for its posterSrcSet. If the preset snap logic changes
 // or Hero.tsx requests different dimensions, the preload URLs must be updated too.
 // Reads index.html dynamically so a drift in either side is caught.
-test('hero poster srcset URLs at each breakpoint match the preload hints in index.html', () => {
+test('hero poster srcset URLs at each breakpoint match the preload hints in index.html', async () => {
+    const { HERO_POSTER_QUALITY } = await import('../data/mediaConfig.ts');
     const POSTER_PATH = '/images/hero/rio-poster.jpg';
     const BASE        = 'https://media.anhanga.tur.br';
 
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-    const url960  = buildCloudflareImageUrl(POSTER_PATH, BASE, selectImagePreset(960, 540), 'webp');
-    const url1200 = buildCloudflareImageUrl(POSTER_PATH, BASE, selectImagePreset(1200, 675), 'webp');
-    const url1280 = buildCloudflareImageUrl(POSTER_PATH, BASE, selectImagePreset(1280, 720), 'webp');
+    const url960  = buildCloudflareImageUrl(POSTER_PATH, BASE, selectImagePreset(960, 540), 'webp', HERO_POSTER_QUALITY);
+    const url1200 = buildCloudflareImageUrl(POSTER_PATH, BASE, selectImagePreset(1200, 675), 'webp', HERO_POSTER_QUALITY);
+    const url1280 = buildCloudflareImageUrl(POSTER_PATH, BASE, selectImagePreset(1280, 720), 'webp', HERO_POSTER_QUALITY);
 
     assert.ok(html.includes(url960),  `index.html must contain the 960w preload URL: ${url960}`);
     assert.ok(html.includes(url1200), `index.html must contain the 1200w preload URL: ${url1200}`);
