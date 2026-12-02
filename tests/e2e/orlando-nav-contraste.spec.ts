@@ -54,10 +54,15 @@ test.describe('/orlando — navegação e contraste', () => {
 
     // `clip` corta igual a `hidden` sem virar ancestral rolável. Se alguém
     // reverter para `hidden`, o menu volta a ficar morto.
-    const overflowX = await page
+    // evaluateAll não espera: aguarda a landing renderizar antes de ler.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Cabeçalho, conteúdo (dentro do <main>) e rodapé têm cada um o seu
+    // `.landing-orlando` (auditoria 01/12): a regra vale para todos.
+    const overflows = await page
       .locator('.landing-orlando')
-      .evaluate((el) => getComputedStyle(el).overflowX);
-    expect(overflowX).toBe('clip');
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).overflowX));
+    expect(overflows).toHaveLength(3);
+    expect(new Set(overflows)).toEqual(new Set(['clip']));
   });
 
   test('nenhum texto da página reprova WCAG AA', async ({ page }) => {

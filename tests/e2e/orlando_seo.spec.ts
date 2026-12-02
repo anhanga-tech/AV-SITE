@@ -28,9 +28,9 @@ test.describe("Orlando Landing SEO", () => {
   // Regressão da #1328: o FAQ renderizava DEPOIS do rodapé (`<OrlandoApp>` —
   // que termina em `<OrlandoFooter>` — vinha antes dele em OrlandoLanding.tsx).
   // As cinco respostas de maior valor de conversão ficavam abaixo de "todos os
-  // direitos reservados", onde a taxa de leitura é mínima. O bloco
-  // institucional de SEO segue depois do rodapé de propósito — é conteúdo
-  // para robô, a issue só pediu para tirar os links que vazavam o funil dali.
+  // direitos reservados", onde a taxa de leitura é mínima. Desde a auditoria
+  // de 01/12 o rodapé é o último bloco: o bloco institucional e os guias
+  // passaram para dentro do <main>, antes dele.
   test('FAQ renderiza antes do rodapé', async ({ page }) => {
     await page.goto('/orlando/');
     await page.getByRole('heading', { level: 1 }).waitFor();
@@ -58,5 +58,41 @@ test.describe("Orlando Landing SEO", () => {
     await expect(page.getByRole('link', { name: 'Ler dicas no blog' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Guia Oficial Visit Orlando' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Falar com especialista' })).toBeVisible();
+  });
+
+  // Auditoria 01/12 (P2): o <main> terminava no hero e deixava de fora seis
+  // seções, inclusive os parques.
+  test('todo o conteúdo fica num único <main>, com cabeçalho e rodapé fora', async ({ page }) => {
+    await page.goto('/orlando/');
+    await page.getByRole('heading', { level: 1 }).waitFor();
+
+    const main = page.locator('main');
+    await expect(main).toHaveCount(1);
+    for (const selector of ['#features', '#parks', '#itinerary', '#faq']) {
+      await expect(main.locator(selector), selector).toHaveCount(1);
+    }
+    await expect(main.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(main.getByRole('heading', { level: 2, name: 'Pacotes para Orlando sem improviso' })).toBeVisible();
+    await expect(main.getByRole('heading', { level: 2, name: 'Guias para planejar' })).toBeVisible();
+    await expect(main.locator('footer')).toHaveCount(0);
+    await expect(main.locator('header')).toHaveCount(0);
+  });
+
+  test('atalho "Pular para o conteúdo" é o primeiro foco e leva o foco ao <main>', async ({ page }) => {
+    await page.goto('/orlando/');
+    await page.getByRole('heading', { level: 1 }).waitFor();
+
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Pular para o conteúdo' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main')).toBeFocused();
+
+    // O próximo Tab sai do <main> para o primeiro controle dentro dele.
+    await page.keyboard.press('Tab');
+    const insideMain = await page.evaluate(() => !!document.activeElement?.closest('main'));
+    expect(insideMain).toBe(true);
   });
 });
