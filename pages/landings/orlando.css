@@ -995,6 +995,18 @@
     transform: rotate(1deg);
 }
 
+.landing-orlando .itinerary-guide-link {
+    font-weight: 700;
+    color: var(--text-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.landing-orlando .itinerary-guide-link:focus-visible {
+    outline: 3px solid var(--text-dark);
+    outline-offset: 3px;
+}
+
 @media (max-width: 600px) {
     .landing-orlando .itinerary-wrapper {
         padding: 3rem 1.5rem;

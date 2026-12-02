@@ -3,7 +3,11 @@ import type { FAQItem } from '../shared/useFaqAccordion';
 export const BETO_FAQ_ITEMS: FAQItem[] = [
   {
     question: 'Quanto custa em média um pacote para o Beto Carrero?',
-    answer: 'O valor varia conforme a temporada e o tipo de hospedagem, mas pacotes personalizados que incluem hotel próximo e ingressos costumam começar em torno de R$ 1.200 a R$ 1.800 por pessoa, dependendo da origem e duração.'
+    answer: 'O valor varia conforme a temporada e o tipo de hospedagem, mas pacotes personalizados que incluem hotel próximo e ingressos costumam começar em torno de R$ 1.200 a R$ 1.800 por pessoa, dependendo da origem e duração.',
+    guide: {
+      href: '/blog/quanto-custa-beto-carrero-world-2026/',
+      label: 'Guia: quanto custa o Beto Carrero World em 2026',
+    },
   },
   {
     question: 'Qual a idade recomendada para visitar o parque?',
