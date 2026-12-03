@@ -39,6 +39,7 @@ export function OrlandoFooter() {
               rel="noopener noreferrer"
             >
               Instagram
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
             <a
               href="https://facebook.com"
@@ -46,6 +47,7 @@ export function OrlandoFooter() {
               rel="noopener noreferrer"
             >
               Facebook
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
             <a
               href={landingWhatsAppHref()}
