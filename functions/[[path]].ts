@@ -4,6 +4,7 @@ import {
   normalizeAgentPath,
   requestsMarkdown,
 } from '../lib/agent-readiness';
+import { handleAirhelpRequest } from '../lib/airhelp-redirect';
 import { handleNpsInviteRequest } from '../lib/nps-invite-redirect';
 import { handleQuizPrefillRequest } from '../lib/quiz-prefill-redirect';
 
@@ -41,6 +42,12 @@ export const onRequest = async ({ request, next, env }: PagesContext): Promise<R
 
   if (isUnsupportedDiscoveryPath(pathname)) {
     return notFoundResponse();
+  }
+
+  // AirHelp partner link: case-insensitive, optional trailing slash.
+  const airhelpRedirect = handleAirhelpRequest(request);
+  if (airhelpRedirect) {
+    return airhelpRedirect;
   }
 
   // Must answer before the static /nps/ HTML (and the Zaraz Pageview it
