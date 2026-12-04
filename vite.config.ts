@@ -160,7 +160,7 @@ function apiDevPlugin() {
 }
 
 // Mirrors the edge routes that must run before the SPA: the NPS invite token
-// (issue #1666), the /quiz pre-fill, and the offer short link /o/<slug>.
+// (issue #1666), the /quiz pre-fill, the offer short link /o/<slug> and /airhelp.
 function edgeRedirectsDevPlugin() {
   return {
     name: 'edge-redirects-dev-plugin',
@@ -171,7 +171,7 @@ function edgeRedirectsDevPlugin() {
         const pathname = url.pathname.toLowerCase();
         const offerMatch = /^\/o\/([^/]+)\/?$/.exec(url.pathname);
         // Cheap prefilter; the handlers do the exact (case-insensitive) match.
-        if (!pathname.startsWith('/nps') && !pathname.startsWith('/quiz') && !offerMatch) {
+        if (!pathname.startsWith('/nps') && !pathname.startsWith('/quiz') && !pathname.startsWith('/airhelp') && !offerMatch) {
           next();
           return;
         }
@@ -190,11 +190,14 @@ function edgeRedirectsDevPlugin() {
             await sendWebResponse(await handleOfferLinkRequest(request, slug), res);
             return;
           }
-          const [{ handleNpsInviteRequest }, { handleQuizPrefillRequest }] = await Promise.all([
+          const [{ handleNpsInviteRequest }, { handleQuizPrefillRequest }, { handleAirhelpRequest }] = await Promise.all([
             import('./lib/nps-invite-redirect.ts'),
             import('./lib/quiz-prefill-redirect.ts'),
+            import('./lib/airhelp-redirect.ts'),
           ]);
-          const response = (await handleNpsInviteRequest(request)) ?? handleQuizPrefillRequest(request);
+          const response = handleAirhelpRequest(request)
+            ?? (await handleNpsInviteRequest(request))
+            ?? handleQuizPrefillRequest(request);
           if (!response) {
             next();
             return;
