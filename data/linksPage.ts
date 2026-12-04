@@ -79,6 +79,10 @@ export const linksPageConfig: LinksPageConfig = {
         { id: 'site', label: 'Site oficial', type: 'internal', href: '/', icon: 'Globe', visible: true },
         { id: 'seguro-viagem', label: 'Calcular meu seguro viagem', sublabel: 'Cotação online com nosso parceiro', type: 'external', href: 'https://go.nuvembr.com/anhanga_seguroviagem', icon: 'ShieldCheck', visible: true },
         { id: 'chip-esim', label: 'Comprar chip / eSIM internacional', sublabel: 'Compra e atendimento pelo WhatsApp', type: 'whatsapp', whatsappMessage: 'Olá!{origem} Quero comprar um chip / eSIM internacional para minha viagem.', icon: 'SimCard', visible: true },
+        // Parceria AirHelp (aprovada pelo Felipe em 04/12/2026). Aponta para o link curto /airhelp
+        // (lib/airhelp-redirect.ts), não para o funil do parceiro: o código de parceiro fica num só lugar.
+        // Texto aprovado literalmente — sem logo, valores, percentuais ou promessa de indenização.
+        { id: 'airhelp', label: 'Voo atrasou ou foi cancelado?', sublabel: 'A AirHelp analisa se cabe indenização e só cobra a taxa dela se você receber (abre em nova aba)', type: 'external', href: 'https://www.anhanga.tur.br/airhelp', icon: 'AirplaneTilt', visible: true },
         { id: 'orlando', label: 'Orlando', sublabel: 'Parques, magia e roteiro sob medida', type: 'internal', href: '/orlando/', icon: 'Sparkle', visible: true },
         { id: 'beto-carrero', label: 'Beto Carrero', sublabel: 'Adrenalina e diversão em família', type: 'internal', href: '/beto-carrero/', icon: 'Confetti', visible: true },
         { id: 'melhor-idade', label: 'Viagens Melhor Idade', sublabel: 'Viagens pensadas para o seu ritmo', type: 'internal', href: '/melhor-idade/', icon: 'SunHorizon', visible: true },

@@ -2,7 +2,7 @@ import type { LinkItem } from '../data/linksPage';
 
 export const FEATURED_DESTINATION_IDS = ['orlando', 'beto-carrero', 'curadoria-cruzeiros-brasil', 'melhor-idade'] as const;
 export const MORE_DESTINATION_IDS = ['consultoria-de-viagem', 'corporativo', 'lollapalooza'] as const;
-export const PRODUCT_LINK_IDS = ['seguro-viagem', 'chip-esim'] as const;
+export const PRODUCT_LINK_IDS = ['seguro-viagem', 'chip-esim', 'airhelp'] as const;
 
 export interface LinksPageVisibility {
     hasPrimaryDestinations: boolean;
