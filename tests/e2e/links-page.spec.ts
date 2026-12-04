@@ -284,3 +284,22 @@ test('o banner de cookies não cobre os selos de confiança', async ({ page }) =
     expect(caixaBanner).not.toBeNull();
     expect(selos!.y + selos!.height).toBeLessThanOrEqual(caixaBanner!.y);
 });
+
+// Item AirHelp (aprovado em 04/12/2026): um único item, 3º de "Prepare sua viagem", texto
+// literal, destino no link curto /airhelp e abertura em nova aba.
+test('item AirHelp aparece uma vez, em 3º em "Prepare sua viagem", abrindo /airhelp em nova aba', async ({ page }) => {
+    await page.goto('/links');
+
+    const airhelp = page.getByTestId('link-airhelp');
+    await expect(airhelp).toHaveCount(1);
+    await expect(page.getByText('Voo atrasou ou foi cancelado?')).toHaveCount(1);
+    await expect(airhelp.getByTestId('link-label')).toHaveText('Voo atrasou ou foi cancelado?');
+    await expect(airhelp).toContainText('A AirHelp analisa se cabe indenização e só cobra a taxa dela se você receber (abre em nova aba)');
+    await expect(airhelp).toHaveAttribute('href', 'https://www.anhanga.tur.br/airhelp');
+    await expect(airhelp).toHaveAttribute('target', '_blank');
+
+    const preparoIds = await page.locator('#preparar [data-testid^="link-"]').evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-testid')).filter((id) => id !== 'link-label'),
+    );
+    expect(preparoIds).toEqual(['link-seguro-viagem', 'link-chip-esim', 'link-airhelp']);
+});
