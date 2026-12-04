@@ -87,3 +87,32 @@ test('link cal-modal aponta para o Cal.com, opta fora do specialist_cta_click e 
     assert.equal(link!.getAttribute('target'), null, 'não deve abrir em nova aba — o modal abre por cima da própria página');
     assert.doesNotMatch(link!.textContent ?? '', /abre em nova aba/);
 });
+
+// Item AirHelp de /links: o texto aprovado traz "(abre em nova aba)" visível no sublabel. O nome
+// acessível deve anunciar a nova aba uma única vez, sem mexer no texto visível nem no aviso dos
+// outros links externos.
+test('sublabel que já diz "abre em nova aba" não ganha o aviso sr-only em dobro', () => {
+    const sublabel = 'A AirHelp analisa se cabe indenização e só cobra a taxa dela se você receber (abre em nova aba)';
+    const item: LinkItem = { id: 'airhelp', label: 'Voo atrasou ou foi cancelado?', sublabel, type: 'external', href: 'https://www.anhanga.tur.br/airhelp', visible: true };
+    const { container } = renderLinkButton(item);
+    const link = container.querySelector('a[data-testid="link-airhelp"]');
+    assert.ok(link, 'link não encontrado');
+    assert.equal(link!.getAttribute('target'), '_blank');
+    assert.equal((link!.textContent ?? '').match(/abre em nova aba/g)?.length, 1);
+    assert.equal(link!.querySelector('.sr-only'), null);
+    assert.ok([...link!.querySelectorAll('span')].some((span) => span.textContent === sublabel), 'sublabel visível literal');
+});
+
+test('os links externos de /links sem o aviso no sublabel mantêm o sr-only "(abre em nova aba)"', async () => {
+    const { linksPageConfig } = await import('../data/linksPage.ts');
+    const externals = linksPageConfig.links.filter((l) => l.type === 'external' && l.id !== 'airhelp');
+    assert.ok(externals.length > 0);
+    for (const item of externals) {
+        const { container, unmount } = renderLinkButton(item);
+        const link = container.querySelector(`a[data-testid="link-${item.id}"]`);
+        assert.ok(link, `${item.id} não encontrado`);
+        assert.equal(link!.querySelector('.sr-only')?.textContent, ' (abre em nova aba)', item.id);
+        assert.equal((link!.textContent ?? '').match(/abre em nova aba/g)?.length, 1, item.id);
+        unmount();
+    }
+});

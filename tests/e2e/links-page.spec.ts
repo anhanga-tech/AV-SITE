@@ -297,6 +297,10 @@ test('item AirHelp aparece uma vez, em 3º em "Prepare sua viagem", abrindo /air
     await expect(airhelp).toContainText('A AirHelp analisa se cabe indenização e só cobra a taxa dela se você receber (abre em nova aba)');
     await expect(airhelp).toHaveAttribute('href', 'https://www.anhanga.tur.br/airhelp');
     await expect(airhelp).toHaveAttribute('target', '_blank');
+    // Nome acessível: o aviso de nova aba sai uma vez só (vem do texto visível aprovado).
+    const accessibleName = await airhelp.evaluate((node) => node.textContent ?? '');
+    expect(accessibleName.match(/abre em nova aba/g)).toHaveLength(1);
+    await expect(page.getByTestId('link-seguro-viagem').locator('.sr-only')).toHaveText(' (abre em nova aba)');
 
     const preparoIds = await page.locator('#preparar [data-testid^="link-"]').evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute('data-testid')).filter((id) => id !== 'link-label'),

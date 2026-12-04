@@ -101,6 +101,11 @@ export const LinkButton: React.FC<LinkButtonProps> = ({ item, search, className:
     // quem tocava em "Calcular meu seguro viagem" caía sem aviso em go.nuvembr.com, indistinguível
     // de um link quebrado. O glifo é decorativo (`aria-hidden`); quem depende de leitor de tela
     // recebe o aviso pelo texto `sr-only` embutido no nome acessível do link.
+    //
+    // Se o próprio sublabel visível já diz "abre em nova aba" (texto aprovado do item AirHelp),
+    // o `sr-only` sairia em dobro no nome acessível; nesse caso só ele é omitido — o glifo e o
+    // aviso dos demais links externos não mudam.
+    const sublabelAnnouncesNewTab = /abre em nova aba/i.test(item.sublabel ?? '');
     const content = (opensInNewTab: boolean) => (
         <>
             <span
@@ -126,7 +131,7 @@ export const LinkButton: React.FC<LinkButtonProps> = ({ item, search, className:
             </span>
             {opensInNewTab ? (
                 <>
-                    <span className="sr-only"> (abre em nova aba)</span>
+                    {sublabelAnnouncesNewTab ? null : <span className="sr-only"> (abre em nova aba)</span>}
                     <span className="flex shrink-0 items-center" aria-hidden="true">
                         <ArrowSquareOut size={16} weight="bold" className="text-anhanga-darkBlue/60" />
                     </span>
