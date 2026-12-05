@@ -306,4 +306,5 @@ test('item AirHelp aparece uma vez, em 3º em "Prepare sua viagem", abrindo /air
         nodes.map((node) => node.getAttribute('data-testid')).filter((id) => id !== 'link-label'),
     );
     expect(preparoIds).toEqual(['link-seguro-viagem', 'link-chip-esim', 'link-airhelp']);
+    await expect(page.locator('#preparar p').first()).toHaveText('Resolva detalhes importantes antes de embarcar.');
 });
