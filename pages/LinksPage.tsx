@@ -104,7 +104,7 @@ const LinksPage: React.FC = () => {
         : visibleProductLinks.map((link) => link.label).join(' e ');
     const productSectionDescription = visibleProductLinks.length === 1
         ? 'Resolva um detalhe importante antes de embarcar.'
-        : 'Resolva dois detalhes importantes antes de embarcar.';
+        : 'Resolva detalhes importantes antes de embarcar.';
     const renderLink = (id: string, className?: string) => {
         const item = linkById.get(id);
         return item ? <LinkButton key={id} item={item} search={search} className={className} /> : null;
