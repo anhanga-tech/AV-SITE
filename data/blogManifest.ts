@@ -30,7 +30,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "faq": [
       {
         "question": "Quanto custa um cruzeiro na temporada brasileira 2026/2027?",
-        "answer": "Depende da data, da cabine e da tarifa. Exemplos no site da Costa em 30/11/2026, no Costa Diadema saindo de Santos, cabine interna para 2 adultos: 8 dias a partir de 7/2/2027, no Carnaval, R$ 10.230 no total (R$ 5.115 por pessoa); 8 dias no Natal, a partir de 20/12/2026, R$ 12.827 no total (R$ 6.413 por pessoa). Taxas de serviço e portuárias inclusas. Valores sujeitos a disponibilidade, podem mudar."
+        "answer": "Depende da data, da cabine e da tarifa. Exemplos no site da Costa em 07/12/2026, no Costa Diadema saindo de Santos, cabine interna para 2 adultos: 8 dias a partir de 7/2/2027, no Carnaval, R$ 19.170 no total (R$ 9.585 por pessoa); 8 dias no Natal, a partir de 20/12/2026, R$ 28.416 no total (R$ 14.208 por pessoa). Taxas de serviço e portuárias inclusas. Valores sujeitos a disponibilidade, podem mudar."
       },
       {
         "question": "Como funciona um cruzeiro para quem nunca fez?",
