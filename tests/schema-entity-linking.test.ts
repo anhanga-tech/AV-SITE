@@ -146,3 +146,46 @@ test('consultants on /sobre share the author page url and @id', async () => {
     assert.equal(person['@id'], `${String(person.url)}#person`);
   }
 });
+
+// Auditoria SEO 07/12/2026: Person.worksFor declarava outra TravelAgency (LocalBusiness)
+// sem address. O Google fundia esse nó com o publisher pelo @id e acusava "Missing field
+// address" em posts, perfis e /sobre/. worksFor passa a ser só referência ao @id; o nó
+// completo, com endereço, continua na home e em /sobre/.
+const LOCAL_BUSINESS_TYPES = ['TravelAgency', 'LocalBusiness'];
+const isLocalBusiness = (node: Node) => LOCAL_BUSINESS_TYPES.some((type) => hasType(node, type));
+const allNodes = (value: unknown): Node[] => {
+  if (Array.isArray(value)) return value.flatMap(allNodes);
+  if (!value || typeof value !== 'object') return [];
+  return [value as Node, ...Object.values(value).flatMap(allNodes)];
+};
+
+test('Person.worksFor é só referência ao @id da Organization, sem TravelAgency solta', async () => {
+  const { slug } = BLOG_POST_MANIFEST[0];
+  const people = [
+    ...(await jsonLdFor('/sobre')),
+    ...(await jsonLdFor('/autor/felipe-william')),
+    ...postJsonLd(slug).nodes,
+  ].filter((node) => hasType(node, 'Person') && node.worksFor);
+  assert.ok(people.length > 0, 'sem Person com worksFor');
+  for (const person of people) {
+    assert.deepEqual(person.worksFor, { '@id': ORGANIZATION_ID }, `${String(person.name)} worksFor`);
+  }
+});
+
+test('todo nó LocalBusiness publicado tem address (home, /sobre, autor e post)', async () => {
+  const pages: Array<[string, Node[]]> = [
+    ['/', await jsonLdFor('/')],
+    ['/sobre', await jsonLdFor('/sobre')],
+    ['/autor/felipe-william', await jsonLdFor('/autor/felipe-william')],
+    [BLOG_POST_MANIFEST[0].slug, postJsonLd(BLOG_POST_MANIFEST[0].slug).nodes],
+  ];
+  for (const [url, nodes] of pages) {
+    for (const node of allNodes(nodes).filter(isLocalBusiness)) {
+      assert.ok(node.address, `${url}: ${String(node['@id'] ?? node.name)} sem address`);
+    }
+  }
+  for (const url of ['/', '/sobre']) {
+    const org = (await jsonLdFor(url)).find((node) => node['@id'] === ORGANIZATION_ID && isLocalBusiness(node));
+    assert.ok(org?.address, `${url}: nó completo da agência sem address`);
+  }
+});
