@@ -36,3 +36,32 @@ test('links internos da página /links terminam em barra', () => {
   assert.ok(internal.length > 0);
   for (const link of internal) assert.match(link.href as string, /\/$/, link.id);
 });
+
+/*
+  Auditoria SEO 07/12/2026: dois posts apontavam para atalhos que passam por
+  redirecionamento (`https://www.anhanga.tur.br/corporativo` → 308 e
+  `/curadoria-cruzeiros-brasil/` → 301). Link interno do blog vai direto para a URL
+  final; os aliases de `public/_redirects` continuam públicos para quem os usa de fora.
+*/
+test('posts do blog não apontam para URLs que redirecionam', () => {
+  const redirectSources = new Set(
+    fs.readFileSync(path.join(root, 'public/_redirects'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/)[0])
+      .filter((source) => source?.startsWith('/') && !/[*:]/.test(source))
+      .map((source) => source.replace(/\/$/, '') || '/')
+  );
+  assert.ok(redirectSources.has('/curadoria-cruzeiros-brasil'), 'fixture: alias de cruzeiros em _redirects');
+
+  const internalLink = /\]\((?:https:\/\/www\.anhanga\.tur\.br)?(\/[^)\s#?]*)/g;
+  const offenders: string[] = [];
+  for (const file of fs.readdirSync(blogDir).filter((name) => name.endsWith('.mdx'))) {
+    const source = fs.readFileSync(path.join(blogDir, file), 'utf8');
+    for (const [, href] of source.matchAll(internalLink)) {
+      const isPage = !/\.[a-z0-9]+$/i.test(href);
+      const redirects = redirectSources.has(href.replace(/\/$/, '') || '/');
+      if (redirects || (isPage && !href.endsWith('/'))) offenders.push(`${file}: ${href}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
