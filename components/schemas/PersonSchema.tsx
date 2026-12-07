@@ -44,13 +44,17 @@ export const PersonSchema: React.FC<PersonSchemaProps> = ({
         ...(jobTitle && { "jobTitle": jobTitle }),
         ...(url && { "url": url }),
         ...(sameAs && sameAs.length > 0 && { "sameAs": sameAs }),
+        // Com @id, worksFor é só referência ao nó completo da agência (home e /sobre/ trazem
+        // a TravelAgency com endereço). Declarar outra TravelAgency sem address aqui faz o
+        // Google cobrar o endereço obrigatório de LocalBusiness em cada post e perfil.
         ...(worksFor && {
-            "worksFor": {
-                "@type": "TravelAgency",
-                ...(worksFor.id && { "@id": worksFor.id }),
-                "name": worksFor.name,
-                ...(worksFor.url && { "url": worksFor.url })
-            }
+            "worksFor": worksFor.id
+                ? { "@id": worksFor.id }
+                : {
+                    "@type": "Organization",
+                    "name": worksFor.name,
+                    ...(worksFor.url && { "url": worksFor.url })
+                }
         })
     };
 
