@@ -12,7 +12,6 @@ import CallToAction from '../components/CallToAction';
 
 import { OrganizationSchema } from '../components/schemas/OrganizationSchema';
 import { FAQPageSchema } from '../components/schemas/FAQPageSchema';
-import { BreadcrumbSchema } from '../components/schemas/BreadcrumbSchema';
 import { ServiceSchema } from '../components/schemas/ServiceSchema';
 import { WebSiteSchema } from '../components/schemas/WebSiteSchema';
 import { FAQ_SCHEMA_ITEMS } from '../data/faqData';
@@ -125,9 +124,6 @@ const Home: React.FC = () => {
         } : undefined}
       />
       <FAQPageSchema items={FAQ_SCHEMA_ITEMS} />
-      <BreadcrumbSchema
-        items={[{ name: 'Home', item: 'https://www.anhanga.tur.br/' }]}
-      />
       <ServiceSchema
         name="Agência de Viagens Personalizadas"
         description="Roteiros de viagem 100% personalizados para casais, famílias e grupos. Especialistas em Orlando, Beto Carrero, Europa, Lollapalooza e turismo 50+. Atendimento humano em São Paulo."

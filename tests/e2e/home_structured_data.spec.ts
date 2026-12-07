@@ -11,7 +11,7 @@ function parseStructuredData(rawJson: string): Record<string, unknown> {
 }
 
 test.describe('Home structured data', () => {
-  test('publishes FAQ, breadcrumb and service schemas', async ({ page }) => {
+  test('publishes FAQ and service schemas, without a one-item breadcrumb', async ({ page }) => {
     await page.goto('/');
 
     await expect(page).toHaveTitle(/Anhangá Viagens/);
@@ -29,21 +29,11 @@ test.describe('Home structured data', () => {
       'Quanto custa um roteiro personalizado?'
     );
 
+    // A home não tem trilha real: BreadcrumbList com 1 item é inválido para o Google.
     const breadcrumbScript = page.locator(
       'script[type="application/ld+json"][data-av-head="script:ld-json:breadcrumb"]'
     );
-    await expect(breadcrumbScript).toHaveCount(1);
-
-    const breadcrumbSchema = parseStructuredData(await breadcrumbScript.first().innerHTML());
-    expect(breadcrumbSchema['@type']).toBe('BreadcrumbList');
-    expect(breadcrumbSchema.itemListElement).toEqual([
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: 'https://www.anhanga.tur.br/',
-      },
-    ]);
+    await expect(breadcrumbScript).toHaveCount(0);
 
     const serviceScript = page.locator(
       'script[type="application/ld+json"][data-av-head="script:ld-json:service"]'
