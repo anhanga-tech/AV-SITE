@@ -1,5 +1,5 @@
 import { logger } from '../logger';
-import { readTruncatedProviderDetail } from './provider-detail';
+import { PROVIDER_FETCH_TIMEOUT_MS, readTruncatedProviderDetail } from './provider-detail';
 
 interface MetaConversionPayload {
   eventName: 'Lead' | 'Purchase';
@@ -165,6 +165,7 @@ async function postMetaConversion(url: string, body: Record<string, unknown>): P
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(PROVIDER_FETCH_TIMEOUT_MS),
   });
 }
 

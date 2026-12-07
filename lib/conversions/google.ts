@@ -1,5 +1,5 @@
 import { logger } from '../logger';
-import { readTruncatedProviderDetail } from './provider-detail';
+import { PROVIDER_FETCH_TIMEOUT_MS, readTruncatedProviderDetail } from './provider-detail';
 
 type GA4EventName = 'lead_qualificado' | 'close_convert_lead' | 'purchase';
 
@@ -71,6 +71,7 @@ export async function sendGoogleConversion(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(PROVIDER_FETCH_TIMEOUT_MS),
     });
 
     if (!res.ok) {
