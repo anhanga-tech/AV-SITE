@@ -15,6 +15,13 @@
  * before storing or logging them."
  */
 
+/**
+ * Upper bound for an outbound conversion-provider call (Meta CAPI, GA4 MP).
+ * Without a deadline a stalled upstream keeps the handler awaiting until the
+ * platform kills the request, hanging the caller's flow (e.g. purchase-dispatch).
+ */
+export const PROVIDER_FETCH_TIMEOUT_MS = 8_000;
+
 /** Max characters of upstream error detail kept for logging / error strings. */
 export const MAX_PROVIDER_DETAIL_LENGTH = 300;
 

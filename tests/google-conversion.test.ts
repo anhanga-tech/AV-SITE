@@ -227,3 +227,24 @@ test('sendGoogleConversion returns success=true on 200 response', async (t) => {
     assert.equal(result.success, true);
     assert.ok(!result.error);
 });
+
+test('sendGoogleConversion aborts the GA4 request with a deadline instead of hanging', async (t) => {
+    silenceLogger(t);
+    t.after(() => {
+        global.fetch = originalFetch;
+        restoreEnv();
+    });
+    process.env.GA4_MEASUREMENT_ID = 'G-TEST123';
+    process.env.GA4_API_SECRET = 'test-secret';
+
+    let receivedSignal: AbortSignal | undefined;
+    global.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        receivedSignal = init?.signal ?? undefined;
+        throw new DOMException('The operation timed out.', 'TimeoutError');
+    }) as typeof fetch;
+
+    const result = await sendGoogleConversion('purchase', { clientId: '123.456' } as never);
+
+    assert.ok(receivedSignal, 'fetch must receive an AbortSignal');
+    assert.equal(result.success, false);
+});

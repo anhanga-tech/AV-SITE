@@ -223,3 +223,27 @@ test('sendMetaConversion truncates an oversized upstream error body', async (t) 
   assert.ok((result.error?.length ?? 0) < huge.length);
   assert.ok(result.error?.includes('… [truncated]'));
 });
+
+test('sendMetaConversion aborts the CAPI request with a deadline instead of hanging', async (t) => {
+  t.after(() => {
+    global.fetch = originalFetch;
+    console.log = originalConsoleLog;
+    console.error = originalConsoleError;
+    restoreEnv();
+  });
+  console.log = (() => {}) as typeof console.log;
+  console.error = (() => {}) as typeof console.error;
+  process.env.META_PIXEL_ID = 'pixel-1';
+  process.env.META_ACCESS_TOKEN = 'token-1';
+
+  let receivedSignal: AbortSignal | undefined;
+  global.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    receivedSignal = init?.signal ?? undefined;
+    throw new DOMException('The operation timed out.', 'TimeoutError');
+  }) as typeof fetch;
+
+  const result = await sendMetaConversion({ eventName: 'Lead', email: 'a@example.com' });
+
+  assert.ok(receivedSignal, 'fetch must receive an AbortSignal');
+  assert.equal(result.success, false);
+});
