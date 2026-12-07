@@ -40,7 +40,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@upstash/redis": "^1.41.1",
     "@vitejs/plugin-react": "^6.3.0",
-    "autoprefixer": "^10.7.0",
+    "autoprefixer": "^10.7.1",
     "framer-motion": "14.14.0",
     "globe.gl": "^2.46.2",
     "leaflet": "1.9.4",
