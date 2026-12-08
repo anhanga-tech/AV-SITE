@@ -29,11 +29,27 @@ export const MobileQuoteBar: React.FC<{ whatsappUrl: string }> = ({ whatsappUrl 
       setVisible(pastHero && beforeCta);
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+
+    // Perf: `update` faz duas leituras de layout (getBoundingClientRect) e o scroll mobile
+    // dispara bem mais de uma vez por frame — sem throttle eram 2 leituras forçadas por
+    // evento numa página de 9.000px. Coalescer em 1 rAF por frame limita a leitura ao ritmo
+    // do paint (mesmo padrão de Header/useScrolled).
+    let ticking = false;
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      frame = window.requestAnimationFrame(() => {
+        ticking = false;
+        update();
+      });
+    };
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, []);
 
