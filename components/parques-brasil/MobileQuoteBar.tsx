@@ -70,7 +70,7 @@ export const MobileQuoteBar: React.FC<{ whatsappUrl: string }> = ({ whatsappUrl 
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Conversar pelo WhatsApp"
+        aria-label="Conversar pelo WhatsApp (abre em nova aba)"
         className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-anhanga-dark hover:text-anhanga-actionInk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
       >
         <WhatsappLogo className="size-6" weight="fill" aria-hidden="true" />

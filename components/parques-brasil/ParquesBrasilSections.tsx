@@ -108,6 +108,7 @@ export const CredentialedSection: React.FC = () => {
               className="font-semibold text-anhanga-dark underline underline-offset-2 hover:text-anhanga-actionDark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
             >
               37.036.732/0001-41
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
           </span>
         </p>
@@ -266,6 +267,7 @@ export const ParquesCta: React.FC<SectionProps> = ({ whatsappUrl }) => {
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg px-6 py-3 font-semibold text-white/85 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
           >
             Prefiro WhatsApp
+            <span className="sr-only"> (abre em nova aba)</span>
           </a>
         </div>
       </div>
@@ -296,9 +298,11 @@ export const PhotoCredits: React.FC = () => {
                 </span>
                 <a href={image?.source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center underline underline-offset-2 hover:text-anhanga-actionDark">
                   Original
+                  <span className="sr-only"> (abre em nova aba)</span>
                 </a>
                 <a href={image?.license?.url} target="_blank" rel="noopener noreferrer license" className="inline-flex min-h-[44px] items-center underline underline-offset-2 hover:text-anhanga-actionDark">
                   {image?.license?.name}
+                  <span className="sr-only"> (abre em nova aba)</span>
                 </a>
               </li>
             ))}

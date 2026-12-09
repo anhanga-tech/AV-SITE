@@ -86,6 +86,7 @@ const BetoCarreroLanding: React.FC = () => {
             </Link>
             <a href="https://www.betocarrero.com.br/" target="_blank" rel="noopener noreferrer" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-brand-dark font-semibold hover:border-brand-cyan/40 transition-colors">
               Site Oficial Beto Carrero
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
           </div>
         </div>
