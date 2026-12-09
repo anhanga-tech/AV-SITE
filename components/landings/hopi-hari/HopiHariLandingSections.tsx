@@ -144,6 +144,7 @@ export function HopiHariFinalCta() {
           <Button asChild variant="ghost" size="lg" className="text-white! hover:text-white/80!">
             <a href="https://www.hopihari.com.br/" target="_blank" rel="noopener noreferrer">
               Site oficial Hopi Hari
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
           </Button>
         </div>
