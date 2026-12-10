@@ -1,23 +1,11 @@
 import React, { useEffect } from 'react';
 import { useHeadTags } from '../lib/head';
 import { DEFAULT_OG_IMAGE_URL } from '../lib/media-assets';
+import { buildSeoTitle, SITE_NAME } from '../lib/seo-title';
 
 const DEFAULT_OG_IMAGE = DEFAULT_OG_IMAGE_URL;
 const DEFAULT_OG_IMAGE_WIDTH = '1200';
 const DEFAULT_OG_IMAGE_HEIGHT = '630';
-
-const SITE_NAME = "Anhangá Viagens";
-
-const normalizeStr = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-// Anexa " | Anhangá Viagens", exceto quando o título já traz a marca: inteira ou, no fim,
-// a forma curta "| Anhangá".
-export function buildSeoTitle(title: string): string {
-  const normalizedTitle = normalizeStr(title);
-  const alreadyBranded =
-    normalizedTitle.includes(normalizeStr(SITE_NAME)) || /\|\s*anhanga\s*$/.test(normalizedTitle);
-  return alreadyBranded ? title : `${title} | ${SITE_NAME}`;
-}
 
 function normalizeCanonical(urlStr: string): string {
   try {

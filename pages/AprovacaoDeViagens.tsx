@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
 import type { MDXComponents } from 'mdx/types';
 import { Seo } from '../components/Seo';
@@ -68,13 +67,15 @@ const AprovacaoDeViagens: React.FC = () => (
 
         <div className="text-center">
           <p className="mb-6 text-xl font-black text-anhanga-dark">Quer organizar as viagens da sua equipe?</p>
-          <Link
-            to={PROPOSAL_HREF}
+          {/* <a> e não <Link>: a navegação completa deixa o navegador rolar até #contato;
+              o ScrollToTop do router voltaria ao topo de /corporativo. */}
+          <a
+            href={PROPOSAL_HREF}
             data-tracking="aprovacao-viagens-proposta"
             className="inline-flex items-center justify-center rounded-2xl bg-anhanga-yellow hover:bg-anhanga-yellowHover px-8 py-4 text-lg font-bold text-anhanga-dark shadow-[4px_4px_0px_rgba(0,0,0,0.2)] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_rgba(0,0,0,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
           >
             Pedir proposta de gestão de viagens
-          </Link>
+          </a>
         </div>
       </div>
     </article>

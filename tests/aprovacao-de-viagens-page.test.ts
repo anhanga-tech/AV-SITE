@@ -10,7 +10,7 @@ import {
   PROPOSAL_HREF,
   TITLE,
 } from '../data/aprovacaoDeViagens.ts';
-import { buildSeoTitle } from '../components/Seo.tsx';
+import { buildSeoTitle } from '../lib/seo-title.ts';
 import { STATIC_SITEMAP_ENTRIES } from '../lib/site-routes.js';
 import { BASE_PRERENDER_ROUTES } from '../lib/prerender-routes.js';
 
