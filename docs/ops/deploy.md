@@ -59,7 +59,7 @@ Sem `AI_GATEWAY_ENABLED=true` (por exemplo, dev local), o caminho direto continu
 
 Consulte `.env.example` para a lista completa com descrições. Grupos principais:
 
-- **Gemini AI** (required): `GEMINI_API_KEY` (caminho direto) **ou**, com AI Gateway BYOK, `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_GATEWAY_TOKEN`
+- **Gemini AI** (required para o chat): em produção, AI Gateway BYOK com `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_GATEWAY_TOKEN` (chave guardada no gateway `av-site`, alias `chatbot`; `GEMINI_API_KEY` não vai no Pages). Só no caminho direto (dev local, sem gateway): `GEMINI_API_KEY`
 - **Odoo** (required in prod): `ODOO_URL`, `ODOO_DB`, `ODOO_LOGIN`, `ODOO_API_KEY` — CRM ativo; os 5 formulários (lead/contato/quiz/waitlist/nps) postam direto via JSON-RPC
 - **n8n Webhook** (required in prod): `N8N_WEBHOOK_SECRET` — restrito a `purchase-dispatch` (inbound); não é mais usado para intake de formulários
 - **Rate Limiting** (required in prod): `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `RATE_LIMIT_KEY_SECRET` (HMAC do IP na chave; ver o checklist acima e a rotação abaixo)

@@ -55,7 +55,7 @@ O `.gitignore` já está configurado para ignorar:
 - `.env.production`
 - `.env.development`
 
-Para produção, configure a variável `GEMINI_API_KEY` diretamente na plataforma de deploy (Vercel, Netlify, etc.).
+Para produção (Cloudflare Pages), o Gemini passa pelo Cloudflare AI Gateway (BYOK): a chave do Gemini fica guardada só no gateway `av-site`, com o alias `chatbot`, e o Pages guarda apenas `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN`. `GEMINI_API_KEY` não é necessária no Pages; ela só é exigida no caminho direto (dev local, `.env`). Veja `docs/ops/deploy.md`.
 
 ## 📝 Próximos Commits
 
