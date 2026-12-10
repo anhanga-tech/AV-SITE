@@ -42,12 +42,12 @@ pnpm preview
 
 **Vercel:**
 - Settings → Environment Variables
-- Certifique-se que as variáveis do chat estão configuradas: com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN` (a chave do Gemini fica no AI Gateway); sem gateway (caminho direto), `GEMINI_API_KEY`
+- Certifique-se que as variáveis do chat estão configuradas: com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN`, mais `CLOUDFLARE_AI_GATEWAY_ID=av-site` e `AI_GATEWAY_BYOK_ALIAS=chatbot` (no Cloudflare Pages vêm do `wrangler.toml`; sem eles o padrão é `default` para os dois e a chave guardada não é encontrada — ver `docs/ops/deploy.md`). A chave do Gemini fica no AI Gateway; sem gateway (caminho direto), `GEMINI_API_KEY`
 - Verifique se está aplicada ao ambiente correto (Production, Preview, Development)
 
 **Netlify:**
 - Site settings → Environment variables
-- Certifique-se que as variáveis do chat estão configuradas: com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN` (a chave do Gemini fica no AI Gateway); sem gateway (caminho direto), `GEMINI_API_KEY`
+- Certifique-se que as variáveis do chat estão configuradas: com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN`, mais `CLOUDFLARE_AI_GATEWAY_ID=av-site` e `AI_GATEWAY_BYOK_ALIAS=chatbot` (no Cloudflare Pages vêm do `wrangler.toml`; sem eles o padrão é `default` para os dois e a chave guardada não é encontrada — ver `docs/ops/deploy.md`). A chave do Gemini fica no AI Gateway; sem gateway (caminho direto), `GEMINI_API_KEY`
 - Para GitHub Pages, também configure `VITE_BASE_PATH` se necessário
 
 **GitHub Pages:**
