@@ -42,12 +42,12 @@ pnpm preview
 
 **Vercel:**
 - Settings → Environment Variables
-- Certifique-se que `GEMINI_API_KEY` está configurada
+- Certifique-se que as variáveis do chat estão configuradas: com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN` (a chave do Gemini fica no AI Gateway); sem gateway (caminho direto), `GEMINI_API_KEY`
 - Verifique se está aplicada ao ambiente correto (Production, Preview, Development)
 
 **Netlify:**
 - Site settings → Environment variables
-- Certifique-se que `GEMINI_API_KEY` está configurada
+- Certifique-se que as variáveis do chat estão configuradas: com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN` (a chave do Gemini fica no AI Gateway); sem gateway (caminho direto), `GEMINI_API_KEY`
 - Para GitHub Pages, também configure `VITE_BASE_PATH` se necessário
 
 **GitHub Pages:**
@@ -76,7 +76,7 @@ pnpm install
 
 ### Erro: "process is not defined"
 **Causa**: Variável de ambiente não configurada corretamente
-**Solução**: Verifique se `GEMINI_API_KEY` está configurada na plataforma (ou, com `AI_GATEWAY_ENABLED=true`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN`)
+**Solução**: Com `AI_GATEWAY_ENABLED=true` (produção no Cloudflare Pages), verifique `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_AI_GATEWAY_TOKEN`; `GEMINI_API_KEY` não é necessária nesse modo. Sem gateway (caminho direto), verifique `GEMINI_API_KEY`
 
 ### Página branca sem erros no console
 **Causa**: Problema com base path ou caminhos de assets

@@ -42,9 +42,16 @@ tsx --test --test-name-pattern="validates email" tests/submit-lead.test.ts
 Copy `.env.example` to `.env`. Required groups:
 
 ```bash
-# AI (required)
-GEMINI_API_KEY=           # Google Gemini API key
-GEMINI_MODEL=             # Optional override (default: gemini-3.1-flash-lite)
+# AI (chat) — dois modos, ver docs/ops/deploy.md e docs/ops/ai-gateway-operations.md
+# Produção (Cloudflare Pages): Gemini via Cloudflare AI Gateway BYOK. A chave do Gemini fica
+# guardada só no gateway `av-site`, alias `chatbot` (AI_GATEWAY_ENABLED, CLOUDFLARE_AI_GATEWAY_ID
+# e AI_GATEWAY_BYOK_ALIAS vêm do wrangler.toml). GEMINI_API_KEY NÃO vai no Pages: nesse modo é
+# ignorada (aviso só com o nome da variável) e nunca é enviada ao Google.
+CLOUDFLARE_ACCOUNT_ID=        # required no modo gateway
+CLOUDFLARE_AI_GATEWAY_TOKEN=  # required no modo gateway (secret no dashboard do Pages)
+# Dev local / caminho direto (sem AI_GATEWAY_ENABLED=true): só aqui GEMINI_API_KEY é exigida.
+GEMINI_API_KEY=               # Google Gemini API key — apenas caminho direto/local
+GEMINI_MODEL=                 # Optional override (default: gemini-3.1-flash-lite)
 
 # CRM ativo: Odoo (External API JSON-RPC) — ver bloco ODOO_* abaixo.
 # Os 5 formulários (lead/contato/quiz/waitlist/nps) postam direto no Odoo. Salesforce e HubSpot foram aposentados.
@@ -87,8 +94,8 @@ SENTRY_DSN=               # Server-side Sentry DSN
 VITE_SENTRY_DSN=          # Browser-side Sentry DSN
 VITE_MEDIA_BASE_URL=      # Cloudflare R2 media origin (default: https://media.anhanga.tur.br)
 VITE_MEDIA_ENABLE_TRANSFORMS=  # Enable Cloudflare image transforms via /cdn-cgi/image
-AI_GATEWAY_ENABLED=       # Route Gemini through Cloudflare AI Gateway
-AI_GATEWAY_BYOK_ALIAS=    # AI Gateway Provider Key alias (BYOK); makes GEMINI_API_KEY optional
+AI_GATEWAY_ENABLED=       # 'true' liga o modo gateway (já definido no wrangler.toml)
+AI_GATEWAY_BYOK_ALIAS=    # Alias da chave em Provider Keys do gateway (wrangler.toml: chatbot; sem ele: default)
 ALLOWED_ORIGIN=           # CORS allowed origin (default: https://www.anhanga.tur.br)
 DEBUG=                    # Enable verbose server logs
 ```
