@@ -1509,7 +1509,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Documentos para Viajar com Criança ao Exterior: Guia Completo 2026",
     "excerpt": "Passaporte, autorização de viagem, certidão de nascimento: saiba o que levar ao viajar com menor de 18 anos para fora do Brasil de acordo com cada cenário.",
     "date": "2026-06-30",
-    "dateModified": "2026-09-14",
+    "dateModified": "2026-12-10",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/documentos-viajar-crianca-exterior.jpg",
@@ -2344,7 +2344,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Malas de mão: o guia definitivo",
     "excerpt": "Dimensões por companhia, o que vai e o que não vai na cabine, e o checklist definitivo para viajar só com mala de mão sem abrir mão de nada essencial.",
     "date": "2025-11-05",
-    "dateModified": "2026-07-16",
+    "dateModified": "2026-12-10",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/malas-de-mao.jpg",
@@ -2362,7 +2362,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "faq": [
       {
         "question": "Qual o tamanho máximo de mala de mão permitido nas companhias brasileiras?",
-        "answer": "A referência é 55 × 35 × 25 cm. O peso é de até 12 kg na LATAM e na GOL e de até 10 kg na Azul. Atenção: a tarifa Basic internacional da LATAM não inclui a mala de cabine, e na da GOL ela é paga."
+        "answer": "A referência é 55 × 35 × 25 cm. O peso é de até 12 kg na LATAM (16 kg nas cabines Premium) e na GOL, e de até 10 kg na Azul. Atenção: na tarifa Basic da LATAM nas rotas diretas do Brasil para a América do Sul, a mala de cabine não está incluída; na Basic internacional da GOL, ela é paga."
       },
       {
         "question": "Mala de mão é pesada em todos os voos?",
