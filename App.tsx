@@ -44,6 +44,7 @@ const Author = lazy(() => import('./pages/Author'));
 const Contato = lazy(() => import('./pages/Contato'));
 const SiteMap = lazy(() => import('./pages/SiteMap'));
 const ParquesBrasil = lazy(() => import('./pages/ParquesBrasil'));
+const AprovacaoDeViagens = lazy(() => import('./pages/AprovacaoDeViagens'));
 const Achados = lazy(() => import('./pages/Achados'));
 const ExclusaoDados = lazy(() => import('./pages/ExclusaoDados'));
 const ImageCredits = lazy(() => import('./pages/ImageCredits'));
@@ -170,6 +171,7 @@ const MainSiteShell: React.FC = () => {
                 para herdar Header, Footer e navegação interna — é por onde a
                 busca orgânica chega e distribui para /beto-carrero. */}
             <Route path="/parques-brasil" element={<ParquesBrasil />} />
+            <Route path="/corporativo/aprovacao-de-viagens" element={<AprovacaoDeViagens />} />
             <Route path="/achados" element={<Achados />} />
             <Route path="/mapa-do-site" element={<SiteMap />} />
             <Route path="*" element={<NotFound />} />

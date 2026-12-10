@@ -17,6 +17,7 @@ const CORE_LINKS = [
   { to: '/consultoria-de-viagem/', label: 'Consultoria de viagem personalizada' },
   { to: '/cruzeiros/', label: 'Cruzeiros pelo Brasil' },
   { to: '/corporativo/', label: 'Viagens corporativas' },
+  { to: '/corporativo/aprovacao-de-viagens/', label: 'Aprovação de viagens corporativas' },
   { to: '/quiz/', label: 'Quiz: descubra seu destino ideal' },
   { to: '/termos-de-uso/', label: 'Termos de Uso' },
   { to: '/politica-privacidade/', label: 'Política de Privacidade' },
