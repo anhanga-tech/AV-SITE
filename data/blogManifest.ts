@@ -1531,7 +1531,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "faq": [
       {
         "question": "Meu filho tem 2 anos. Precisa de passaporte para viajar?",
-        "answer": "Sim. Não existe faixa etária mínima: bebês de qualquer idade precisam de passaporte próprio para viagens internacionais. Para países do Mercosul, a certidão de nascimento pode ser aceita em alguns casos, mas o passaporte é sempre o documento mais seguro."
+        "answer": "Precisa de documento próprio, em qualquer idade. Para a maioria dos destinos, passaporte. Em turismo no Mercosul, a carteira de identidade da criança também serve. Certidão de nascimento não é aceita. O passaporte continua sendo o documento mais seguro."
       },
       {
         "question": "Posso tirar o passaporte do meu filho sem o outro pai estar presente?",
@@ -2362,7 +2362,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "faq": [
       {
         "question": "Qual o tamanho máximo de mala de mão permitido nas companhias brasileiras?",
-        "answer": "LATAM, Gol e Azul aceitam malas de até 55 × 35 × 25 cm com peso máximo de 10 kg na classe Economy (cabines Premium podem permitir até 16 kg)."
+        "answer": "A referência é 55 × 35 × 25 cm. O peso é de até 12 kg na LATAM e na GOL e de até 10 kg na Azul. Atenção: a tarifa Basic internacional da LATAM não inclui a mala de cabine, e na da GOL ela é paga."
       },
       {
         "question": "Mala de mão é pesada em todos os voos?",
