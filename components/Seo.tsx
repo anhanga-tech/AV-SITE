@@ -1,14 +1,11 @@
 import React, { useEffect } from 'react';
 import { useHeadTags } from '../lib/head';
 import { DEFAULT_OG_IMAGE_URL } from '../lib/media-assets';
+import { buildSeoTitle, SITE_NAME } from '../lib/seo-title';
 
 const DEFAULT_OG_IMAGE = DEFAULT_OG_IMAGE_URL;
 const DEFAULT_OG_IMAGE_WIDTH = '1200';
 const DEFAULT_OG_IMAGE_HEIGHT = '630';
-
-const SITE_NAME = "Anhangá Viagens";
-
-const normalizeStr = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function normalizeCanonical(urlStr: string): string {
   try {
@@ -61,9 +58,7 @@ export const Seo: React.FC<SeoProps> = ({
   const resolvedImageWidth = imageWidth ?? (image === DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE_WIDTH : undefined);
   const resolvedImageHeight = imageHeight ?? (image === DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE_HEIGHT : undefined);
 
-  const fullTitle = normalizeStr(title).includes(normalizeStr(SITE_NAME))
-    ? title
-    : `${title} | ${SITE_NAME}`;
+  const fullTitle = buildSeoTitle(title);
 
   // Generate canonical URL
   let canonicalUrl = '';
