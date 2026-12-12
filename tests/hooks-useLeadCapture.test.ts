@@ -162,6 +162,14 @@ function validLeadDraft(overrides?: Partial<LeadDraft>): LeadDraft {
     };
 }
 
+test('optional trip fields respect the API limit after escaping and omit blank values', () => {
+    const trip = validLeadDraft({ origin: '  ', dates: 'a'.repeat(256), baggagePreference: '<'.repeat(80) });
+    const payload = buildSubmitLeadPayload(trip, {}, validPayload().tracking!, validPayload().utms);
+    assert.equal(payload.originCity, undefined);
+    assert.equal(payload.dates, 'a'.repeat(255));
+    assert.equal(payload.baggagePreference, '&lt;'.repeat(63));
+});
+
 test('buildSubmitLeadPayload maps URL ref tracking into referred', () => {
     const payload = buildSubmitLeadPayload(
         validLeadDraft(),

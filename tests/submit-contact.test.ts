@@ -98,6 +98,23 @@ test('returns 200 and creates a partner + crm.lead on valid request', async () =
     assert.match(String(lead.name), /Orlando/);
 });
 
+test('chatbot contact modal saves trip context with the same key used for the protocol', async () => {
+    setOdooEnv();
+    const mock = createOdooMock();
+    global.fetch = mock.fetch;
+    const eventId = 'lead_3918d2a9-f25d-4329-9b2e-082d82ab21a5';
+    const response = await handler(buildRequest(validBody({
+        source: 'chatbot-direct', destination: 'Natal', originCity: 'Recife', dates: '10 a 17/07',
+        baggagePreference: 'Mala <23 kg>', bantSummary: 'Need: praia', eventId,
+    })));
+    assert.equal(response.status, 200);
+    const description = String(mock.leadFields()!.description);
+    for (const line of ['Destino: Natal', 'Origem: Recife', 'Datas: 10 a 17/07', 'Bagagem: Mala &lt;23 kg&gt;',
+        'BANT: Need: praia', `idempotency_key: ${eventId}`]) {
+        assert.ok(description.includes(line), line);
+    }
+});
+
 test('writes children ages and trip days to the crm.lead description, sanitized and capped', async () => {
     setOdooEnv();
     const mock = createOdooMock();

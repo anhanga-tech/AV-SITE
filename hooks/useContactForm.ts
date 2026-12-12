@@ -6,7 +6,8 @@ import {
     validateContactFormFields,
     type ContactFormFieldErrors,
 } from '../lib/form-v1-validation';
-import { getTrackingDataObject, getWhatsAppLink } from '../utils/whatsapp';
+import { detectBot } from '../lib/bot-detection';
+import { getChatbotWhatsAppUrl, getTrackingDataObject, getWhatsAppLink } from '../utils/whatsapp';
 import { createLeadEventId } from './useLeadCapture';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
@@ -211,7 +212,7 @@ export function useContactForm(options: ContactModalOptions = {}) {
                 ?? `Olá! Meu nome é ${validation.normalized.firstName}. Gostaria de saber mais sobre viagens.`,
                 { childrenAges, tripDays },
             );
-            const whatsappLink = getWhatsAppLink(whatsappMessage);
+
             // Reserve the tab synchronously — before the network round-trip
             // below — so Safari still treats the navigation as a direct
             // result of this click (see utils/whatsappHandoff.ts).
@@ -241,6 +242,7 @@ export function useContactForm(options: ContactModalOptions = {}) {
                 emailOptIn: fields.emailOptIn,
                 source: options.source,
                 destination: options.destination,
+                ...options.chatbotTrip,
                 childrenAges: childrenAges || undefined,
                 tripDays: tripDays || undefined,
                 eventId,
@@ -250,10 +252,11 @@ export function useContactForm(options: ContactModalOptions = {}) {
             };
 
             try {
+                const antiBotFields = getAntiBotFields();
                 const response = await fetch('/api/submit-contact', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...requestBody, ...getAntiBotFields() }),
+                    body: JSON.stringify({ ...requestBody, ...antiBotFields }),
                     keepalive: true,
                 });
 
@@ -291,7 +294,14 @@ export function useContactForm(options: ContactModalOptions = {}) {
                     return;
                 }
 
+                if (options.chatbotTrip && detectBot(antiBotFields).bot) {
+                    cancelActiveHandoff();
+                    setError('Não foi possível salvar seu contato. Tente novamente.');
+                    return;
+                }
+
                 if (action === 'whatsapp') {
+                    const whatsappLink = options.chatbotTrip ? getChatbotWhatsAppUrl(eventId) : getWhatsAppLink(whatsappMessage);
                     // If the consumer unmounted mid-flight (e.g. SPA navigation
                     // away from CtaBody before this request settled), the
                     // unmount cleanup already cancelled and cleared
@@ -381,7 +391,7 @@ export function useContactForm(options: ContactModalOptions = {}) {
                 }
             }
         },
-        [fields, options.askTripDetails, options.destination, options.message, options.source, getAntiBotFields, formId],
+        [fields, options.askTripDetails, options.chatbotTrip, options.destination, options.message, options.source, getAntiBotFields, formId],
     );
 
     return { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, reset, prefillTripDetails, honeypotProps };

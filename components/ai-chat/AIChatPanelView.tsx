@@ -25,7 +25,7 @@ export interface ChatMessage {
     destination: string;
     bantSummary: string;
     iataCode?: string;
-    whatsappMessage?: string;
+    trip: Pick<SubmitLeadRequest, 'originCity' | 'dates' | 'baggagePreference'>;
   };
 }
 
@@ -232,7 +232,7 @@ function ChatMessageList({
                     <ChatLeadForm
                       destination={msg.actionData?.destination}
                       defaultBantSummary={msg.actionData?.bantSummary}
-                      whatsappMessage={msg.actionData?.whatsappMessage}
+                      trip={msg.actionData?.trip}
                       isOpen={isOpen}
                       getWhatsAppUrl={getLeadWhatsAppUrl}
                       prepareLeadSubmitPayload={prepareLeadSubmitPayload}

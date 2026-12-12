@@ -41,6 +41,12 @@ function validateContactRequest(body: unknown): ValidationResult<SubmitContactRe
             emailOptIn: Boolean(raw.emailOptIn),
             source: normalizeNullable(raw.source, 128) ?? undefined,
             destination: normalizeNullable(raw.destination, 255) ?? undefined,
+            ...(raw.source === 'chatbot-direct' ? {
+                originCity: normalizeNullable(raw.originCity, 255) ?? undefined,
+                dates: normalizeNullable(raw.dates, 255) ?? undefined,
+                baggagePreference: normalizeNullable(raw.baggagePreference, 255) ?? undefined,
+                bantSummary: normalizeNullable(raw.bantSummary, 5000) ?? undefined,
+            } : {}),
             childrenAges: normalizeNullable(raw.childrenAges, TRIP_DETAIL_MAX_LENGTH) ?? undefined,
             tripDays: normalizeNullable(raw.tripDays, TRIP_DETAIL_MAX_LENGTH) ?? undefined,
             eventId: normalizeNullable(raw.eventId, 128) ?? undefined,

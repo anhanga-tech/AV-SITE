@@ -11,7 +11,14 @@ export interface ContactFormFields {
     tripDays: string;
 }
 
-export interface SubmitContactRequest {
+export interface ChatbotTrip {
+    originCity?: string;
+    dates?: string;
+    baggagePreference?: string;
+    bantSummary?: string;
+}
+
+export interface SubmitContactRequest extends ChatbotTrip {
     firstName: string;
     lastName?: string;
     whatsapp: string;

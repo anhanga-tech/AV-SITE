@@ -1,4 +1,7 @@
+import type { ChatbotTrip } from '../types/contactCapture';
+
 export interface ContactModalOptions {
+    chatbotTrip?: ChatbotTrip;
     source?: string;
     destination?: string;
     message?: string;

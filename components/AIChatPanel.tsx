@@ -8,9 +8,8 @@ import React, {
   useState,
 } from 'react';
 import { getTravelAdvice } from '../services/geminiService';
-import { CHATBOT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
-import { useLeadCapture, type SubmitLeadHookResult } from '../hooks/useLeadCapture';
-import type { LeadFinalizePayload, LeadFinalizeResult } from '../lib/chat-lead-form-logic';
+import { tripFields, useLeadCapture, type SubmitLeadHookResult } from '../hooks/useLeadCapture';
+import type { LeadFinalizeResult } from '../lib/chat-lead-form-logic';
 import type { SubmitLeadRequest } from '../types/leadCapture';
 import { triggerHaptic } from '../utils/haptics';
 import { AIChatPanelView, type ChatMessage } from './ai-chat/AIChatPanelView';
@@ -74,7 +73,6 @@ const AIChatPanel: React.FC<AIChatPanelProps> = memo(({
   const {
     getLeadWhatsAppUrl,
     prepareLeadSubmitPayload,
-    setLeadDraft,
     submitLead,
     isSubmitting: isSubmittingLead,
   } = useLeadCapture();
@@ -155,26 +153,14 @@ const AIChatPanel: React.FC<AIChatPanelProps> = memo(({
     };
   }, [closeChatDrawer]);
 
-  const handlePrepareLeadSubmitPayload = (payload: LeadFinalizePayload, eventId: string): SubmitLeadRequest => {
-    setLeadDraft({ ...payload });
-    return prepareLeadSubmitPayload({ ...payload }, eventId);
-  };
-
   const handleFinalizeLead = async (payload: SubmitLeadRequest): Promise<LeadFinalizeResult> => {
     if (isSubmittingLead) {
-      return { ok: true }; // Already processing
+      return { ok: false, error: 'Envio em andamento.' };
     }
 
-    setLeadDraft({
-      firstName: payload.firstName,
-      lastName: payload.lastName,
-      email: payload.email,
-      whatsapp: payload.whatsapp,
-      bantSummary: payload.bantSummary,
-      destination: payload.destination,
-    });
     const result = await submitLead(payload, {
       pushDataLayerEvent: false,
+      formType: 'ai_chatbot_lead',
     });
 
     if (!result.ok) {
@@ -260,24 +246,16 @@ const AIChatPanel: React.FC<AIChatPanelProps> = memo(({
     }
 
     if (response.budgetLink) {
-      setLeadDraft({
-        bantSummary: response.budgetLink.bantSummary,
-        origin: response.budgetLink.origin,
-        destination: response.budgetLink.destination,
-        dates: response.budgetLink.dates,
-        baggagePreference: response.budgetLink.baggagePreference || '',
-      });
-
       nextMessages.push({
         id: generateMessageId(),
         role: 'model',
         text: 'Orçamento Pronto',
         isAction: true,
         actionData: {
-          destination: response.budgetLink!.destination,
-          bantSummary: response.budgetLink!.bantSummary,
-          iataCode: response.budgetLink!.iataCode,
-          whatsappMessage: CHATBOT_WHATSAPP_MESSAGE,
+          destination: response.budgetLink.destination,
+          bantSummary: response.budgetLink.bantSummary,
+          iataCode: response.budgetLink.iataCode,
+          trip: tripFields(response.budgetLink),
         },
       });
     }
@@ -289,7 +267,7 @@ const AIChatPanel: React.FC<AIChatPanelProps> = memo(({
         void triggerHaptic('heavy');
       }
     }
-  }, [isLoading, setLeadDraft]);
+  }, [isLoading]);
 
   const submitMessageRef = useRef(submitMessage);
   useEffect(() => { submitMessageRef.current = submitMessage; }, [submitMessage]);
@@ -342,7 +320,7 @@ const AIChatPanel: React.FC<AIChatPanelProps> = memo(({
       isLoading={isLoading}
       isSubmittingLead={isSubmittingLead}
       getLeadWhatsAppUrl={getLeadWhatsAppUrl}
-      prepareLeadSubmitPayload={handlePrepareLeadSubmitPayload}
+      prepareLeadSubmitPayload={prepareLeadSubmitPayload}
       finalizeLead={handleFinalizeLead}
       onClose={closeChatDrawer}
       onInput={handleInput}
