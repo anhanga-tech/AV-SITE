@@ -138,6 +138,9 @@ export function buildSubmitLeadPayload(
         event_id: eventId,
         bantSummary: cleanValue(merged.bantSummary),
         destination: cleanValue(merged.destination),
+        originCity: cleanValue(merged.origin) || undefined,
+        dates: cleanValue(merged.dates) || undefined,
+        baggagePreference: cleanValue(merged.baggagePreference) || undefined,
         utms: latestUtms,
         tracking: {
             ...latestTracking,

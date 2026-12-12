@@ -216,6 +216,7 @@ test('submit-lead upserts a partner and creates a linked crm.lead opportunity', 
 
     const lead = mock.leadFields()!;
     assert.equal(lead.partner_id, 101);
+    assert.doesNotMatch(String(lead.description), /<li>(Origem|Datas|Bagagem):/);
     assert.equal(lead.type, 'opportunity');
     assert.equal(lead.email_from, 'felipe@example.com');
     assert.equal(lead.source_id, 15); // sem recibo de medição, UTM/gclid não entram
@@ -466,6 +467,9 @@ test('submit-lead sends sanitized values into the Odoo records', async (t) => {
         whatsapp: ' (11) 98831-4487 ',
         bantSummary: 'Need: <img src=x onerror=alert(1)>',
         destination: 'Mars <script>',
+        originCity: '  Recife, PE  ',
+        dates: '10 a 17/07/2027',
+        baggagePreference: '1 mala <23 kg>',
         utms: { utm_source: 'google', utm_medium: 'cpc' },
         tracking: {},
     }));
@@ -475,6 +479,9 @@ test('submit-lead sends sanitized values into the Odoo records', async (t) => {
     assert.match(String(lead.contact_name), /&lt;script&gt;/);
     assert.match(String(lead.description), /&lt;img src=x onerror=alert\(1\)&gt;/);
     assert.doesNotMatch(String(lead.description), /<img src=x/);
+    assert.ok(String(lead.description).includes('<li>Origem: Recife, PE</li>'));
+    assert.ok(String(lead.description).includes('<li>Datas: 10 a 17/07/2027</li>'));
+    assert.ok(String(lead.description).includes('<li>Bagagem: 1 mala &lt;23 kg&gt;</li>'));
 });
 
 test('submit-lead logs only diagnostics on validation, success and upstream failure', async (t) => {

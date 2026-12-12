@@ -41,6 +41,9 @@ export interface SubmitLeadRequest {
     tracking?: LeadTracking;
     bantSummary: string;
     destination: string;
+    originCity?: string;
+    dates?: string;
+    baggagePreference?: string;
     empresa?: string;
     cargo?: string;
     referred?: string;

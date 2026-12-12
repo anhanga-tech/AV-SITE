@@ -105,6 +105,9 @@ test.describe('Chatbot lead handoff', () => {
     expect(payload.email).toBe('felipe@example.com');
     expect(payload.whatsapp).toBe('+5511988314487');
     expect(payload.destination).toBe('Orlando, Flórida');
+    expect(payload.originCity).toBe('São Paulo, SP');
+    expect(payload.dates).toBe('Julho de 2026');
+    expect(payload.baggagePreference).toBe('1 mala despachada');
     expect(payload.utms).toMatchObject({
       utm_source: 'google',
       utm_medium: 'cpc',
@@ -127,6 +130,7 @@ test.describe('Chatbot lead handoff', () => {
       utm_source: 'google',
       utm_medium: 'cpc',
     });
+    expect(JSON.stringify(generateLeadEvent)).not.toMatch(/São Paulo|Julho de 2026|mala despachada/);
     expect(generateLeadEvent).toHaveProperty('ga_client_id');
     expect(generateLeadEvent).toHaveProperty('ga_session_id');
 
