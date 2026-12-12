@@ -140,6 +140,8 @@ test('operator text keeps the meaning of penalties and complete sentences', () =
         'Após o último show, traslado ao hotel.');
     assert.equal(completeDescription('Sem reembolso! Validade: 10/03/2027'), 'Sem reembolso! Validade: 10/03/2027');
     assert.equal(completeDescription('Passeio de barco'), 'Passeio de barco');
+    const instructions = 'Passeio de barco. Observação: Se você adquire ingressos com nossa empresa, leve o voucher';
+    assert.equal(completeDescription(instructions), instructions);
 });
 
 test('accents are recovered only from matching words in the quotation', () => {

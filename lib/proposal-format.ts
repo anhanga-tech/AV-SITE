@@ -272,8 +272,7 @@ export function cancellationText(value: string): string {
 export function completeDescription(value: string): string {
     const text = value.replace(/(\p{Ll})(?=(?:A|O|As|Os)\s+\p{Ll})/gu, '$1. ')
         .replace(/([.!?])(?=[A-ZÀ-Ý])/g, '$1 ').trim();
-    // Preserve standalone labels, lists and ticket expiry dates.
-    if (/[.!?]$|\d{2}\/\d{2}\/\d{4}$/.test(text)) return text;
-    const last = [...text.matchAll(/[.!?](?=\s)/g)].at(-1);
-    return last ? text.slice(0, last.index + 1) : text;
+    // Only trim the known unfinished Infotravel clause. Missing punctuation
+    // alone is normal for instructions, labels and lists.
+    return text.replace(/([.!?])\s+Observação:\s+Se você adquire ingressos com nossa empresa$/i, '$1');
 }

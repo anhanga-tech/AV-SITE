@@ -118,6 +118,18 @@ test('a long hotel description is cut at a sentence, with the rest behind "Ler m
     assert.ok(pageText(html).includes('Os hóspedes também podem desfrutar de uma piscina infantil.'), 'the rest of the description is still on the page');
 });
 
+test('hotel instructions and excursion bullets survive without final punctuation', () => {
+    const value = content();
+    assert.ok(value.hotel);
+    const html = render({
+        ...value,
+        hotel: { ...value.hotel, description: 'Recepção 24 horas. Entrada: a partir das 15h' },
+        extras: [{ ...value.extras[0], description: 'Passeio de barco. • Embarque às 08h • Não inclui ingresso' }],
+    });
+    assert.ok(html.includes('Recepção 24 horas. Entrada: a partir das 15h'));
+    assert.ok(html.includes('<li>Embarque às 08h</li><li>Não inclui ingresso</li>'));
+});
+
 test('the gallery scrolls without JavaScript and every photo has its size', () => {
     const html = render();
 
