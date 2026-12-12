@@ -170,6 +170,8 @@ test('the page shows dollars first, reais below, infants, legs and the price not
 
     const text = pageText(page);
 
+    assert.match(page, /Antes de fechar/);
+    assert.equal(page.match(/class="amount-alt"/g)?.length, 3);
     assert.match(page, /<p class="amount">US\$\s2\.065,72<\/p>\n<p class="amount-alt">R\$\s10\.741,74<\/p>/);
     assert.match(text, /Ana, sua viagem para São Paulo e Miami/);
     assert.match(text, /2 adultos e 1 bebê/);

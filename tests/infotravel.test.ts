@@ -194,6 +194,7 @@ test('operator HTML becomes plain text', () => {
     assert.equal(htmlToText('&bogus;'), '&bogus;');
     assert.equal(htmlToText('&lt;script&gt;x&lt;/script&gt;'), '<script>x</script>');
     assert.equal(htmlToText('<br>'), undefined);
+    assert.equal(htmlToText('não permitidos<p>A hospedagem<br>serve<li>café<li>frutas'), 'não permitidos A hospedagem serve café frutas');
 });
 
 test('an Infotravel link becomes a page proposal with the customer\'s first name and the total', async (t) => {
@@ -212,7 +213,11 @@ test('an Infotravel link becomes a page proposal with the customer\'s first name
     const page = await handleProposalRequest(new Request(data.url, { headers: { 'user-agent': IPHONE } }), data.id, deps);
     const html = (await page.text()).replace(/\u00a0/g, ' ');
     assert.equal(page.status, 200);
-    assert.ok(pageText(html).includes('Ana, sua viagem para Balneario Camboriu'));
+    const text = pageText(html);
+    assert.ok(text.includes('Ana, sua viagem para Balneário Camboriú'));
+    assert.ok(text.includes('não permitidos. A hospedagem'));
+    assert.ok(text.includes('08/03/2027 será cobrado R$ 380,00'));
+    assert.doesNotMatch(text, /às 00:00:00|BRL 380|Se você adquire ingressos com nossa empresa/);
     assert.ok(html.includes('R$ 6.633,45'));
     assert.ok(!html.includes('Paula') && !html.includes('Souza'));
     assert.doesNotMatch(html, FORBIDDEN);

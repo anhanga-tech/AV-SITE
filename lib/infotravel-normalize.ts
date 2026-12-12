@@ -141,7 +141,7 @@ function namedEntity(name: string): string | undefined {
 export function htmlToText(value: string | null | undefined): string | undefined {
     if (!value) return undefined;
     const text = value
-        .replace(/<(?:br|\/p|\/div|\/li)\b[^>]*>/gi, '\n')
+        .replace(/<\/?(?:br|p|div|li)\b[^>]*>/gi, '\n')
         .replace(/<[^>]*>/g, '')
         .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (entity, name: string) => {
             if (name.startsWith('#x') || name.startsWith('#X')) return String.fromCodePoint(Number.parseInt(name.slice(2), 16));

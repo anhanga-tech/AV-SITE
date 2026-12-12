@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { hotelAmenities } from '../lib/proposal-amenities.ts';
 import { proposalContentSchema, type ProposalContentInput } from '../lib/proposal-content.ts';
 import { fromInfotravelNormalized } from '../lib/proposal-infotravel.ts';
 import { handleProposalRequest } from '../lib/proposal-page.ts';
@@ -51,7 +52,7 @@ test('the Infotravel test quotation renders hotel, flights, transfer, extras and
     const text = pageText(render());
 
     for (const expected of [
-        'Ana, sua viagem para Balneario Camboriu',
+        'Ana, sua viagem para Balneário Camboriú',
         '10 a 13 de março de 2027 2 adultos',
         'R$ 6.633,45',
         'Reserva Praia Hotel ★★★★ Balneário Camboriú',
@@ -68,7 +69,7 @@ test('the Infotravel test quotation renders hotel, flights, transfer, extras and
         'Traslado Ida (IN) + Retorno (OUT) Aeroporto Navegantes (NVT) Balneário Camboriú',
         'qui, 11 mar Passeio ao Beto Carrero World (sem ingresso) Saindo dos hotéis de Balneário Camboriú',
         'P. 01 Dia Antecipado 2º Lote',
-        'Comodidades do hotel (62)',
+        'Todas as comodidades (53)',
         // The exact cutoff (12:00 in São Paulo), not just the day.
         'Proposta válida até 04/02/2027 às 12:00',
     ]) {
@@ -102,7 +103,7 @@ test('the operator\'s ALL-CAPS names are toned down for display only', () => {
     assert.doesNotMatch(text, /PASSEIO AO BETO|RETORNO|ANTECIPADO|TURISMO|LIGHT|CANCELAMENTO|PASSAPORTE ACESSO/);
     // Airport codes and short acronyms stay as they are.
     assert.match(text, /\(NVT\)/);
-    assert.match(text, /BRL 380,00/);
+    assert.match(text, /R\$ 380,00/);
     // The stored content keeps the operator's own text.
     assert.equal(value.extras[0].name, 'PASSEIO AO BETO CARRERO WORLD (sem ingresso) - Saindo dos hotéis de Balneário Camboriú');
 });
@@ -172,10 +173,15 @@ test('the WhatsApp messages carry the destination toned down, never in ALL CAPS'
     const html = render({ ...content(), destination: 'BALNEÁRIO CAMBORIÚ' });
     const messages = [...html.matchAll(/href="https:\/\/wa\.me\/5511955021519\?text=([^"]+)"/g)].map((match) => decodeURIComponent(match[1]));
 
-    assert.deepEqual(messages, [
-        'Olá! Vi minha proposta para Balneário Camboriú e quero conversar.',
-        'Olá! Tenho uma dúvida sobre a minha proposta para Balneário Camboriú.',
-    ]);
+    const context = 'Olá! Meu nome é Ana. Vi a proposta para Balneário Camboriú (10 a 13 de março de 2027).';
+    const close = `${context} Quero fechar.`;
+    assert.deepEqual(messages, [close, close, `${context} Tenho uma dúvida antes de fechar.`, close]);
+    const anonymous = render({ ...content(), firstName: undefined });
+    const links = [...anonymous.matchAll(/href="https:\/\/wa\.me\/5511955021519\?text=([^"]+)"/g)];
+    assert.equal(links.length, 4);
+    for (const link of links) {
+        assert.ok(decodeURIComponent(link[1]).startsWith('Olá! Vi a proposta para Balneário Camboriú (10 a 13 de março de 2027).'));
+    }
 });
 
 test('every font the page references is served from public/ and matches src/fonts', () => {
@@ -211,9 +217,11 @@ test('the conditions are the Anhangá\'s own, never the operator\'s payment term
     const html = render();
 
     assert.match(html, /Os valores podem mudar e dependem de disponibilidade até a reserva ser confirmada\./);
-    assert.doesNotMatch(html, /Formas de Pagamento|Parcelado|PIX/i);
-    // The single call to action is the Anhangá's WhatsApp.
-    assert.equal(html.match(/class="cta"/g)?.length, 1);
+    assert.doesNotMatch(html, /Formas de Pagamento|Parcelado|\bPIX\b/i);
+    assert.equal(html.match(/Quero fechar pelo WhatsApp/g)?.length, 2);
+    assert.equal(html.match(/Proposta válida até/g)?.length, 2);
+    assert.ok(html.indexOf('id="fechamento"') > html.indexOf('id="condicoes"'));
+    assert.match(html, /Tenho uma dúvida antes/);
     assert.match(html, /href="https:\/\/wa\.me\/5511955021519\?text=/);
 });
 
@@ -279,7 +287,7 @@ test('a stored page proposal is served to the customer and counts the open', asy
     const text = pageText(await response.text());
 
     assert.equal(response.status, 200);
-    assert.ok(text.includes('Ana, sua viagem para Balneario Camboriu'));
+    assert.ok(text.includes('Ana, sua viagem para Balneário Camboriú'));
     assert.ok(text.includes('R$ 6.633,45'));
     assert.equal(listOf(opensKey(id)).length, 1);
     const csp = response.headers.get('Content-Security-Policy') ?? '';
@@ -401,4 +409,59 @@ test('children are counted from the passengers beyond the adults, without storin
 
     assert.deepEqual(family.travelers, { adults: 2, children: 1 });
     assert.match(render(family), /2 adultos e 1 criança/);
+});
+
+test('the hotel list is curated in priority order without losing access restrictions', () => {
+    const { all, highlights } = hotelAmenities(NORMALIZED.hotel.comodidades);
+    assert.deepEqual(highlights, [
+        'Piscina', 'Buffet de café da manhã incluído', 'Wi-Fi grátis', 'Estacionamento grátis sem manobrista',
+        'Sauna seca', 'Academia', 'Espaço infantil', 'Acessível para cadeira de rodas (pode haver limitações)',
+    ]);
+    for (const item of ['Detector de incêndio', 'Equipe multilíngue', 'Sala de café da manhã', 'Academia', 'Estacionamento vigiado']) {
+        assert.ok(all.includes(item), item);
+    }
+    assert.equal(all.filter((item) => item.startsWith('Recepção')).length, 1);
+    assert.ok(!all.includes('Todos os dias'));
+    assert.deepEqual(hotelAmenities(['Recepção 24 horas', 'RECEPCAO 24 h por dia']).all, ['Recepção 24 horas']);
+    const value = content();
+    assert.ok(value.hotel);
+    const html = render({ ...value, hotel: { ...value.hotel, amenities: ['Jardim', 'Todos os dias'] } });
+    assert.doesNotMatch(html, /class="perks"/);
+    assert.ok(html.includes('Todas as comodidades (1)'));
+});
+
+function notices(value: ReturnType<typeof content>) {
+    const block = render(value).split('id="condicoes">')[1].split('</section>')[0];
+    assert.ok(block.startsWith('Antes de fechar'));
+    assert.ok(pageText(block).endsWith('Os valores podem mudar e dependem de disponibilidade até a reserva ser confirmada.'));
+    return pageText(block);
+}
+
+test('different return airport is highlighted on the return pass and in the final warnings', () => {
+    const value = content();
+    const note = 'Em São Paulo, você sai de CGH e volta por GRU.';
+    const html = render(value);
+    assert.ok(html.split('class="pass"')[2].split('</article>')[0].includes(note));
+    assert.ok(notices(value).includes(note));
+    const [outbound, inbound] = value.flights;
+    for (const flights of [[outbound], [outbound, { ...inbound, to: outbound.from }], [outbound, { ...inbound, to: 'Recife (REC)' }]]) {
+        assert.doesNotMatch(render({ ...value, flights }), /Aeroportos diferentes|class="airport-note"/);
+    }
+});
+
+test('warnings reflect the supplied cancellation terms, including each applicable transfer', () => {
+    const value = content();
+    assert.ok(value.hotel);
+    const hotel = value.hotel;
+    const room = (refundable: boolean, cancellation: string[]) => ({ ...hotel, room: { ...hotel.room, refundable, cancellation } });
+    const bare = { ...value, flights: value.flights.slice(0, 1), hotel: undefined, transfers: [], extras: [] };
+    assert.equal(notices(bare), 'Antes de fechar Disponibilidade Os valores podem mudar e dependem de disponibilidade até a reserva ser confirmada.');
+    assert.doesNotMatch(notices({ ...bare, hotel: room(true, []) }), /Cancelamento/);
+    assert.match(notices({ ...bare, hotel: room(false, []) }), /Tarifa não reembolsável/);
+    assert.match(notices({ ...bare, hotel: room(true, ['Grátis até sexta.']) }), /Grátis até sexta/);
+    const text = notices({ ...bare, transfers: [
+        value.transfers[0], { name: 'Porto', cancellation: ['Multa de BRL 25,00'] }, { name: 'Centro', cancellation: [] },
+    ] });
+    assert.ok(text.includes('R$ 380,00') && text.includes('R$ 25,00'));
+    assert.doesNotMatch(text, /Centro/);
 });
