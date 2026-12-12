@@ -299,6 +299,6 @@ test('a prefetch of a redirect proposal never receives the operator link', async
 test('the preview signature never reaches Sentry', () => {
     assert.equal(
         scrubSensitiveUrl('https://www.anhanga.tur.br/proposta/Ab12Cd34Ef56Gh78?previa=sig-value&utm_source=wa'),
-        'https://www.anhanga.tur.br/proposta/[redacted]?previa=[redacted]&utm_source=wa',
+        'https://www.anhanga.tur.br/proposta/[redacted]?previa=[redacted]&utm_source=[redacted]',
     );
 });

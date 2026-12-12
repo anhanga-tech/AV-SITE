@@ -4,7 +4,7 @@ import { getTravelAdvice } from '../services/geminiService.ts';
 
 const originalFetch = global.fetch;
 
-test('chatbot whatsapp message should omit BANT and tracking suffix', async (t) => {
+test('chatbot whatsapp message should omit trip details, BANT and tracking', async (t) => {
     t.after(() => {
         global.fetch = originalFetch;
     });
@@ -37,16 +37,13 @@ test('chatbot whatsapp message should omit BANT and tracking suffix', async (t) 
     const link = new URL(response.budgetLink!.url);
     const text = decodeURIComponent(link.searchParams.get('text') || '');
 
-    assert.match(text, /Origem: Porto Alegre, RS/);
-    assert.match(text, /Destino: Rio de Janeiro, RJ/);
-    assert.match(text, /Datas: próximo mês/);
-    assert.match(text, /Bagagem: Mala de mão/);
+    assert.equal(text, 'Olá! Vim pelo chatbot da Anhangá e gostaria de continuar meu atendimento.');
 
     assert.doesNotMatch(text, /Need:/);
     assert.doesNotMatch(text, /\|\| Dados:/);
 });
 
-test('chatbot whatsapp message should omit baggage line when unavailable', async (t) => {
+test('chatbot whatsapp message is generic even without baggage', async (t) => {
     t.after(() => {
         global.fetch = originalFetch;
     });
@@ -78,10 +75,7 @@ test('chatbot whatsapp message should omit baggage line when unavailable', async
     const link = new URL(response.budgetLink!.url);
     const text = decodeURIComponent(link.searchParams.get('text') || '');
 
-    assert.match(text, /Origem: São Paulo, SP/);
-    assert.match(text, /Destino: Salvador, BA/);
-    assert.match(text, /Datas: setembro/);
-    assert.doesNotMatch(text, /Bagagem:/);
+    assert.equal(text, 'Olá! Vim pelo chatbot da Anhangá e gostaria de continuar meu atendimento.');
     assert.doesNotMatch(text, /\|\| Dados:/);
 });
 

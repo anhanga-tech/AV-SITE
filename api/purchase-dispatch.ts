@@ -4,7 +4,6 @@ import { buildCorsHeaders, getClientIP, readJsonBodyWithLimit } from '../lib/net
 import { checkRateLimit } from '../lib/rate-limit';
 import { timingSafeEqual } from '../lib/security';
 import { logger } from '../lib/logger';
-import { truncateDetail } from '../lib/n8n-submit-handler';
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
@@ -246,9 +245,7 @@ function sanitizeProviderResult(
     return { success: true };
   }
 
-  emitConversionLog('warn', requestId, `${provider}_dispatch_failed`, {
-    detail: truncateDetail(result.error ?? ''),
-  });
+  emitConversionLog('warn', requestId, `${provider}_dispatch_failed`);
 
   return {
     success: false,

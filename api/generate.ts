@@ -189,20 +189,11 @@ function reportGeminiProxyError(
         return;
     }
 
-    // Pass the original Error instance to preserve instanceof checks in Sentry.
-    // Define toJSON so the logger serializes the extra properties we care about.
-    if (error instanceof Error) {
-        const errorClass = error.constructor.name;
-        Object.defineProperty(error, 'toJSON', {
-            value: () => ({ ...normalized, errorClass, stack: error.stack }),
-            configurable: true,
-            writable: true,
-        });
-        logger.error('SERVER: Error proxying to Gemini', error);
-        return;
-    }
-
-    logger.error('SERVER: Error proxying to Gemini', { ...normalized, errorClass: 'UnknownError' });
+    // Upstream errors may quote the prompt. Keep the status without forwarding the body.
+    logger.error('SERVER: Error proxying to Gemini', {
+        status: normalized.status,
+        errorClass: error instanceof Error ? error.constructor.name : 'UnknownError',
+    });
 }
 
 function normalizeError(error: unknown): { status?: number; message: string } {

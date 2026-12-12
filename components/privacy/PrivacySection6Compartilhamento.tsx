@@ -19,7 +19,7 @@ export function PrivacySection6Compartilhamento() {
                     <li><strong>Infotravel</strong> (sistema de orçamentos da operadora de turismo: quando o link de proposta leva à página de orçamento da operadora, o navegador do titular se conecta a ela diretamente, ver seção 5.10)</li>
                     <li><strong>Outscraper</strong> (coleta dos depoimentos públicos publicados por clientes no nosso perfil do Google — nome do autor, nota, data, texto do depoimento e foto de perfil)</li>
                     <li><strong>GitHub, Inc.</strong> (hospedagem do código do website; publicação automática dos depoimentos de clientes obtidos no Google — nome do autor, nota, data e texto do depoimento — no repositório do projeto)</li>
-                    <li><strong>WhatsApp Ireland Ltd.</strong> / <strong>Meta Platforms, Inc.</strong> (continuidade do atendimento por WhatsApp: ao clicar em um de nossos botões de WhatsApp, o link já leva a mensagem pré-preenchida — que, no encaminhamento do assistente virtual, inclui o e-mail informado e os dados da viagem pesquisada —, além do endereço IP e dados técnicos do navegador)</li>
+                    <li><strong>WhatsApp Ireland Ltd.</strong> / <strong>Meta Platforms, Inc.</strong> (ao abrir o WhatsApp, a Meta recebe a mensagem pré-preenchida, o endereço IP e dados técnicos do navegador. No assistente virtual, a mensagem identifica o canal e, após o envio do formulário, pode incluir um protocolo curto para localizar o atendimento.)</li>
                     <li><strong>ONER Travel</strong> (serviços especializados em turismo)</li>
                     <li><strong>Outros prestadores de serviços</strong> devidamente contratados</li>
                 </ul>

@@ -565,17 +565,30 @@ test('shared error tracking module stays runtime-agnostic for browser bundles', 
 // `res.partner`. Sentry attaches the raw URL to errors AND to every sampled
 // transaction, so it must never reach the wire unredacted.
 
-test('scrubSensitiveUrl redacts credential-bearing query params but keeps attribution', () => {
+test('scrubSensitiveUrl redacts credentials, names and campaign values', () => {
     const scrubbed = scrubSensitiveUrl(
         'https://www.anhanga.tur.br/nps?firstname=Ana&token=abc.def&utm_source=email&gclid=xyz',
     );
 
     assert.doesNotMatch(scrubbed, /abc\.def/);
     assert.match(scrubbed, /token=\[redacted\]/);
-    // Attribution params must survive or Sentry URLs stop being useful.
-    assert.match(scrubbed, /utm_source=email/);
-    assert.match(scrubbed, /gclid=xyz/);
-    assert.match(scrubbed, /firstname=Ana/);
+    assert.ok(scrubbed.endsWith('?firstname=[redacted]&token=[redacted]&utm_source=[redacted]&gclid=[redacted]'));
+});
+
+test('tracking keys are scrubbed even when repeated, encoded or mixed case', () => {
+    for (const key of ['%67clid', 'fbclid', 'msclkid', 'ttclid', 'wbraid', 'GBRAID', 'UTM_custom', 'hsa_cam', 'utm%5Fterm', 'fbc', 'fbp']) {
+        assert.equal(scrubSensitiveUrl(`/?${key}=a&${key}=b&page=2`), `/?${key}=[redacted]&${key}=[redacted]&page=2`);
+    }
+});
+
+test('structured logs hide free text, client IP and campaign fields but preserve diagnostic keys', () => {
+    const fields = ['destination', 'bantSummary', 'notes', 'firstName', 'clientIP', 'clientIp', 'utms', 'utmSource', 'campaignName', 'gclid'];
+    const nested = Object.fromEntries(fields.map(key => [key, 'private']));
+    const safe = sanitizeForErrorTracking({ nested, skip: 1, zip: 2, hasBantSummary: true });
+    assert.deepEqual(safe, {
+        nested: Object.fromEntries(fields.map(key => [key, '[redacted]'])),
+        skip: 1, zip: 2, hasBantSummary: true,
+    });
 });
 
 test('scrubSensitiveUrl leaves clean URLs untouched and never throws on malformed input', () => {
@@ -676,17 +689,17 @@ test('scrubEventUrls redacts request.query_string, which the Cloudflare SDK fill
     });
 
     assert.equal(event.request.url, 'https://www.anhanga.tur.br/nps?token=[redacted]');
-    assert.equal(event.request.query_string, 'firstname=Ana&token=[redacted]');
+    assert.equal(event.request.query_string, 'firstname=[redacted]&token=[redacted]');
 });
 
 test('scrubQueryParams handles all three shapes Sentry may use for query_string', () => {
     assert.equal(scrubQueryParams('a=1&token=x'), 'a=1&token=[redacted]');
     assert.deepEqual(scrubQueryParams({ utm_source: 'email', token: 'x' }), {
-        utm_source: 'email',
+        utm_source: '[redacted]',
         token: '[redacted]',
     });
     assert.deepEqual(scrubQueryParams([['gclid', 'g'], ['token', 'x']]), [
-        ['gclid', 'g'],
+        ['gclid', '[redacted]'],
         ['token', '[redacted]'],
     ]);
 });
@@ -789,8 +802,8 @@ test('scrubSpanUrls redacts span name, URL attributes, query attributes and the 
     });
 
     assert.equal(span.name, 'GET /nps?token=[redacted]');
-    assert.equal(span.attributes['url.full'], 'https://www.anhanga.tur.br/nps?token=[redacted]&utm_source=email');
-    assert.equal(span.attributes['url.query'], '?code=[redacted]&state=[redacted]&gclid=g');
+    assert.equal(span.attributes['url.full'], 'https://www.anhanga.tur.br/nps?token=[redacted]&utm_source=[redacted]');
+    assert.equal(span.attributes['url.query'], '?code=[redacted]&state=[redacted]&gclid=[redacted]');
     assert.equal(span.attributes['http.query'], 'token=[redacted]');
     assert.equal(span.attributes['http.request.header.referer'], 'https://www.anhanga.tur.br/nps?token=[redacted]');
     assert.equal(span.attributes['sentry.segment.name'], 'GET /nps?token=[redacted]');
@@ -801,10 +814,10 @@ test('scrubSpanUrls redacts span name, URL attributes, query attributes and the 
 // customer's proposal, so it must never reach Sentry in any spelling.
 const PROPOSAL_ID = 'Ab12Cd34Ef56Gh78';
 
-test('scrubSensitiveUrl redacts the proposal id in the path, keeping attribution and fragment', () => {
+test('scrubSensitiveUrl redacts the proposal id in the path, redacting attribution and keeping the fragment', () => {
     assert.equal(
         scrubSensitiveUrl(`https://www.anhanga.tur.br/proposta/${PROPOSAL_ID}?utm_source=whatsapp#total`),
-        'https://www.anhanga.tur.br/proposta/[redacted]?utm_source=whatsapp#total',
+        'https://www.anhanga.tur.br/proposta/[redacted]?utm_source=[redacted]#total',
     );
     assert.equal(scrubSensitiveUrl(`/proposta/${PROPOSAL_ID}/`), '/proposta/[redacted]/');
     assert.equal(scrubSensitiveUrl(`GET /PROPOSTA/${PROPOSAL_ID}`), 'GET /PROPOSTA/[redacted]');
@@ -884,7 +897,7 @@ test('the real v11 SDK never sends the proposal id from a Cloudflare request spa
     assert.match(wire, /"type":"event"/, 'the error must actually have been sent');
     assert.ok(!wire.includes(PROPOSAL_ID), 'the proposal id leaked to the Sentry transport');
     assert.ok(wire.includes('/proposta/[redacted]'), 'the redacted path should still be readable');
-    assert.ok(wire.includes('utm_source=whatsapp'), 'attribution params must survive');
+    assert.ok(!wire.includes('utm_source=whatsapp'));
 });
 
 test('scrubSpanUrls returns the same object for a clean span (beforeSendSpan cannot drop spans)', () => {
@@ -937,8 +950,8 @@ test('the real v11 SDK runs beforeSendSpan and no credential reaches the transpo
     for (const secret of ['live-invite', 'oauth-code', 'csrf', 'ga4-secret']) {
         assert.ok(!wire.includes(secret), `"${secret}" leaked to the Sentry transport`);
     }
-    // Attribution params must survive both the SDK filter and our hook.
-    for (const kept of ['utm_source=email', 'via=partner', 'promo_code=VERAO']) {
+    assert.ok(!wire.includes('utm_source=email'));
+    for (const kept of ['via=partner', 'promo_code=VERAO']) {
         assert.ok(wire.includes(kept), `attribution param "${kept}" was redacted`);
     }
 });

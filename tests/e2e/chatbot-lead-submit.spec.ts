@@ -85,8 +85,13 @@ test.describe('Chatbot lead handoff', () => {
       .not.toBeNull();
 
     const openedUrl = await page.evaluate(() => window.__whatsappUrls?.[0] ?? '');
+    const submittedId = (submitPayload as unknown as { event_id: string }).event_id;
+    const reference = submittedId.split(/[-_]/).at(-1);
+    expect(openedUrl).not.toContain(submittedId);
     expect(decodeURIComponent(openedUrl)).toContain('wa.me/5511955021519');
-    expect(decodeURIComponent(openedUrl)).toContain('Origem: São Paulo, SP');
+    expect([...new URL(openedUrl).searchParams.entries()]).toEqual([
+      ['text', `Olá! Vim pelo chatbot da Anhangá e gostaria de continuar meu atendimento. Protocolo: ${reference}`],
+    ]);
     expect(decodeURIComponent(openedUrl)).not.toContain('+5511988314487');
     // O tracking desta sessão vai para o Odoo no payload de /api/submit-lead (asserções de
     // `payload.utms` / `payload.tracking` abaixo) e não pode viajar como conteúdo da mensagem

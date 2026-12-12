@@ -477,6 +477,24 @@ test('submit-lead sends sanitized values into the Odoo records', async (t) => {
     assert.doesNotMatch(String(lead.description), /<img src=x/);
 });
 
+test('submit-lead logs only diagnostics on validation, success and upstream failure', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    const logs: string[] = [];
+    for (const method of ['info', 'warn', 'error'] as const) {
+        t.mock.method(console, method, (...args: unknown[]) => { logs.push(JSON.stringify(args)); });
+    }
+    for (const failStatus of [undefined, 503]) {
+        global.fetch = createOdooMock({ failStatus }).fetch;
+        const response = await handler(buildRequest(buildLeadPayloadFixture()));
+        assert.equal(response.status, failStatus ?? 201);
+    }
+    const output = logs.join('\n');
+    assert.match(output, /payload_validated/);
+    assert.match(output, /ODOO_ERROR/);
+    assert.doesNotMatch(output, /Felipe|William|example.com|Rio de Janeiro|Praia|google|rio viagem|gclid-1|utmSource|recoveredLead|"detail"/);
+});
+
 test('submit-lead returns ODOO_ERROR when Odoo responds with a failure', async (t) => {
     t.after(restore);
     setOdooEnv();

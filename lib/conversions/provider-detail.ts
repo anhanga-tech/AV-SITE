@@ -1,15 +1,7 @@
 /**
  * Reads an upstream provider error body and caps its length at the trust
- * boundary, before it can reach logs, Sentry, or a returned `error` string.
- *
- * Provider error bodies (Meta Graph API, GA4 Measurement Protocol) are
- * untrusted and unbounded: an attacker-influenced field can be echoed back in
- * the response, and a hostile or misbehaving upstream can return an arbitrarily
- * large body. Passing that straight into `logger.error` (which forwards to
- * Sentry) or into the `error` field we return — which callers such as
- * `api/purchase-dispatch.ts` join into a log line — would let a single
- * response flood observability sinks. Truncating here keeps that blast
- * radius bounded.
+ * boundary before returning it to the caller. The body can echo submitted
+ * fields, so the conversion handlers only log status and stage.
  *
  * See docs/standards/security.md — "Truncate large upstream error details
  * before storing or logging them."

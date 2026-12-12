@@ -1,4 +1,4 @@
-import { getWhatsAppLink } from "../utils/whatsapp.ts";
+import { getChatbotWhatsAppUrl } from "../utils/whatsapp.ts";
 import { buildGenerateHandoff, type GenerateHandoff } from "../lib/ai/handoff.ts";
 import type { BudgetToolArgs } from "../lib/ai/types.ts";
 import { logger } from "../lib/logger.ts";
@@ -100,22 +100,6 @@ const buildServerErrorResponse = (status: number, errorData: GenerateApiResponse
   );
 };
 
-function buildBudgetMessage(handoff: GenerateHandoff): string {
-  const messageLines = [
-    'Olá! Vim pelo Chatbot da Anhangá. Gostaria de continuar meu atendimento:',
-    '',
-    `🛫 Origem: ${handoff.origin}`,
-    `📍 Destino: ${handoff.destination}`,
-    `📅 Datas: ${handoff.dates}`,
-  ];
-
-  if (handoff.baggagePreference) {
-    messageLines.push(`🧳 Bagagem: ${handoff.baggagePreference}`);
-  }
-
-  return messageLines.join('\n');
-}
-
 function buildBudgetLink(handoff: GenerateHandoff): ChatResponse['budgetLink'] {
   if (!handoff) return undefined;
 
@@ -124,7 +108,7 @@ function buildBudgetLink(handoff: GenerateHandoff): ChatResponse['budgetLink'] {
     destination: handoff.destination,
     dates: handoff.dates,
     baggagePreference: handoff.baggagePreference,
-    url: getWhatsAppLink(buildBudgetMessage(handoff)),
+    url: getChatbotWhatsAppUrl(),
     bantSummary: handoff.bantSummary,
     iataCode: handoff.iataCode,
   };

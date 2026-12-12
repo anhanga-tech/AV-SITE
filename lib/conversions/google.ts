@@ -76,16 +76,16 @@ export async function sendGoogleConversion(
 
     if (!res.ok) {
       // Untrusted, unbounded upstream body — truncate at the boundary before it
-      // reaches logs/Sentry or the returned error string.
+      // returning it to the caller. Never log a response that can echo the input.
       const detail = await readTruncatedProviderDetail(res);
-      logger.error(`[GA4 MP] Status inesperado: ${res.status}`, detail);
+      logger.error(`[GA4 MP] Status inesperado: ${res.status}`);
       return { success: false, error: `HTTP ${res.status}${detail ? `: ${detail}` : ''}` };
     }
 
     logger.info(`[GA4 MP] ${eventName} enviado com sucesso`);
     return { success: true };
   } catch (error) {
-    logger.error('[GA4 MP] Falha ao enviar evento', error);
+    logger.error('[GA4 MP] Falha ao enviar evento');
     return { success: false, error: error instanceof Error ? error.message : String(error) };
   }
 }

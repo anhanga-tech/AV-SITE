@@ -31,9 +31,8 @@ const DEFAULT_DETAIL_MAX_LENGTH = 600;
 const MAX_SUBMIT_BODY_BYTES = 65_536;
 
 /**
- * Collapses provider error detail into a single, length-bounded line safe for
- * internal logs. Returns `undefined` for empty input so callers can omit the
- * field entirely.
+ * Bound the detail returned by the classifier. It can still contain
+ * personal data and must not be logged.
  */
 export function truncateDetail(detail: string, maxLength = DEFAULT_DETAIL_MAX_LENGTH): string | undefined {
     const normalized = detail.replace(/[\r\n]+/g, ' ').trim();
@@ -56,7 +55,7 @@ export interface ClassifyN8nErrorOptions {
     internalError: string;
     /** Maps the upstream HTTP status to the status returned to the client. */
     mapStatus: (upstreamStatus: number) => number;
-    /** Optional override for the truncation length of the logged detail. */
+    /** Optional override for the truncation length of the classified detail. */
     detailMaxLength?: number;
     /**
      * Pattern matching the normalized upstream error string, capturing
@@ -178,8 +177,6 @@ export interface CreateSubmitHandlerOptions<TData, TPayload = unknown> {
     };
     /** Optional extra fields for the `payload_validated` info log. */
     onValidated?: (data: TData, requestId: string) => Record<string, unknown> | void;
-    /** Optional extra fields (e.g. masked recovery data) for the error log. */
-    onError?: (params: { data: TData; requestId: string; classification: N8nErrorClassification }) => Record<string, unknown> | void;
     /**
      * Runs only when `dispatch.send()` throws — for releasing a side effect
      * that `validate()` optimistically applied (e.g. consuming a single-use
@@ -243,21 +240,18 @@ function buildRateLimitDenial<TData, TPayload>(
 /** Classifies a thrown webhook/internal error, logs it, and builds the response. */
 function buildWebhookErrorResponse<TData, TPayload>(
     env: RequestEnv<TData, TPayload>,
-    data: TData,
     error: unknown,
     responseHeaders: Record<string, string>,
 ): Response {
     const { options, requestId } = env;
     const classification = options.dispatch.classifyError(error);
-    const errorLogFields = options.onError?.({ data, requestId, classification }) ?? {};
 
+    // Provider details can echo arbitrary form values. Log only diagnostics.
     logger.error(options.logScope, {
         requestId,
         stage: classification.code === 'INTERNAL_ERROR' ? 'unexpected' : (options.dispatch.failureStage ?? 'dispatch_failed'),
         code: classification.code,
         status: classification.status,
-        detail: classification.detail,
-        ...errorLogFields,
     });
 
     return buildJsonResponse(
@@ -384,7 +378,7 @@ export function createSubmitHandler<TData, TPayload = unknown>(
             await options.dispatch.send(requestId, payload, runtime);
         } catch (error: unknown) {
             await options.onSendFailure?.(data, requestId);
-            return buildWebhookErrorResponse(env, data, error, responseHeaders);
+            return buildWebhookErrorResponse(env, error, responseHeaders);
         }
 
         logger.info(options.logScope, { requestId, stage: 'done' });

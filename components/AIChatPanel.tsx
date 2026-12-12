@@ -8,7 +8,8 @@ import React, {
   useState,
 } from 'react';
 import { getTravelAdvice } from '../services/geminiService';
-import { buildLeadWhatsAppMessage, useLeadCapture, type SubmitLeadHookResult } from '../hooks/useLeadCapture';
+import { CHATBOT_WHATSAPP_MESSAGE } from '../utils/whatsapp';
+import { useLeadCapture, type SubmitLeadHookResult } from '../hooks/useLeadCapture';
 import type { LeadFinalizePayload, LeadFinalizeResult } from '../lib/chat-lead-form-logic';
 import type { SubmitLeadRequest } from '../types/leadCapture';
 import { triggerHaptic } from '../utils/haptics';
@@ -276,17 +277,7 @@ const AIChatPanel: React.FC<AIChatPanelProps> = memo(({
           destination: response.budgetLink!.destination,
           bantSummary: response.budgetLink!.bantSummary,
           iataCode: response.budgetLink!.iataCode,
-          whatsappMessage: buildLeadWhatsAppMessage({
-            firstName: '',
-            lastName: '',
-            email: '',
-            whatsapp: '',
-            bantSummary: response.budgetLink!.bantSummary,
-            origin: response.budgetLink!.origin,
-            destination: response.budgetLink!.destination,
-            dates: response.budgetLink!.dates,
-            baggagePreference: response.budgetLink!.baggagePreference || '',
-          }),
+          whatsappMessage: CHATBOT_WHATSAPP_MESSAGE,
         },
       });
     }

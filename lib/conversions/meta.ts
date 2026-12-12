@@ -175,9 +175,9 @@ async function handleMetaResponse(
 ): Promise<MetaConversionResult> {
   if (!response.ok) {
     // Untrusted, unbounded upstream body — truncate at the boundary before it
-    // reaches logs/Sentry or the returned error string.
+    // returning it to the caller. Never log a response that can echo the input.
     const detail = await readTruncatedProviderDetail(response);
-    logger.error(`META: Conversion failed with status ${response.status}`, detail);
+    logger.error(`META: Conversion failed with status ${response.status}`);
     return {
       success: false,
       error: `HTTP ${response.status}${detail ? `: ${detail}` : ''}`,
@@ -207,7 +207,7 @@ export async function sendMetaConversion(
     const response = await postMetaConversion(url, body);
     return await handleMetaResponse(payload, response);
   } catch (error) {
-    logger.error('META: Conversion failed', error);
+    logger.error('META: Conversion failed');
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
