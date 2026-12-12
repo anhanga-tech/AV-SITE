@@ -128,7 +128,7 @@ export default async function handler(request: Request): Promise<Response> {
         logger.error('CONSENT', {
             requestId,
             stage: 'unexpected',
-            detail: error instanceof Error ? error.message : 'unknown',
+            errorType: error instanceof Error ? 'Error' : typeof error,
         });
         return json({ ok: false, requestId, code: 'INTERNAL_ERROR', error: 'Não foi possível registrar o consentimento.' }, 500, requestId, cors);
     }
@@ -181,7 +181,7 @@ async function revokeEmailAtOdoo(email: string): Promise<'recorded' | 'pending'>
     } catch (error) {
         logger.warn('CONSENT_SYNC', {
             stage: 'email_revoke_failed',
-            detail: error instanceof Error ? error.message : 'unknown',
+            errorType: error instanceof Error ? 'Error' : typeof error,
         });
         return 'pending';
     }

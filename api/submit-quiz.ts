@@ -4,7 +4,6 @@ import {
     type N8nErrorClassification,
 } from '../lib/n8n-submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
-import { maskEmail, maskName, maskPhone } from '../lib/lead-logic';
 import { leadInputFromSubmitQuiz } from '../lib/odoo-lead-mapping';
 import { validateQuizPayload } from '../lib/quiz-logic';
 
@@ -48,16 +47,6 @@ export default createOdooSubmitHandler({
     success: { status: 200, message: 'Perfil registrado com sucesso.' },
     error: QUIZ_ERROR_OPTIONS,
     onValidated: (data) => ({
-        maskedEmail: maskEmail(data.email),
-        profile: data.profileKey,
         destinosCount: data.destinos?.length ?? 0,
-    }),
-    onError: ({ data }) => ({
-        recoveredQuiz: {
-            maskedEmail: maskEmail(data.email),
-            maskedPhone: data.whatsapp ? maskPhone(data.whatsapp) : undefined,
-            maskedFirstName: maskName(data.firstName),
-            profile: data.profileKey,
-        },
     }),
 });

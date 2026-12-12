@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
     isPreparedSubmitLeadRequest,
     buildSubmitLeadPayload,
-    buildLeadWhatsAppMessage,
     createLeadEventId,
     pushGenerateLeadDataLayerEvent,
     type LeadDraft,
@@ -163,6 +162,14 @@ function validLeadDraft(overrides?: Partial<LeadDraft>): LeadDraft {
     };
 }
 
+test('optional trip fields respect the API limit after escaping and omit blank values', () => {
+    const trip = validLeadDraft({ origin: '  ', dates: 'a'.repeat(256), baggagePreference: '<'.repeat(80) });
+    const payload = buildSubmitLeadPayload(trip, {}, validPayload().tracking!, validPayload().utms);
+    assert.equal(payload.originCity, undefined);
+    assert.equal(payload.dates, 'a'.repeat(255));
+    assert.equal(payload.baggagePreference, '&lt;'.repeat(63));
+});
+
 test('buildSubmitLeadPayload maps URL ref tracking into referred', () => {
     const payload = buildSubmitLeadPayload(
         validLeadDraft(),
@@ -197,46 +204,6 @@ test('buildSubmitLeadPayload tolerates missing tracking while deriving referred'
     );
 
     assert.equal(payload.referred, undefined);
-});
-
-// ─── buildLeadWhatsAppMessage ─────────────────────────────────────────────────
-
-test('buildLeadWhatsAppMessage includes origin, destination, and dates', () => {
-    const lead: LeadDraft = {
-        firstName: 'Ana',
-        lastName: 'Lima',
-        email: 'ana@example.com',
-        whatsapp: '+5521988001234',
-        bantSummary: 'Need: aventura',
-        origin: 'Rio de Janeiro',
-        destination: 'Chapada dos Veadeiros',
-        dates: 'novembro 2026',
-        baggagePreference: '',
-    };
-
-    const message = buildLeadWhatsAppMessage(lead);
-
-    assert.match(message, /Rio de Janeiro/);
-    assert.match(message, /Chapada dos Veadeiros/);
-    assert.match(message, /novembro 2026/);
-});
-
-test('buildLeadWhatsAppMessage uses fallback text when origin or destination is empty', () => {
-    const lead: LeadDraft = {
-        firstName: 'Carlos',
-        lastName: 'Mota',
-        email: '',
-        whatsapp: '',
-        bantSummary: '',
-        origin: '',
-        destination: '',
-        dates: '',
-        baggagePreference: '',
-    };
-
-    const message = buildLeadWhatsAppMessage(lead);
-
-    assert.match(message, /A definir/);
 });
 
 // ─── createLeadEventId ────────────────────────────────────────────────────────

@@ -13,6 +13,9 @@ const TRUNCATED_VALUE = '[truncated]';
 // catches `apiKey`, and `signature` covers webhook signatures (NPS invite
 // HMAC) — both are named in docs/standards/security.md but were not
 // previously redacted.
+// Match whole field names so diagnostic flags like hasBantSummary and skip survive.
+const PRIVATE_FIELD = /^(?:client[-_]?ip|first[-_]?name|last[-_]?name|originCity|destination|dates|baggagePreference|bantSummary|observations?|notes?|profileKey|campaignName|utms?)$/i;
+const ATTRIBUTION_KEY = /^(?:(?:utm|hsa)_.*|utmSource|utmMedium|utmCampaign|utmTerm|utmContent|gclid|dclid|fbclid|msclkid|ttclid|wbraid|gbraid|_?fbc|_?fbp|cid|sid|ga_client_id|ga_session_id)$/i;
 const SENSITIVE_KEY_PATTERN = /(?:api[-_]?key|authorization|bearer|cookie|credential|email|mail|password|phone|secret|senha|signature|token|telefone|whatsapp)/i;
 
 const noopErrorTracker: ErrorTracker = () => undefined;
@@ -46,7 +49,7 @@ export function sanitizeForErrorTracking(value: unknown, depth = 0): unknown {
         return Object.fromEntries(
             Object.entries(value).map(([key, item]) => [
                 key,
-                SENSITIVE_KEY_PATTERN.test(key) ? REDACTED_VALUE : sanitizeForErrorTracking(item, depth + 1),
+                isPrivateKey(key) ? REDACTED_VALUE : sanitizeForErrorTracking(item, depth + 1),
             ])
         );
     }
@@ -68,8 +71,7 @@ export function sanitizeForErrorTracking(value: unknown, depth = 0): unknown {
  * `/nps/` (lib/nps-invite-redirect.ts), but that first request still reaches
  * the Pages middleware with the token in its URL — so this stays necessary.
  *
- * Only the parameter *name* is matched, so attribution params
- * (gclid/fbclid/utm_*) survive and Sentry URLs stay useful.
+ * Keep parameter names for diagnostics while removing attribution values.
  */
 // Names that carry a credential in a URL but are far too generic to add to
 // SENSITIVE_KEY_PATTERN, which also guards structured log payloads: nearly every
@@ -83,6 +85,10 @@ export function sanitizeForErrorTracking(value: unknown, depth = 0): unknown {
 // which carries the booking token twice.
 const SENSITIVE_URL_PARAM_PATTERN = /^(?:code|state|previa|input)$/i;
 
+function isPrivateKey(key: string): boolean {
+    return SENSITIVE_KEY_PATTERN.test(key) || PRIVATE_FIELD.test(key) || ATTRIBUTION_KEY.test(key);
+}
+
 function isSensitiveParamName(rawKey: string): boolean {
     // A percent-encoded name still reaches the app decoded — `?%74oken=` is read
     // as `token` by URLSearchParams — so match on the decoded spelling.
@@ -95,7 +101,7 @@ function isSensitiveParamName(rawKey: string): boolean {
         key = rawKey;
     }
 
-    return SENSITIVE_KEY_PATTERN.test(key) || SENSITIVE_URL_PARAM_PATTERN.test(key);
+    return isPrivateKey(key) || SENSITIVE_URL_PARAM_PATTERN.test(key);
 }
 
 /** Redacts values in a raw `a=1&b=2` query string, preserving each key verbatim. */
@@ -363,8 +369,7 @@ export const SENTRY_DATA_COLLECTION: {
     // `true` is the v10 default: the SDK still masks its built-in sensitive
     // names (token/secret/key/auth/…). Do NOT add a `deny` list here — the SDK
     // matches by *substring*, so `code` would also mask `promo_code` and the
-    // header fragments would mask `via=`, breaking the "attribution params
-    // survive" guarantee of scrubSensitiveUrl. The OAuth `code`/`state` are
+    // header fragments would mask unrelated parameters. OAuth code/state are
     // matched exactly by our own hooks (SENSITIVE_URL_PARAM_PATTERN).
     urlQueryParams: true,
     genAI: { inputs: false, outputs: false },

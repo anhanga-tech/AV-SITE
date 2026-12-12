@@ -13,7 +13,6 @@ import {
     type ClassifyN8nErrorOptions,
     type CreateSubmitHandlerOptions,
     type DispatchConfigCheck,
-    type N8nErrorClassification,
     type MaybeAsyncValidationResult,
     type SubmitRuntime,
 } from './n8n-submit-handler';
@@ -49,7 +48,6 @@ export interface CreateOdooSubmitHandlerOptions<TData> {
      */
     checkExtraConfig?: () => DispatchConfigCheck;
     onValidated?: (data: TData, requestId: string) => Record<string, unknown> | void;
-    onError?: (params: { data: TData; requestId: string; classification: N8nErrorClassification }) => Record<string, unknown> | void;
     /** Runs only when the Odoo write throws — see CreateSubmitHandlerOptions.onSendFailure. */
     onSendFailure?: (data: TData, requestId: string) => void | Promise<void>;
     /**
@@ -155,8 +153,7 @@ async function sendToOdoo(
         ? session.resolveCampaignId(campaignName).catch((error: unknown) => {
             logger.warn('ODOO_CAMPAIGN_RESOLVE', {
                 stage: 'campaign_resolve_failed',
-                campaignName,
-                detail: error instanceof Error ? error.message : String(error),
+                errorType: error instanceof Error ? 'Error' : typeof error,
             });
             return undefined;
         })
@@ -172,7 +169,7 @@ async function sendToOdoo(
         } catch (error) {
             logger.warn('CONSENT_SYNC', {
                 stage: 'email_revoke_failed',
-                detail: error instanceof Error ? error.message : 'unknown',
+                errorType: error instanceof Error ? 'Error' : typeof error,
             });
         }
     }
@@ -206,7 +203,6 @@ export function createOdooSubmitHandler<TData>(
         validate: options.validate,
         success: options.success,
         onValidated: options.onValidated,
-        onError: options.onError,
         onSendFailure: options.onSendFailure,
         dispatch: {
             checkConfig: () => {

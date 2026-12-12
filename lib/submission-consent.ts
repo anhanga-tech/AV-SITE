@@ -68,7 +68,7 @@ async function emailDecision(input: OdooLeadInput): Promise<{ granted: boolean; 
         if (!(error instanceof ConsentLedgerUnavailable)) {
             logger.warn('CONSENT_LEDGER', {
                 stage: 'email_grant_failed',
-                detail: error instanceof Error ? error.message : 'unknown',
+                errorType: error instanceof Error ? 'Error' : typeof error,
             });
         } else {
             logger.warn('CONSENT_LEDGER', { stage: 'email_grant_unavailable' });
@@ -91,7 +91,7 @@ async function adsMeasurementGranted(receipt: AttributionConsentReceipt | null |
     } catch (error) {
         logger.warn('CONSENT_LEDGER', {
             stage: 'ads_receipt_failed',
-            detail: error instanceof Error ? error.message : 'unknown',
+            errorType: error instanceof Error ? 'Error' : typeof error,
         });
         return false;
     }

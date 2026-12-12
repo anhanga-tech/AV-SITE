@@ -23,10 +23,10 @@ export { TextField } from './chat-lead-form/TextField';
 interface ChatLeadFormProps {
   destination?: string;
   defaultBantSummary?: string;
-  whatsappMessage?: string;
+  trip?: Pick<SubmitLeadRequest, 'originCity' | 'dates' | 'baggagePreference'>;
   /** Whether the chat drawer is currently open — used to cancel a pending handoff if the visitor closes it mid-submit. */
   isOpen?: boolean;
-  getWhatsAppUrl: (payload: LeadFinalizePayload) => string;
+  getWhatsAppUrl: (eventId: string) => string;
   prepareLeadSubmitPayload: (payload: LeadFinalizePayload, eventId: string) => SubmitLeadRequest;
   isSubmittingLead: boolean;
   onFinalizeLead: (payload: SubmitLeadRequest) => Promise<LeadFinalizeResult>;
@@ -35,7 +35,7 @@ interface ChatLeadFormProps {
 const ChatLeadFormBase: React.FC<ChatLeadFormProps> = ({
   destination,
   defaultBantSummary,
-  whatsappMessage,
+  trip,
   isOpen = true,
   getWhatsAppUrl,
   prepareLeadSubmitPayload,
@@ -164,7 +164,7 @@ const ChatLeadFormBase: React.FC<ChatLeadFormProps> = ({
     const modalOptions = {
       source: 'chatbot-direct',
       destination,
-      ...(whatsappMessage ? { message: whatsappMessage } : {}),
+      chatbotTrip: { ...trip, bantSummary: defaultBantSummary },
     };
     openContactModal(modalOptions);
   };
@@ -228,6 +228,7 @@ const ChatLeadFormBase: React.FC<ChatLeadFormProps> = ({
     // the Odoo res.partner; prepareLeadSubmitPayload only maps draft + tracking.
     const submitPayload: SubmitLeadRequest = {
       ...prepareLeadSubmitPayload(payload, eventId),
+      ...trip,
       marketingOptIn,
     };
 
@@ -275,7 +276,7 @@ const ChatLeadFormBase: React.FC<ChatLeadFormProps> = ({
       pushGenerateLeadDataLayerEvent(submitPayload);
       eventIdRef.current = null;
       setHasSucceeded(true);
-      const whatsappLink = getWhatsAppUrl(payload);
+      const whatsappLink = getWhatsAppUrl(eventId);
 
       if (!isOpenRef.current) {
         // The visitor closed the chat drawer while this request was in

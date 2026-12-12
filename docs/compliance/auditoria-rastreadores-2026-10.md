@@ -26,7 +26,7 @@ Não existe export versionado do container GTM/sGTM neste repositório: os loade
 | `utils/whatsapp.ts` (`initializeTracking`) | No import do módulo, em toda página que o carrega | Sem recibo, descarta UTM, click IDs, `fbc`/`fbp` e `hsa_*` do objeto, do cookie `tracking_data` e do `sessionStorage`. Mantém `cid`/`sid` e `ref` | Mesma regra. O corpo da mensagem de WhatsApp continua sem esses identificadores |
 | Cookie `anhanga_ga_cid` e cookie `_ga` | Quando não há `_ga` legado, o coletor gera um cid próprio (até 2 anos) | Não é click ID | Legítimo interesse. Pode seguir no cookie `tracking_data` junto com o cid |
 | Cloudflare Web Analytics (`/cdn-cgi/rum`) | Beacon da zona, fora deste repositório | Sem cookie persistente entre visitas, conforme a matriz de transferências | Legítimo interesse. Opt-out durável continua na issue #1663 |
-| Sentry | Erros e parte dos logs de rate limit | O scrub atual não remove `gclid`/`utm_*` de URLs de erro. Com o strip, a URL vista pelo app já não traz esses parâmetros quando não há consentimento | Legítimo interesse / segurança. Não foi desligado |
+| Sentry | Erros e parte dos logs de rate limit | Revisão de 12/12/2026 (#1860) — os filtros removem valores de UTMs e IDs de clique nas URLs enviadas ao Sentry | Legítimo interesse / segurança. Não foi desligado |
 | Cal.com (`lib/cal-embed.ts`) | Ao montar o embed de consultoria | Metadados de UTM/click ID só se `getTrackingDataObject()` ainda os tiver, isto é, com recibo | Consentimento de medição para os identificadores de campanha |
 | `dataLayer` (`tracking_data_captured`, quiz, formulários) | Quando a captura ou o formulário roda | O objeto empurrado passa pelo mesmo filtro de `getTrackingDataObject()` | Sem recibo, o evento não leva UTM/click ID |
 | Odoo (`/api/submit-lead`, contato, quiz, waitlist) | No envio do formulário | `prepareSubmissionConsent` zera UTM/click ID e a nota de atribuição se o recibo não for um grant vigente. `x_gclid` e os campos da #1824 continuam atrás de `ODOO_CONVERSION_FIELDS_ENABLED`, que **não** foi ligado | Consentimento registrado para identificadores de campanha. Opt-in de e-mail é outro ato (`x_lgpd_consent`) |
@@ -48,8 +48,9 @@ Não existe export versionado do container GTM/sGTM neste repositório: os loade
 - Web Analytics e o opt-out durável de analytics continuam na #1663. Este PR não desliga GA4, Traks, Web Analytics nem Sentry.
 - Linhas de descrição já gravadas no Odoo com `gclid` antigo não são reescritas. A revogação impede captura e envio futuros e, no e-mail, força `x_lgpd_consent = false` quando o parceiro já existe. Não cria parceiro vazio.
 - Customer Match segue inativo. Não há destino para propagar essa revogação.
-- O log de falha de `POST /api/submit-lead` ainda inclui os UTMs que o cliente mandou no JSON, mascarando e-mail e telefone. O Odoo não recebe esses campos sem recibo. O scrub do Sentry não remove `gclid` de URL de erro.
-- Reteste no domínio `anhanga.tur.br` e aprovação do Encarregado ficam fora deste PR.
+- Revisão de 12/12/2026 (#1860) — o log de validação e o de erro de `POST /api/submit-lead` omitem destino e UTMs. Erros de resolução de campanha omitem o nome e a resposta do provedor.
+- Proposta de descarte no Odoo (#1544, pendente de aprovação) — após definição do prazo, inventariar registros vencidos com `x_gclid` ou identificação de campanha na descrição. Simular a limpeza em uma cópia restrita, conferir contagens e preservar o texto comercial. Só após aprovação, executar a rotina periodicamente e registrar contagens e falhas sem copiar os identificadores.
+- Validação do Zaraz (#1860) — em uma zona com Zaraz ativo, usar uma sessão nova e marcadores fictícios únicos em `gclid` e `utm_source`. Antes do aceite e após a recusa, inspecionar a URL e o corpo decodificado de `/cdn-cgi/zaraz/t`, inclusive o campo de localização. Registrar apenas se cada marcador apareceu. A ausência de tráfego num Preview sem Zaraz é inconclusiva.
 
 ## Como ver no Preview
 

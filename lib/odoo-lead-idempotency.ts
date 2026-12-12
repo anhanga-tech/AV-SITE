@@ -67,11 +67,11 @@ export async function withLeadIdempotencyLock<T>(idempotencyKey: string, fn: () 
 
     if (!redis) {
         if (isEdgeRuntime()) {
-            logger.warn('ODOO_LEAD_IDEMPOTENCY: Redis unavailable on edge runtime; concurrency lock is a no-op', { idempotencyKey });
+            logger.warn('ODOO_LEAD_IDEMPOTENCY: Redis unavailable on edge runtime; concurrency lock is a no-op');
         }
         const acquired = await pollForLock(() => acquireInMemoryLock(lockKey));
         if (!acquired) {
-            logger.warn('ODOO_LEAD_IDEMPOTENCY: in-memory lock still held after max wait; proceeding without it', { idempotencyKey });
+            logger.warn('ODOO_LEAD_IDEMPOTENCY: in-memory lock still held after max wait; proceeding without it');
             return fn();
         }
         try {
@@ -83,7 +83,7 @@ export async function withLeadIdempotencyLock<T>(idempotencyKey: string, fn: () 
 
     const acquired = await pollForLock(async () => (await redis.set(lockKey, '1', { nx: true, ex: LOCK_TTL_SECONDS })) === 'OK');
     if (!acquired) {
-        logger.warn('ODOO_LEAD_IDEMPOTENCY: Redis lock still held after max wait; proceeding without it', { idempotencyKey });
+        logger.warn('ODOO_LEAD_IDEMPOTENCY: Redis lock still held after max wait; proceeding without it');
         return fn();
     }
 

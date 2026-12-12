@@ -40,7 +40,8 @@ const okFinalize = async () => ({ ok: true as const, odooLeadId: 'test-1' });
 function makeProps() {
     return {
         destination: 'Orlando',
-        whatsappMessage: 'Olá! Contexto do chatbot.',
+        defaultBantSummary: 'Viagem em família',
+        trip: { originCity: 'Recife', dates: 'maio', baggagePreference: 'Mala de mão' },
         getWhatsAppUrl: () => 'https://wa.me/5511955021519?text=test',
         prepareLeadSubmitPayload: (() => ({})) as unknown as React.ComponentProps<typeof ChatLeadForm>['prepareLeadSubmitPayload'],
         isSubmittingLead: false,
@@ -196,7 +197,7 @@ test('caminho direto abre o modal de lead e não abre o WhatsApp sem salvar', ()
         assert.deepEqual(modalDetails, [{
             source: 'chatbot-direct',
             destination: 'Orlando',
-            message: 'Olá! Contexto do chatbot.',
+            chatbotTrip: { ...makeProps().trip, bantSummary: 'Viagem em família' },
         }]);
         assert.equal(whatsappOpenCalls, 0, 'o caminho alternativo não pode abrir o WhatsApp antes do modal');
     } finally {

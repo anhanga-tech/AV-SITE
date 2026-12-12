@@ -196,6 +196,7 @@ test('sendMetaConversion should return failure when Meta responds with an HTTP e
   assert.equal(result.success, false);
   assert.match(result.error || '', /HTTP 400/);
   assert.ok(errors.some((entry) => entry.includes('META: Conversion failed with status 400')));
+  assert.doesNotMatch(errors.join(' '), /invalid token/);
 });
 
 test('sendMetaConversion truncates an oversized upstream error body', async (t) => {

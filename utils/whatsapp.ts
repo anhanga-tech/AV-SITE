@@ -473,6 +473,17 @@ const buildWhatsAppLink = (message: string): string => {
 
 export const getWhatsAppLink = (message: string): string => buildWhatsAppLink(message);
 
+// Keep the handoff independent of lead data, including drafts restored from storage.
+export const CHATBOT_WHATSAPP_MESSAGE = 'Olá! Vim pelo chatbot da Anhangá e gostaria de continuar meu atendimento.';
+
+export function getChatbotWhatsAppUrl(eventId?: string): string {
+    // The Odoo description contains idempotency_key. Only use the random suffix
+    // of a locally generated lead ID. Never interpolate an arbitrary form value.
+    const reference = eventId?.match(/^lead_[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-([a-f0-9]{12})$/)?.[1]
+        ?? eventId?.match(/^lead_\d{13}_([a-z0-9]{6})$/)?.[1];
+    return getWhatsAppLink(reference ? `${CHATBOT_WHATSAPP_MESSAGE} Protocolo: ${reference}` : CHATBOT_WHATSAPP_MESSAGE);
+}
+
 export const useWhatsAppLink = (message: string): string => {
     // The GA4 session cookie (_ga_QDBT5PM4KP) is set by Zaraz slightly after mount, so
     // re-capture ~1s after. The link no longer depends on tracking, but this keeps the

@@ -191,6 +191,16 @@ test('generate handler sets RateLimit-* headers on a 400 VALIDATION_ERROR (the b
 
 // ─── Gemini error mapping (via buildGeminiErrorResponse) ─────────────────────
 
+test('Gemini errors cannot echo chat text to the console or Sentry', (t) => {
+    const output: string[] = [];
+    t.mock.method(console, 'error', (...args: unknown[]) => { output.push(JSON.stringify(args)); });
+    setErrorTrackerForTests((error, context) => { output.push(String(error), JSON.stringify(context)); });
+    t.after(resetErrorTrackerForTests);
+    buildGeminiErrorResponse(Object.assign(new Error('private-prompt'), { status: 502 }), buildCorsHeaders());
+    assert.match(output.join(' '), /502/);
+    assert.doesNotMatch(output.join(' '), /private-prompt/);
+});
+
 test('buildGeminiErrorResponse maps 401 to GEMINI_AUTH_ERROR', () => {
     const corsHeaders = buildCorsHeaders();
     const error = { status: 401, message: 'Unauthorized' };

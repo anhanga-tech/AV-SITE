@@ -70,6 +70,9 @@ export interface OdooLeadInput {
     /** "Destino de Interesse" tags (res.partner.category) → category_id. */
     destinationTagIds?: RegionTagId[];
     destination?: string | null;
+    originCity?: string;
+    dates?: string;
+    baggagePreference?: string;
     /** Contato aberto com `askTripDetails` (ex.: hub de parques) — só descrição, sem campo Studio. */
     childrenAges?: string | null;
     tripDays?: string | null;
@@ -184,7 +187,10 @@ function buildDescriptionHtml(input: OdooLeadInput, idempotencyKey?: string): st
     };
 
     push('BANT', input.bantSummary);
+    push('Origem', input.originCity);
     push('Destino', input.destination);
+    push('Datas', input.dates);
+    push('Bagagem', input.baggagePreference);
     push('Idade das crianças', input.childrenAges);
     push('Dias disponíveis', input.tripDays);
     push('Origem (CTA)', input.ctaSource);
@@ -291,6 +297,9 @@ export function leadInputFromSubmitLead(data: SubmitLeadRequest): OdooLeadInput 
         phone: data.whatsapp || null,
         marketingOptIn: data.marketingOptIn === true,
         destination: data.destination,
+        originCity: data.originCity,
+        dates: data.dates,
+        baggagePreference: data.baggagePreference,
         destinationTagIds: resolveRegionTagsFromText(data.destination),
         bantSummary: data.bantSummary,
         empresa: data.empresa ?? null,
@@ -315,6 +324,10 @@ export function leadInputFromSubmitContact(data: SubmitContactRequest): OdooLead
         marketingOptIn: data.emailOptIn === true,
         destination: data.destination ?? null,
         destinationTagIds: resolveRegionTagsFromText(data.destination ?? null),
+        originCity: data.originCity,
+        dates: data.dates,
+        baggagePreference: data.baggagePreference,
+        bantSummary: data.bantSummary,
         childrenAges: data.childrenAges ?? null,
         tripDays: data.tripDays ?? null,
         ctaSource: data.source ?? null,

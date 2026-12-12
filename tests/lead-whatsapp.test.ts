@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-    buildLeadWhatsAppMessage,
-    buildLeadWhatsAppUrl,
     createLeadEventId,
     pushGenerateLeadDataLayerEvent,
-    type LeadDraft,
 } from '../hooks/useLeadCapture.ts';
-import { getTrackingDataObject } from '../utils/whatsapp.ts';
+import { getTrackingDataObject, getChatbotWhatsAppUrl } from '../utils/whatsapp.ts';
 
 type MockWindow = {
     location: {
@@ -75,7 +72,7 @@ function createSessionStorage(): MockSessionStorage {
     };
 }
 
-test('buildLeadWhatsAppUrl should include lead details but never the tracking identifiers', () => {
+test('chatbot URL carries only the generic handoff even with active tracking', () => {
     const mockWindow: MockWindow = {
         location: {
             search: '?utm_source=google&utm_medium=cpc&gclid=test-gclid',
@@ -102,25 +99,10 @@ test('buildLeadWhatsAppUrl should include lead details but never the tracking id
         value: sessionStorage,
     });
 
-    const draft: LeadDraft = {
-        firstName: 'Felipe',
-        lastName: 'William',
-        email: 'felipe@example.com',
-        whatsapp: '+5511988314487',
-        bantSummary: 'Need: Praia',
-        origin: 'São Paulo, SP',
-        destination: 'Orlando, Flórida',
-        dates: 'Julho de 2026',
-        baggagePreference: '1 mala despachada',
-    };
-
-    const url = new URL(buildLeadWhatsAppUrl(draft));
+    const url = new URL(getChatbotWhatsAppUrl());
     const message = url.searchParams.get('text') || '';
-
-    assert.match(message, /Origem: São Paulo, SP/);
-    assert.match(message, /Destino: Orlando, Flórida/);
-    assert.match(message, /Datas: Julho de 2026/);
-    assert.match(message, /Bagagem: 1 mala despachada/);
+    assert.deepEqual([...url.searchParams.keys()], ['text']);
+    assert.equal(message, 'Olá! Vim pelo chatbot da Anhangá e gostaria de continuar meu atendimento.');
 
     // O tracking capturado nesta fixture (utm_source=google, gclid=test-gclid) segue para o
     // Odoo via /api/submit-lead; ele não pode aparecer na mensagem, que a pessoa envia pelo
@@ -129,6 +111,15 @@ test('buildLeadWhatsAppUrl should include lead details but never the tracking id
     assert.doesNotMatch(message, /utm_source|utm_medium|gclid/);
 
     restoreBrowserGlobals();
+});
+
+test('chatbot protocol is only the random suffix of the Odoo key', () => {
+    const uuid = 'lead_3918d2a9-f25d-4329-9b2e-082d82ab21a5';
+    const url = new URL(getChatbotWhatsAppUrl(uuid));
+    assert.ok(url.searchParams.get('text')?.endsWith('Protocolo: 082d82ab21a5'));
+    assert.ok(!url.href.includes(uuid));
+    assert.ok(new URL(getChatbotWhatsAppUrl('lead_1797045773868_1abc23')).searchParams.get('text')?.endsWith('Protocolo: 1abc23'));
+    assert.equal(getChatbotWhatsAppUrl('lead_felipe@example.com'), getChatbotWhatsAppUrl());
 });
 
 test('getTrackingDataObject should capture referral ref from URL params', () => {
@@ -360,38 +351,4 @@ test('pushGenerateLeadDataLayerEvent should push generate_lead with tracking fie
     });
 
     restoreBrowserGlobals();
-});
-
-const baseDraft: Omit<LeadDraft, 'email'> = {
-    firstName: 'Felipe',
-    lastName: 'William',
-    whatsapp: '+5511988314487',
-    bantSummary: 'Need: Praia',
-    origin: 'São Paulo, SP',
-    destination: 'Orlando, Flórida',
-    dates: 'Julho de 2026',
-    baggagePreference: '',
-};
-
-test('buildLeadWhatsAppMessage includes email line when email is present', () => {
-    const message = buildLeadWhatsAppMessage({ ...baseDraft, email: 'felipe@example.com' });
-
-    assert.match(message, /📧 E-mail: felipe@example\.com/);
-});
-
-test('buildLeadWhatsAppMessage omits email line when email is empty', () => {
-    const message = buildLeadWhatsAppMessage({ ...baseDraft, email: '' });
-
-    assert.doesNotMatch(message, /E-mail:/);
-});
-
-test('buildLeadWhatsAppMessage never includes the lead whatsapp number', () => {
-    const message = buildLeadWhatsAppMessage({
-        ...baseDraft,
-        email: 'felipe@example.com',
-        whatsapp: '+5511988314487',
-    });
-
-    assert.doesNotMatch(message, /\+5511988314487/);
-    assert.doesNotMatch(message, /WhatsApp:/i);
 });

@@ -111,9 +111,16 @@ test('claude job requires a trusted actor AND an explicit @claude mention for ev
     { event: 'issues', trustSource: /github\.event\.issue\.author_association/ },
   ];
 
+  // #2235: a trusted issue opener must never authorize another user's comment.
+  const branches = ifBlock.trim().split(/\s+\|\|\s+(?=\(github\.event_name)/);
+  assert.equal(branches.length, supportedEvents.length);
   for (const { event, trustSource } of supportedEvents) {
-    assert.match(ifBlock, new RegExp(`github\\.event_name == '${event}'`), `if-block must gate on event: ${event}`);
-    assert.match(ifBlock, trustSource, `if-block must check author_association for event: ${event}`);
+    const branch = branches.find((part) => part.startsWith(`(github.event_name == '${event}' &&`));
+    assert.ok(branch, `missing event branch for ${event}`);
+    assert.match(branch, TRUST_CHECK);
+    assert.match(branch, trustSource);
+    assert.equal(branch.match(/author_association/g)?.length, 1);
+    assert.match(branch, /&&\s+\(?contains\(github\.event\.\w+\.body, '@claude'\)/);
   }
 
   assert.match(ifBlock, TRUST_CHECK, 'if-block must restrict to OWNER/MEMBER/COLLABORATOR');

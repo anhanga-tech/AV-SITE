@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useAntiBot } from './useAntiBot';
-import { getTrackingDataObject, getWhatsAppLink } from '../utils/whatsapp';
+import { getTrackingDataObject, getChatbotWhatsAppUrl } from '../utils/whatsapp';
 import type { LeadTracking, LeadUtms, SubmitLeadRequest } from '../types/leadCapture';
-import { cleanString, normalizeWhatsappNumber } from '../lib/lead-logic';
+import { detectBot } from '../lib/bot-detection';
+import { cleanString, normalizeNullable, normalizeWhatsappNumber } from '../lib/lead-logic';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
 import { pushGenerateLeadConversionEvent } from '../utils/generate-lead-analytics';
@@ -25,6 +26,7 @@ export interface LeadDraft {
 export type LeadDraftPartial = Partial<LeadDraft>;
 
 type SubmitLeadResponseData = {
+    ok?: boolean;
     error?: string;
     code?: string;
     requestId?: string;
@@ -100,36 +102,6 @@ function referralFromTracking(tracking?: LeadTracking | null): string {
     return cleanValue(tracking?.extras?.ref);
 }
 
-export function buildLeadWhatsAppMessage(lead: LeadDraft): string {
-    const origin = cleanValue(lead.origin) || 'A definir';
-    const destination = cleanValue(lead.destination) || 'A definir';
-    const dates = cleanValue(lead.dates) || 'A definir';
-    const baggagePreference = cleanValue(lead.baggagePreference);
-    const email = cleanValue(lead.email);
-
-    const lines = [
-        'Olá! Vim pelo chatbot da Anhangá e gostaria de continuar meu atendimento.',
-        '',
-        `🛫 Origem: ${origin}`,
-        `📍 Destino: ${destination}`,
-        `📅 Datas: ${dates}`,
-    ];
-
-    if (baggagePreference) {
-        lines.push(`🧳 Bagagem: ${baggagePreference}`);
-    }
-
-    if (email) {
-        lines.push(`📧 E-mail: ${email}`);
-    }
-
-    return lines.join('\n');
-}
-
-export function buildLeadWhatsAppUrl(lead: LeadDraft): string {
-    return getWhatsAppLink(buildLeadWhatsAppMessage(lead));
-}
-
 function resolveSubmitLeadEndpoint(): string {
     return '/api/submit-lead';
 }
@@ -152,6 +124,14 @@ export function createLeadEventId(): string {
     return `lead_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+export function tripFields(trip: Pick<LeadDraftPartial, 'origin' | 'dates' | 'baggagePreference'>) {
+    return {
+        originCity: normalizeNullable(trip.origin, 255) ?? undefined,
+        dates: normalizeNullable(trip.dates, 255) ?? undefined,
+        baggagePreference: normalizeNullable(trip.baggagePreference, 255) ?? undefined,
+    };
+}
+
 export function buildSubmitLeadPayload(
     leadDraft: LeadDraft,
     overrides: LeadDraftPartial,
@@ -168,6 +148,7 @@ export function buildSubmitLeadPayload(
         event_id: eventId,
         bantSummary: cleanValue(merged.bantSummary),
         destination: cleanValue(merged.destination),
+        ...tripFields(merged),
         utms: latestUtms,
         tracking: {
             ...latestTracking,
@@ -329,11 +310,6 @@ export function useLeadCapture() {
         setError(null);
     };
 
-    const getLeadWhatsAppUrl = (overrides: LeadDraftPartial = {}): string => {
-        refreshTrackingState();
-        return buildLeadWhatsAppUrl(mergeLeadDraft(leadDraft, overrides));
-    };
-
     const prepareLeadSubmitPayload = (
         overrides: LeadDraftPartial = {},
         eventId: string = createLeadEventId(),
@@ -375,12 +351,13 @@ export function useLeadCapture() {
         }
 
         try {
+            const antiBotFields = getAntiBotFields();
             const response = await fetch(resolveSubmitLeadEndpoint(), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ ...payload, ...getAntiBotFields() }),
+                body: JSON.stringify({ ...payload, ...antiBotFields }),
             });
 
             const parsed = await parseSubmitLeadResponse(response);
@@ -390,6 +367,13 @@ export function useLeadCapture() {
                 setError(failure.error);
                 setIsSubmitting(false);
                 return failure;
+            }
+
+            // The handler deliberately mirrors success on a silent drop. Check
+            // the exact signals sent, not a new elapsed time after the fetch.
+            if (options.formType === 'ai_chatbot_lead' && (parsed.rawData.ok !== true || detectBot(antiBotFields).bot)) {
+                setIsSubmitting(false);
+                return { ok: false, code: 'UNCONFIRMED', error: 'Não foi possível confirmar o atendimento. Tente novamente.' };
             }
 
             if (options.pushDataLayerEvent !== false) {
@@ -412,7 +396,7 @@ export function useLeadCapture() {
         isSubmitting,
         error,
         honeypotProps,
-        getLeadWhatsAppUrl,
+        getLeadWhatsAppUrl: getChatbotWhatsAppUrl,
         prepareLeadSubmitPayload,
         setLeadDraft,
         resetLeadDraft,
