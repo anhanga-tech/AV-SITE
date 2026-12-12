@@ -12,9 +12,13 @@
  * is toned down before that, for display only; dates and times are read from
  * their own digits (lib/proposal-format.ts).
  */
+import { hotelAmenities } from './proposal-amenities';
 import type { ProposalContent } from './proposal-content';
 import {
+    accentedDestination,
     airportCode,
+    cancellationText,
+    completeDescription,
     bulletItems,
     displayCase,
     flightMoment,
@@ -97,6 +101,7 @@ export function escapeHtml(value: string): string {
 const name = (value: string) => escapeHtml(displayCase(value));
 /** Running text from the operator (descriptions, cancellation terms). */
 const prose = (value: string) => displayCase(stripMarkdown(value), 'sentence');
+const penalty = (value: string) => prose(cancellationText(value));
 
 function whatsappUrl(text: string): string {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -220,7 +225,9 @@ function summaryItems(content: ProposalContent, flights: { roundTrip: boolean; j
     if (hotel) {
         const nights = nightsBetween(hotel.room.checkin, hotel.room.checkout);
         const stay = splitTitle(displayCase(hotel.name)).title;
-        items.push({ icon: 'bed', title: `${plural(nights, 'noite', 'noites')} de hospedagem`, detail: hotel.room.board ? `${stay} · ${displayCase(hotel.room.board)}` : stay });
+        const stayDetails = [stay, hotel.room.board, content.destination]
+            .filter((value): value is string => Boolean(value)).map((value) => displayCase(value));
+        items.push({ icon: 'bed', title: `${plural(nights, 'noite', 'noites')} de hospedagem`, detail: [...new Set(stayDetails)].join(' · ') });
     }
     const { journeys } = flights;
     if (journeys.length) {
@@ -253,23 +260,38 @@ function totalAmount(total: ProposalContent['total']): string {
 }
 
 /** "Resumo da viagem" and the total: what the customer reads before any detail. */
-function voucher(content: ProposalContent, flights: { roundTrip: boolean; journeys: Journey[] }, validUntil: string): string {
-    const items = summaryItems(content, flights).map((item) => `<li><span class="summary-icon">${icon(item.icon)}</span><div><p class="summary-title">${escapeHtml(item.title)}</p>${item.detail ? `<p class="summary-sub">${escapeHtml(item.detail)}</p>` : ''}</div></li>`);
-    const cta = whatsappUrl(`Olá! Vi minha proposta para ${displayCase(content.destination)} e quero conversar.`);
+function voucher(content: ProposalContent, flights: { roundTrip: boolean; journeys: Journey[] }, price: string): string {
     return `<div class="voucher">
 <section class="summary" aria-labelledby="resumo">
 <h2 id="resumo">Sua viagem em resumo</h2>
-<ul class="summary-list">${items.join('')}</ul>
+${summaryList(summaryItems(content, flights))}
 </section>
-<section class="price" aria-labelledby="valor">
-<h2 id="valor" class="label">Valor total</h2>
+${price}
+</div>`;
+}
+
+function contactLinks(content: ProposalContent) {
+    const days = travelDays(content);
+    const period = days ? ` (${formatPeriod(days.first, days.last)})` : '';
+    const greeting = content.firstName ? `Olá! Meu nome é ${nameCase(content.firstName)}.` : 'Olá!';
+    const context = `${greeting} Vi a proposta para ${displayCase(content.destination)}${period}.`;
+    return {
+        close: whatsappUrl(`${context} Quero fechar.`),
+        ask: whatsappUrl(`${context} Tenho uma dúvida antes de fechar.`),
+    };
+}
+
+function priceBlock(content: ProposalContent, validUntil: string, links: ReturnType<typeof contactLinks>, final = false): string {
+    const id = final ? 'fechamento' : 'valor';
+    return `<section class="price${final ? ' price--end' : ''}" aria-labelledby="${id}">
+<h2 id="${id}" class="label">Valor total</h2>
 ${totalAmount(content.total)}
 <p class="price-for">para ${escapeHtml(travelersLabel(content.travelers))}, com tudo o que está no resumo</p>
-<a class="cta" href="${escapeHtml(cta)}" rel="noopener noreferrer" target="_blank">${icon('message')}Quero fechar pelo WhatsApp</a>
+<a class="cta" href="${escapeHtml(links.close)}" rel="noopener noreferrer" target="_blank">${icon('message')}Quero fechar pelo WhatsApp</a>
 <p class="valid">${icon('clock')}Proposta válida até ${escapeHtml(validUntil)}</p>
 ${content.total.note ? `<p class="price-note">${escapeHtml(content.total.note)}</p>` : ''}
-</section>
-</div>`;
+${final ? `<a class="ask" href="${escapeHtml(links.ask)}" rel="noopener noreferrer" target="_blank">Tenho uma dúvida antes</a>` : ''}
+</section>`;
 }
 
 function stars(count: number | undefined): string {
@@ -278,13 +300,14 @@ function stars(count: number | undefined): string {
 }
 
 function aboutHotel(description: string): string {
-    const { excerpt, rest } = splitExcerpt(prose(description));
+    const { excerpt, rest } = splitExcerpt(completeDescription(prose(description)));
     const more = rest ? disclosure('Ler mais', `<p>${escapeHtml(rest)}</p>`, 'Ler menos') : '';
     return `<div class="about"><p>${escapeHtml(excerpt)}</p>${more}</div>`;
 }
 
 function hotelSection(hotel: Hotel): string {
     const { room } = hotel;
+    const { all, highlights } = hotelAmenities(hotel.amenities);
     const nights = nightsBetween(room.checkin, room.checkout);
     const { title, subtitle } = splitTitle(displayCase(hotel.name));
     const gallery = hotel.photos.slice(1, 1 + GALLERY_PHOTOS);
@@ -298,7 +321,7 @@ function hotelSection(hotel: Hotel): string {
         { term: 'Entrada', value: `${shortDay(room.checkin)}${hotel.checkinTime ? `, a partir das ${escapeHtml(hotel.checkinTime)}` : ''}` },
         { term: 'Saída', value: `${shortDay(room.checkout)}${hotel.checkoutTime ? `, até as ${escapeHtml(hotel.checkoutTime)}` : ''}` },
         ...(cancellation.length
-            ? [{ term: 'Cancelamento', value: cancellation.length === 1 ? escapeHtml(prose(cancellation[0])) : list(cancellation.map(prose)), wide: true }]
+            ? [{ term: 'Cancelamento', value: cancellation.length === 1 ? escapeHtml(penalty(cancellation[0])) : list(cancellation.map(penalty)), wide: true }]
             : []),
     ];
 
@@ -313,7 +336,8 @@ ${gallery.length ? `<div class="gallery" role="region" aria-label="Fotos do hote
 ${gallery.length > 1 ? `<p class="gallery-hint">Deslize para ver as ${gallery.length} fotos</p>` : ''}` : ''}
 <div class="box stay"><dl class="facts">${facts.map((fact) => `<div${fact.wide ? ' class="wide"' : ''}><dt>${fact.term}</dt><dd>${fact.value}</dd></div>`).join('')}</dl></div>
 ${hotel.description ? aboutHotel(hotel.description) : ''}
-${hotel.amenities.length ? disclosure(`Comodidades do hotel (${hotel.amenities.length})`, list(hotel.amenities.map((amenity) => displayCase(amenity)), 'amenities')) : ''}
+${list(highlights, 'perks')}
+${all.length ? disclosure(`Todas as comodidades (${all.length})`, list(all, 'amenities')) : ''}
 </section>`;
 }
 
@@ -346,7 +370,7 @@ function connection(previous: Flight, next: Flight): string {
     return `<p class="connection">${icon('clock')}<span><strong>Conexão em ${escapeHtml(where)}</strong><small>${formatMinutes(minutesBetween(previous.arrival, next.departure))} entre os voos</small></span></p>`;
 }
 
-function boardingPass(journey: Journey): string {
+function boardingPass(journey: Journey, airportNote?: string): string {
     const { flights } = journey;
     const day = flightMoment(flights[0].departure).day;
     const body = flights.map((flight, index) => (index === 0 ? '' : connection(flights[index - 1], flight)) + flightBlock(flight)).join('\n');
@@ -360,26 +384,38 @@ function boardingPass(journey: Journey): string {
 <header class="pass-head"><h3 class="label">${escapeHtml(journey.label)}</h3><p class="pass-date">${shortDay(day)}</p></header>
 <div class="pass-body">
 ${body}
+${airportNote ? `<p class="airport-note">${escapeHtml(airportNote)}</p>` : ''}
 </div>
 ${stub.length ? `<p class="pass-stub">${stub.join('')}</p>` : ''}
 </article>`;
 }
 
-function flightsSection(journeys: Journey[]): string {
+function returnAirport(content: ProposalContent, roundTrip: boolean): string | undefined {
+    if (!roundTrip) return;
+    const origin = content.flights[0].from;
+    const arrival = content.flights[content.flights.length - 1].to;
+    const from = airportCode(origin);
+    const to = airportCode(arrival);
+    if (from && to && from !== to && sameCity(origin, arrival)) {
+        return `Em ${placeLabel(origin)}, você sai de ${from} e volta por ${to}.`;
+    }
+}
+
+function flightsSection(journeys: Journey[], airportNote?: string): string {
     if (journeys.length === 0) return '';
     return `<section class="section" aria-labelledby="voos"><h2 id="voos">${icon('plane')}Voos</h2>
-${journeys.map(boardingPass).join('\n')}
+${journeys.map((journey, i) => boardingPass(journey, i === journeys.length - 1 ? airportNote : undefined)).join('\n')}
 </section>`;
 }
 
 function transfersSection(transfers: ProposalContent['transfers']): string {
     if (transfers.length === 0) return '';
-    const cards = transfers.map((transfer) => `<div class="box">${titled(transfer.name, 'h3', 'title')}${transfer.provider ? `<p class="fine">Operado por ${name(transfer.provider)}</p>` : ''}${list(transfer.cancellation.map(prose), 'fine')}</div>`);
+    const cards = transfers.map((transfer) => `<div class="box">${titled(transfer.name, 'h3', 'title')}${transfer.provider ? `<p class="fine">Operado por ${name(transfer.provider)}</p>` : ''}${list(transfer.cancellation.map(penalty), 'fine')}</div>`);
     return `<section class="section" aria-labelledby="traslados"><h2 id="traslados">${icon('car')}Traslados</h2>${cards.join('')}</section>`;
 }
 
 function extraDetails(description: string): string {
-    const { intro, items } = bulletItems(prose(description));
+    const { intro, items } = bulletItems(completeDescription(prose(description)));
     return `${intro ? `<p>${escapeHtml(intro)}</p>` : ''}${list(items)}`;
 }
 
@@ -397,16 +433,53 @@ function notesSection(notes: ProposalContent['notes']): string {
     return `<section class="section" aria-labelledby="bom-saber"><h2 id="bom-saber">Bom saber</h2>${list(notes, 'notes')}</section>`;
 }
 
-function conditionsSection(destination: string): string {
-    const contact = whatsappUrl(`Olá! Tenho uma dúvida sobre a minha proposta para ${displayCase(destination)}.`);
-    return `<section class="section conditions" aria-labelledby="condicoes"><h2 id="condicoes">Condições</h2><p>${escapeHtml(CONDITIONS_TEXT)} Para fechar ou tirar dúvidas, <a href="${escapeHtml(contact)}" rel="noopener noreferrer" target="_blank">fale com a gente pelo WhatsApp</a>.</p></section>`;
+function conditionsSection(content: ProposalContent, airportNote?: string): string {
+    const items: SummaryItem[] = [];
+    if (airportNote) items.push({ icon: 'plane', title: 'Aeroportos diferentes', detail: airportNote });
+    const room = content.hotel?.room;
+    if (room && (room.refundable === false || room.cancellation.length)) {
+        const title = 'Cancelamento da hospedagem';
+        const terms = room.cancellation.map(penalty);
+        if (room.refundable === false && !terms.some((line) => /não reembolsável/i.test(line))) {
+            terms.unshift('Tarifa não reembolsável.');
+        }
+        const detail = terms.join(' ');
+        items.push({ icon: 'bed', title, detail });
+    }
+    for (const [index, transfer] of content.transfers.entries()) {
+        if (!transfer.cancellation.length) continue;
+        items.push({
+            icon: 'car',
+            title: content.transfers.length === 1 ? 'Cancelamento do traslado' : `Traslado ${index + 1} · ${splitTitle(displayCase(transfer.name)).title}`,
+            detail: transfer.cancellation.map(penalty).join(' '),
+        });
+    }
+    items.push({ icon: 'clock', title: 'Disponibilidade', detail: CONDITIONS_TEXT });
+    return `<section class="section conditions" aria-labelledby="condicoes"><h2 id="condicoes">Antes de fechar</h2>
+<div class="box">${summaryList(items)}</div></section>`;
+}
+
+function summaryList(items: SummaryItem[]): string {
+    return `<ul class="summary-list">${items.map((item) => `<li><span class="summary-icon">${icon(item.icon)}</span><div><p class="summary-title">${escapeHtml(item.title)}</p>${item.detail ? `<p class="summary-sub">${escapeHtml(item.detail)}</p>` : ''}</div></li>`).join('')}</ul>`;
 }
 
 export function renderProposalContent(
-    content: ProposalContent,
+    source: ProposalContent,
     options: { expiresAt: number; internalPreview?: boolean; now?: number },
 ): string {
+    const destination = accentedDestination(source.destination, [
+        source.hotel?.name ?? '', source.hotel?.address ?? '',
+        ...source.flights.flatMap((flight) => [flight.from, flight.to]),
+        ...source.transfers.map((transfer) => transfer.name),
+        ...source.extras.map((extra) => extra.name),
+        source.hotel?.description ?? '',
+        ...source.extras.map((extra) => extra.description ?? ''),
+    ]);
+    const content = { ...source, destination };
     const flights = journeysOf(content.flights);
+    const airportNote = returnAirport(content, flights.roundTrip);
+    const validUntil = formatValidUntil(options.expiresAt);
+    const links = contactLinks(content);
 
     return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -428,13 +501,16 @@ ${options.internalPreview ? `<p class="notice" role="note">${escapeHtml(INTERNAL
 <main>
 ${hero(content, flights.journeys)}
 <div class="shell">
-${voucher(content, flights, formatValidUntil(options.expiresAt))}
+${voucher(content, flights, priceBlock(content, validUntil, links))}
 ${content.hotel ? hotelSection(content.hotel) : ''}
-${flightsSection(flights.journeys)}
+${flightsSection(flights.journeys, airportNote)}
 ${transfersSection(content.transfers)}
 ${extrasSection(content.extras)}
 ${notesSection(content.notes)}
-${conditionsSection(content.destination)}
+${conditionsSection(content, airportNote)}
+${priceBlock(content, validUntil, links, true)}
+<div class="bar"><div><span class="label">Total</span>${totalAmount(content.total)}</div>
+<a class="cta" href="${escapeHtml(links.close)}" rel="noopener noreferrer" target="_blank">Quero fechar</a></div>
 </div>
 </main>
 <footer><div class="shell">

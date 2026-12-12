@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+    accentedDestination,
     airportCode,
+    cancellationText,
+    completeDescription,
     bulletItems,
     displayCase,
     formatMinutes,
@@ -127,4 +130,23 @@ test('the operator\'s inline bullets become a list', () => {
     assert.equal(intro, 'Passaporte acesso');
     assert.deepEqual(items, ['Adquira com antecedência.', 'Sujeito a alteração.', 'Lote limitado', 'Não cumulativo.']);
     assert.deepEqual(bulletItems('Sem marcadores.'), { intro: 'Sem marcadores.', items: [] });
+});
+
+test('operator text keeps the meaning of penalties and complete sentences', () => {
+    assert.equal(cancellationText('A partir de 08/03/2027 às 00:00:00 será cobrado BRL 380,00 de penalização.'),
+        'A partir de 08/03/2027 será cobrado R$ 380,00 de penalização.');
+    assert.equal(cancellationText('às 14:30:00 ou às 15:30:25'), 'às 14:30 ou às 15:30:25');
+    assert.equal(completeDescription('Após o último show, traslado ao hotel. Observação: Se você adquire ingressos com nossa empresa'),
+        'Após o último show, traslado ao hotel.');
+    assert.equal(completeDescription('Sem reembolso! Validade: 10/03/2027'), 'Sem reembolso! Validade: 10/03/2027');
+    assert.equal(completeDescription('Passeio de barco'), 'Passeio de barco');
+    const instructions = 'Passeio de barco. Observação: Se você adquire ingressos com nossa empresa, leve o voucher';
+    assert.equal(completeDescription(instructions), instructions);
+});
+
+test('accents are recovered only from matching words in the quotation', () => {
+    assert.equal(accentedDestination('Balneario Camboriu', ['Reserva Praia Hotel - Balneário Camboriú']), 'Balneário Camboriú');
+    assert.equal(accentedDestination('Sao Paulo', ['SÃO PAULO (GRU)']), 'SÃO PAULO');
+    assert.equal(accentedDestination('Para', ['Paraná']), 'Para');
+    assert.equal(accentedDestination('Lima', []), 'Lima');
 });

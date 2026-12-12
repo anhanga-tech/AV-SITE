@@ -239,3 +239,40 @@ export function bulletItems(value: string): { intro?: string; items: string[] } 
     const [intro, ...items] = parts;
     return { intro: intro || undefined, items: items.filter(Boolean) };
 }
+
+export function comparisonKey(value: string): string {
+    return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+}
+
+/** Restore accents only from a whole matching place name in the same quotation. */
+export function accentedDestination(destination: string, sources: string[]): string {
+    const key = comparisonKey(destination);
+    if (!key || key !== destination.toLocaleLowerCase('pt-BR')) return destination;
+    for (const source of sources) {
+        const text = source.normalize('NFC');
+        const folded = comparisonKey(text);
+        let index = folded.indexOf(key);
+        while (index !== -1) {
+            const end = index + key.length;
+            const candidate = text.slice(index, end);
+            if (!/[\p{L}\p{N}]/u.test((text[index - 1] ?? '') + (text[end] ?? ''))
+                && comparisonKey(candidate) === key && candidate.toLocaleLowerCase('pt-BR') !== key) return candidate;
+            index = folded.indexOf(key, index + 1);
+        }
+    }
+    return destination;
+}
+
+export function cancellationText(value: string): string {
+    return value.replace(/\bBRL\s*(?=\d)/gi, 'R$ ')
+        .replace(/(?:^|\s)às\s+00:00:00\b/gi, '').trim()
+        .replace(/\b(\d{2}:\d{2}):00\b/g, '$1');
+}
+
+export function completeDescription(value: string): string {
+    const text = value.replace(/(\p{Ll})(?=(?:A|O|As|Os)\s+\p{Ll})/gu, '$1. ')
+        .replace(/([.!?])(?=[A-ZÀ-Ý])/g, '$1 ').trim();
+    // Only trim the known unfinished Infotravel clause. Missing punctuation
+    // alone is normal for instructions, labels and lists.
+    return text.replace(/([.!?])\s+Observação:\s+Se você adquire ingressos com nossa empresa$/i, '$1');
+}
