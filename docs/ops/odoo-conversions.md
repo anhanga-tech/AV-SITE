@@ -9,6 +9,10 @@ O Odoo avisa o site sobre uma mudança em `crm.lead`. A Function autentica a cha
 
 Apenas oportunidades de responsabilidade do Odoo são elegíveis. O registro deve ter `x_conversion_owner=odoo` **e** `x_cal_booking_uid=false`. Uma reserva paga no Cal.com continua sob responsabilidade do Cal.com, mesmo se o webhook atrasar ou falhar. Nunca preencher o responsável com Odoo por padrão. Registrar uma venda posterior de pacote em oportunidade separada, apenas pelo valor dessa venda. Não somar novamente a consultoria.
 
+## Configuração da Anhangá em 13/12/2026
+
+O estágio Qualificado tem ID 2 (`crm.stage_lead2`) em produção. Os campos da tabela abaixo existem no modelo. A regra 13 foi preparada e arquivada sem ação de envio. Usar essa regra ao configurar o webhook em produção, sem criar uma segunda. O filtro exige também o recibo e, para venda ganha, um valor positivo. Manter a regra arquivada até a publicação e validação. Conferir `META_TEST_EVENT_CODE` e remover a configuração de teste em produção antes de habilitar os eventos reais.
+
 ## Preparação no ambiente de teste
 
 1. Verificar os [campos do CRM](https://github.com/odoo/odoo/blob/19.0/addons/crm/models/crm_lead.py) e o ID numérico da etapa comercial que significa qualificação. Usar no Studio os nomes técnicos da tabela. Conceder à integração leitura desses campos e escrita dos campos de atribuição na criação. Bloquear cópia dos identificadores e do recibo ao duplicar oportunidades.
