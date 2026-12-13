@@ -363,3 +363,12 @@ test('leadInputFromSubmitWaitlist — partner only, splits name, emailOptIn → 
     assert.equal(input.lastName, 'Maria Silva');
     assert.equal(input.marketingOptIn, true);
 });
+
+test('receipt is an opt-in field and never includes the subject key', () => {
+    const input = baseInput({ attributionConsent: { eventId: 'ads_example', subjectKey: 'anon:private' } });
+    const opts = { includeConversionFields: true, includeAdsReceipt: true };
+    assert.equal(buildLeadFields(input, 5, 'k', { includeConversionFields: true }).x_ads_receipt, undefined);
+    const fields = buildLeadFields(input, 5, 'k', opts);
+    assert.equal(fields.x_ads_receipt, 'ads_example');
+    assert.doesNotMatch(JSON.stringify(fields), /anon:private/);
+});

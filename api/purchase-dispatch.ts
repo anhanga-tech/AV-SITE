@@ -450,7 +450,9 @@ export default async function handler(request: Request): Promise<Response> {
     return authError;
   }
 
-  if (!isDispatchEnabled()) {
+  // The native Odoo hook owns CRM conversions once enabled. Never let a
+  // second, legacy sender bypass its consent and Cal ownership checks.
+  if (!isDispatchEnabled() || process.env.ODOO_CONVERSION_HOOK_ENABLED === 'true') {
     emitConversionLog('warn', requestId, 'dispatch_disabled');
     return buildJsonResponse(
       { ok: false, requestId, code: 'DISPATCH_DISABLED', error: 'Conversion dispatch disabled' },

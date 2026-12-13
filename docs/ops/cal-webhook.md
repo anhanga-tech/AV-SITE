@@ -6,8 +6,8 @@
 |---|---|---|
 | Embed do Cal.com | `bookingSuccessfulV2` | `consultoria_booking_created` no dataLayer e `form_submission` auxiliar, sem receita |
 | Cal.com | `BOOKING_PAID` assinado para a consultoria configurada | `/api/cal-webhook` → GA4 purchase e Meta Purchase conforme atribuição e consentimento |
-| Odoo | Primeira qualificação de uma oportunidade | `/api/purchase-dispatch` com `lead_qualificado` e `attributionKey=qualified_<id>`, valor zero |
-| Odoo | Venda ganha com valor efetivo confirmado, excluindo consultorias já pagas no Cal.com | `/api/purchase-dispatch` com `purchase`, `dealId` estável, `currency` e `value` em unidades monetárias |
+| Odoo | Primeira qualificação de uma oportunidade | `/api/odoo-conversion-hook` com `lead_qualificado` e ID `qualified_<id>`, valor zero |
+| Odoo | Venda ganha com valor efetivo confirmado, excluindo consultorias já pagas no Cal.com | `/api/odoo-conversion-hook` com `purchase`, ID `purchase_<id>`, `currency` e `value` em unidades monetárias |
 
 No Zaraz, configurar apenas o primeiro evento do embed como etapa do funil. Ignorar o auxiliar para essa conversão. Se houver mapeamento para Meta Schedule, exigir consentimento de medição. Nunca disparar compra pela abertura, criação ou início do pagamento. O fallback fora do embed não emite o evento do navegador.
 
@@ -28,6 +28,4 @@ Para interromper apenas a consultoria, pausar o webhook, desligar `CAL_WEBHOOK_E
 
 ## Odoo direto
 
-A [decisão de arquitetura](../product/odoo-ads-conversion-decision.md) descreve as dependências externas. O receptor aceita `X-Webhook-Secret` com `ODOO_WEBHOOK_SECRET`. Ao configurar esse segredo, o anterior deixa de autenticar. Coordenar a troca com o emissor. Não incluir o segredo no endereço.
-
-Antes de ativar, confirmar campos de tracking no Studio, suporte a cabeçalhos secretos, valor de venda, deduplicação por estágio e reprocessamento de falhas. Só então habilitar `ODOO_CONVERSION_FIELDS_ENABLED`. Validar autorização vigente de medição no emissor antes de qualquer envio. O opt-in de e-mail não comprova essa autorização. O receptor legado confia no emissor e não consulta o ledger. Manter o gatilho desligado até haver essa verificação, revisão do Encarregado e uma regra verificável para excluir compras do Cal.com. O envio ao GA4 não equivale à importação direta no Google Ads.
+Seguir o [procedimento de conversões do CRM](odoo-conversions.md). O webhook nativo consulta a origem e o consentimento antes de enviar. Ativá-lo bloqueia o receptor legado de payload completo.

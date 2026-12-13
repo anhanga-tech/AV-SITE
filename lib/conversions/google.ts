@@ -11,6 +11,7 @@ interface GA4ConversionPayload {
   value?: number;
   currency?: string;
   campaign?: { source?: string; medium?: string; campaign?: string; term?: string; content?: string };
+  timestampMicros?: number;
   transactionId?: string | null;
 }
 
@@ -37,6 +38,7 @@ function buildGA4EventParams(payload: GA4ConversionPayload): Record<string, unkn
 function buildGA4RequestBody(eventName: GA4EventName, clientId: string, payload: GA4ConversionPayload): Record<string, unknown> {
   return {
     client_id: clientId,
+    timestamp_micros: payload.timestampMicros,
     events: [{
       name: eventName,
       params: buildGA4EventParams(payload),

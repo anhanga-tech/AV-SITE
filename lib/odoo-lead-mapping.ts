@@ -227,6 +227,7 @@ export interface BuildLeadFieldsOptions {
      * antes — escrever campo inexistente derruba o create via JSON-RPC.
      */
     includeConversionFields?: boolean;
+    includeAdsReceipt?: boolean;
 }
 
 /**
@@ -269,6 +270,9 @@ export function buildLeadFields(
 
     if (options.includeConversionFields) {
         const t = input.tracking;
+        if (options.includeAdsReceipt && input.attributionConsent) {
+            fields.x_ads_receipt = input.attributionConsent.eventId;
+        }
         if (t?.gclid) fields.x_gclid = t.gclid;
         if (t?.fbclid) fields.x_fbclid = t.fbclid;
         if (t?.fbc) fields.x_fbc = t.fbc;

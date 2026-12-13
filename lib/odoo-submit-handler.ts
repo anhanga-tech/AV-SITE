@@ -177,7 +177,10 @@ async function sendToOdoo(
     if (gated.createsLead) {
         const idempotencyKey = await resolveIdempotencyKey(gated);
         const includeConversionFields = process.env.ODOO_CONVERSION_FIELDS_ENABLED === 'true';
-        const leadFields = buildLeadFields(gated, partnerId, idempotencyKey, { includeConversionFields });
+        const leadFields = buildLeadFields(gated, partnerId, idempotencyKey, {
+            includeConversionFields,
+            includeAdsReceipt: process.env.ODOO_CONVERSION_HOOK_ENABLED === 'true',
+        });
         const campaignId = await campaignIdPromise;
         if (campaignId !== undefined) leadFields.campaign_id = campaignId;
         // onCreated fires only for a record this call created: an idempotent
