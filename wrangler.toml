@@ -12,6 +12,8 @@ mode = "smart"
 
 [vars]
 ODOO_QUALIFIED_STAGE_ID = "2"
+ODOO_CONVERSION_FIELDS_ENABLED = "false"
+ODOO_CONVERSION_HOOK_ENABLED = "false"
 CF_PAGES = "1"
 NODE_VERSION = "24"
 AI_GATEWAY_ENABLED = "true"
@@ -38,8 +40,10 @@ R2_CDN_BASE_URL = "https://media.anhanga.tur.br"
 GOOGLE_PLACE_ID = "ChIJ65P6-_G9oycRruws5FfoRDs"
 
 [env.production.vars]
-# crm.stage_lead2 (Qualificado). The hook still requires explicit activation.
+# crm.stage_lead2 (Qualificado). Only production uses the native CRM fields and webhook.
 ODOO_QUALIFIED_STAGE_ID = "2"
+ODOO_CONVERSION_FIELDS_ENABLED = "true"
+ODOO_CONVERSION_HOOK_ENABLED = "true"
 CF_PAGES = "1"
 NODE_VERSION = "24"
 AI_GATEWAY_ENABLED = "true"
@@ -57,7 +61,6 @@ VITE_MEDIA_ENABLE_TRANSFORMS = "true"
 VITE_MEDIA_BASE_URL = "https://media.anhanga.tur.br"
 HUBSPOT_LOLLAPALOOZA_LIST_ID = "15"
 GOOGLE_ADS_CONVERSION_ID = "AW-17331979537"
-META_TEST_EVENT_CODE = "TEST54234"
 HUBSPOT_DEAL_PIPELINE_ID = "default"
 HUBSPOT_DEAL_STAGE_ID = "appointmentscheduled"
 HUBSPOT_DEAL_BANT_PROPERTY = "bant_summary"

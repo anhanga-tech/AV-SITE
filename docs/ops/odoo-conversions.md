@@ -11,7 +11,7 @@ Apenas oportunidades de responsabilidade do Odoo são elegíveis. O registro dev
 
 ## Configuração da Anhangá em 13/12/2026
 
-O estágio Qualificado tem ID 2 (`crm.stage_lead2`) em produção. Os campos da tabela abaixo existem no modelo. A regra 13 foi preparada e arquivada sem ação de envio. Usar essa regra ao configurar o webhook em produção, sem criar uma segunda. O filtro exige também o recibo e, para venda ganha, um valor positivo. Manter a regra arquivada até a publicação e validação. Conferir `META_TEST_EVENT_CODE` e remover a configuração de teste em produção antes de habilitar os eventos reais.
+O estágio Qualificado tem ID 2 (`crm.stage_lead2`) em produção. Os campos da tabela abaixo existem no modelo. A regra 13 foi preparada com a ação de webhook. Reutilizar essa regra sem criar uma segunda. O filtro exige também o recibo e, para venda ganha, um valor positivo. Manter a regra arquivada até a publicação e validação. O arquivo `wrangler.toml` habilita os campos e o receptor apenas em produção. O código de teste da Meta fica restrito à prévia.
 
 ## Preparação no ambiente de teste
 
