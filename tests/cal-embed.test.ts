@@ -162,3 +162,18 @@ test('pushConsultoriaBookingCreatedDataLayerEvent is a no-op without window.data
     });
   }
 });
+
+test('Cal attribution sends only the receipt id when enabled and strips page query from funnel events', () => {
+  withMockBrowserEnv('?gclid=test', () => {
+    assert.equal(buildAttributionMetadataConfig(false)['metadata[ads_receipt]'], undefined);
+    const metadata = buildAttributionMetadataConfig(true);
+    assert.equal(metadata['metadata[ads_receipt]'], 'evt-test');
+    assert.doesNotMatch(JSON.stringify(metadata), /anon:/);
+    localStorage.removeItem('anhanga_cookie_consent');
+    assert.equal(buildAttributionMetadataConfig(true)['metadata[ads_receipt]'], undefined);
+  });
+  withMockWindow('https://www.anhanga.tur.br/consultoria/?email=a@example.org#abc', pushed => {
+    pushConsultoriaBookingCreatedDataLayerEvent('booking-id');
+    assert.doesNotMatch(JSON.stringify(pushed), /email|abc|purchase|value/i);
+  });
+});

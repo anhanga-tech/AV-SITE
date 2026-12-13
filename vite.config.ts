@@ -20,6 +20,7 @@ const DEV_API_ROUTES: Record<string, () => Promise<{ default: ApiHandler }>> = {
   '/openapi.json': () => import('./api/openapi.ts'),
   '/api/markdown': () => import('./api/markdown.ts'),
   '/api/generate': () => import('./api/generate.ts'),
+  '/api/cal-webhook': () => import('./api/cal-webhook.ts'),
   '/api/health': () => import('./api/health.ts'),
   '/api/submit-lead': () => import('./api/submit-lead.ts'),
   '/api/submit-waitlist': () => import('./api/submit-waitlist.ts'),

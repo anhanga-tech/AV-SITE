@@ -137,6 +137,8 @@ function emitConversionLog(
 }
 
 function getExpectedSecret(): string | null {
+  const direct = process.env.ODOO_WEBHOOK_SECRET?.trim();
+  if (direct) return direct;
   const secret = typeof process.env.N8N_WEBHOOK_SECRET === 'string'
     ? process.env.N8N_WEBHOOK_SECRET.trim()
     : '';

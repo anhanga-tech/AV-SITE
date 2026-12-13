@@ -9,9 +9,9 @@
 | **Endereço** | Av. Dom Pedro I, 773, Vila Monumento, São Paulo-SP, CEP 01552-001 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva |
 | **E-mail DPO** | privacidade@anhanga.tur.br |
-| **Versão** | 1.16 |
+| **Versão** | 1.17 |
 | **Data de elaboração** | 02/06/2026 |
-| **Última revisão** | 09/11/2026 |
+| **Última revisão** | 13/12/2026 |
 | **Próxima revisão** | 03/06/2027 |
 | **Status** | Rascunho — pendente de revisão jurídica e aprovação do DPO |
 
@@ -21,7 +21,7 @@
 
 Este relatório documenta a avaliação de impacto sobre as atividades de tratamento de dados pessoais realizadas pela **Anhangá Turismo Ltda.** com fundamento em **legítimo interesse** (Art. 7º, IX da LGPD), conforme exigido pelo Art. 38 da mesma Lei e pelas orientações da Autoridade Nacional de Proteção de Dados (ANPD).
 
-O relatório cobre **seis atividades de tratamento** identificadas:
+O relatório cobre **sete atividades de tratamento** identificadas:
 
 1. Análise comportamental agregada via Google Analytics 4 (GA4)
 2. Atribuição UTM e click IDs para mensuração de campanhas de tráfego pago
@@ -29,6 +29,7 @@ O relatório cobre **seis atividades de tratamento** identificadas:
 4. Customer Match — criação de públicos personalizados no Google Ads e Meta Ads
 5. Registro de aberturas do link de proposta comercial e aviso ao assistente comercial
 6. Registro de cliques no link de oferta do canal, sem aviso ao CRM
+7. Segurança dos formulários e estabilidade do site
 
 **Decisão arquitetural relevante (v1.1, substituída na v1.9):** A Anhangá Turismo adotou o **Stape.io** como plataforma de server-side tagging (sGTM gerenciado, servidores hospedados no Brasil). Todo o rastreamento de analytics e conversões passava pelo container server-side antes de chegar às plataformas de terceiros (Google, Meta).
 
@@ -178,6 +179,12 @@ Sem atribuição, é impossível saber se R$ 10.000 gastos em tráfego pago gera
 - [x] **Implementado (issue #782, corrigido na v1.10):** o identificador analítico segue em legítimo interesse; UTM e click IDs passaram a depender de consentimento registrado. Oposição ao tratamento analítico em `privacidade@anhanga.tur.br`, documentada em `/politica-privacidade#cookies`
 - [x] **Atualizado (set/2026):** Mautic e HubSpot foram descontinuados — não há mais operador a bloquear via banner de cookies nesta atividade (ver v1.8)
 - [x] **Atualizado (01/09/2026, v1.9):** Stape substituído pelo Cloudflare Zaraz; Meta/TikTok migrados de arquitetura híbrida (pixel + CAPI) para CAPI-only
+
+---
+
+### 3.7 Piloto de conversões da consultoria — desativado por padrão
+
+O fluxo proposto associa a compra confirmada ao identificador analítico e à sessão no GA4. Com consentimento de medição vigente, inclui campanha e identificadores de clique e permite envio à Meta. A referência opaca ao recibo passa pelo Cal.com. O servidor consulta a revogação no ledger antes de enviar. A referência, os contatos do participante e as notas ficam fora dos eventos de conversão. Há risco de correlação entre plataformas e de reuso do recibo em metadados manipulados. Validar finalidade, aviso, transferências e retenção com o Encarregado antes da ativação. A automação de oportunidades no Odoo continua pendente de avaliação própria.
 
 ---
 
@@ -434,15 +441,39 @@ Abrir o link (`/o/<slug>`) leva a pessoa ao WhatsApp da Anhangá com o texto daq
 
 ---
 
-## 8. Conclusão geral e aprovação
+## 8. Atividade 7 — Segurança dos formulários e estabilidade do site
 
-As seis atividades de tratamento avaliadas são:
+Avaliação em 13/12/2026 (#1665). O Encarregado definiu a base legal em 14/09/2026, conforme seção 5.8 da política. Aplicam-se os arts. 7º, IX, 10 e 18, § 2º da [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) e o [guia da ANPD](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia_legitimo_interesse.pdf/@@download/file).
+
+### 8.1 Finalidade legítima
+
+Proteger a disponibilidade dos formulários contra abuso e envios automatizados e detectar e corrigir falhas que interrompem o atendimento. Os contadores e diagnósticos têm uso técnico. Ficam excluídos o perfilamento comercial e a atribuição de campanhas.
+
+### 8.2 Necessidade
+
+Um limite global deixaria um único emissor bloquear os demais. Cookies podem ser descartados a cada envio e exigir cadastro acrescentaria dados e fricção. Para relacionar requisições durante a janela, a borda deriva do IP uma chave por HMAC-SHA-256 truncado (#1642). O Upstash recebe a chave e o contador. Totais agregados de erros mostram frequência, mas não localizam a falha. A pilha de execução, a etapa e o contexto técnico filtrado permitem reproduzi-la sem copiar respostas livres (#1662).
+
+### 8.3 Balanceamento
+
+Quem envia um formulário espera proteção e correção de falhas. Um IP compartilhado pode causar bloqueio indevido e a chave pseudônima ainda permite correlação. A janela curta limita o prejuízo. No Sentry, URLs, strings livres e o IP de ingestão podem identificar o titular. A conclusão é favorável com as salvaguardas abaixo, sujeita a reavaliação se houver ampliação da coleta, retenção ou bloqueios recorrentes.
+
+### 8.4 Salvaguardas e oposição
+
+- As chaves de limite expiram ao fim da janela, em até dez minutos. O logger mascara chaves conhecidas e registra o identificador pseudônimo nas ocorrências de limite.
+- Lead e quiz registram etapas e contagens. O filtro `scrubEventUrls` remove valores de campanha e credenciais de URLs. Strings arbitrárias ainda exigem revisão. Confirmar retenção e bloqueio de armazenamento do IP no Sentry conforme [matriz, §§ 2.6 e 2.7](transferencias-internacionais.md). O prazo de dez minutos só vale para os contadores.
+- O titular pode apresentar oposição a privacidade@anhanga.tur.br conforme as seções 8.1 e 9.4 da política. O Encarregado avalia a conformidade e possíveis bloqueios indevidos.
+
+---
+
+## 9. Conclusão geral e aprovação
+
+As sete atividades de tratamento avaliadas são:
 
 1. **Proporcionais** — limitadas ao mínimo necessário para as finalidades declaradas
 2. **Necessárias** — não há alternativas igualmente eficazes com menor impacto
 3. **Balanceadas / Consentidas** — o impacto sobre os titulares é baixo ou moderado, com salvaguardas adequadas e opt-out disponível
 
-O balancing test favorece o legítimo interesse nas Atividades 1, 2, 3, 5 e 6. A Atividade 4 é baseada em consentimento específico do titular com segmentação obrigatória de opt-in antes de qualquer upload.
+O balancing test favorece o legítimo interesse nas Atividades 1, 2, 3, 5, 6 e 7. A Atividade 4 é baseada em consentimento específico do titular com segmentação obrigatória de opt-in antes de qualquer upload.
 
 ### Pendências antes da vigência do RIPD
 
@@ -470,10 +501,11 @@ O balancing test favorece o legítimo interesse nas Atividades 1, 2, 3, 5 e 6. A
 
 ---
 
-## 9. Histórico de versões
+## 10. Histórico de versões
 
 | Versão | Data | Alterações |
 |---|---|---|
+| 1.17 | 13/12/2026 | Avaliação de segurança e estabilidade (#1665) e limites do piloto de conversões da consultoria (#1297). |
 | 1.16 | 09/11/2026 | Atividade 6 adicionada: cliques no link de oferta do canal (`/o/<slug>`), só o instante, sem IP e sem aviso ao CRM; conclusão renumerada para a seção 8 e histórico para a 9. Seção 5.11 da política segue pendente de aceite do Encarregado |
 | 1.0 | 02/06/2026 | Versão inicial — rascunho para revisão |
 | 1.1 | 02/06/2026 | Incorporada decisão de adoção do Stape.io (sGTM); atualização das Atividades 1 e 2 com nova arquitetura server-side, operadores, riscos e salvaguardas; Stape OÜ adicionado como subprocessador |

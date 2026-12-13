@@ -10,6 +10,7 @@ interface GA4ConversionPayload {
   destination?: string;
   value?: number;
   currency?: string;
+  campaign?: { source?: string; medium?: string; campaign?: string; term?: string; content?: string };
   transactionId?: string | null;
 }
 
@@ -24,6 +25,7 @@ function buildGA4EventParams(payload: GA4ConversionPayload): Record<string, unkn
     value: Number.isFinite(payload.value) ? payload.value : 0,
   };
 
+  if (payload.campaign) Object.assign(params, payload.campaign);
   if (payload.sessionId) params.session_id = payload.sessionId;
   if (payload.destination) params.destination = payload.destination;
   if (payload.gclid) params.gclid = payload.gclid;
