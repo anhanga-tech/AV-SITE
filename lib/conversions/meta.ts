@@ -3,6 +3,7 @@ import { PROVIDER_FETCH_TIMEOUT_MS, readTruncatedProviderDetail } from './provid
 
 interface MetaConversionPayload {
   eventName: 'Lead' | 'QualifiedLead' | 'Purchase';
+  eventSourceUrl?: string;
   actionSource?: 'website' | 'system_generated';
   eventId?: string;
   email?: string;
@@ -140,6 +141,7 @@ async function buildMetaRequestBody(
       {
         event_name: payload.eventName,
         event_time: toUnixSeconds(payload.timestamp, nowMs),
+        ...(payload.eventSourceUrl ? { event_source_url: payload.eventSourceUrl } : {}),
         action_source: payload.actionSource ?? 'website',
         user_data: await buildMetaUserData(payload, nowMs),
         custom_data: buildMetaCustomData(payload),

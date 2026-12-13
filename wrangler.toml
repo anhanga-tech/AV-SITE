@@ -11,6 +11,7 @@ mode = "off"
 mode = "smart"
 
 [vars]
+ODOO_QUALIFIED_STAGE_ID = "2"
 CF_PAGES = "1"
 NODE_VERSION = "24"
 AI_GATEWAY_ENABLED = "true"

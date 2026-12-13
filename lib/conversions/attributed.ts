@@ -33,14 +33,15 @@ function identifier(value: unknown, pattern: RegExp) {
 
 type Conversion = {
   metadata: Record<string, unknown>;
-  timestamp?: string;
+  timestamp: string;
 } & (
   | { source: 'cal'; uid: string; value: number; event: 'purchase' }
   | { source: 'odoo'; uid: string; value: number; event: 'purchase' | 'lead_qualificado' }
 );
 
 export async function sendAttributedConversion(input: Conversion) {
-  const { metadata: m, event, source, uid, timestamp, value } = input;
+  const { metadata: m, event, source, uid } = input;
+  let { timestamp, value } = input;
   const qualified = event === 'lead_qualificado';
   const id = source === 'cal' ? uid : qualified ? `qualified_${uid}` : `purchase_${uid}`;
   const ttl = (source === 'cal' ? 7 : 365 * 5) * 86400;
@@ -52,15 +53,31 @@ export async function sendAttributedConversion(input: Conversion) {
   const fbp = ads ? identifier(m.fbp, /^fb\.\d\.\d{10,13}\.\d{1,20}$/) : undefined;
   const fbc = ads ? identifier(m.fbc, /^fb\.\d\.\d{10,13}\.[\w-]{1,255}$/) : undefined;
   const fbclid = ads ? clickId(m.fbclid) : undefined;
-  if (!cid && !fbp && !fbc && !fbclid) return 'NO_ATTRIBUTION';
+  const clientUserAgent = source === 'cal' ? identifier(m.client_ua, /^[ -~]{1,512}$/) : undefined;
+  const eventSourceUrl = source === 'cal'
+    ? identifier(m.source_url, /^https:\/\/(?:www\.)?anhanga\.tur\.br\/(?:links|consultoria-de-viagem)\/?$/)
+    : undefined;
+  const meta = (fbp || fbc || fbclid) && (source === 'odoo' || (clientUserAgent && eventSourceUrl));
+  if (!cid && !meta) return 'NO_ATTRIBUTION';
 
   const redis = await getRedisClient();
   if (!redis) return 'STORE_UNAVAILABLE';
+  if (source === 'odoo') {
+    // Freeze only the economic facts. Re-evaluate consent and ownership on every delivery.
+    const key = `odoo:facts:${id}`;
+    if (!await redis.set(key, JSON.stringify({ timestamp, value }), { nx: true, ex: 72 * 3600 })) {
+      const [stored] = await redis.mget(key);
+      const facts = typeof stored === 'string' ? JSON.parse(stored) : stored;
+      if (!Number.isFinite(facts?.value) || !Number.isFinite(Date.parse(facts?.timestamp))) return 'STORE_UNAVAILABLE';
+      if (Date.now() - Date.parse(facts.timestamp) > 72 * 3600_000) return 'STALE';
+      ({ timestamp, value } = facts);
+    }
+  }
   const common = { currency: 'BRL', value };
   const results = await Promise.allSettled([
     cid && deliver(redis, `${source}:ga4:${id}`, ttl, () => sendGoogleConversion(event, {
       ...common, clientId: cid, sessionId: identifier(m.sid, /^\d{1,15}$/),
-      timestampMicros: source === 'odoo' && timestamp ? Date.parse(timestamp) * 1000 : undefined,
+      timestampMicros: Date.parse(timestamp) * 1000, denyAds: !ads,
       transactionId: source === 'cal' ? `cal_${id}` : id,
       gclid: ads ? clickId(m.gclid) : undefined,
       campaign: ads ? {
@@ -69,8 +86,9 @@ export async function sendAttributedConversion(input: Conversion) {
         content: campaignValue(m.utm_content),
       } : undefined,
     })),
-    (fbp || fbc || fbclid) && deliver(redis, `${source}:meta:${id}`, ttl, () => sendMetaConversion({
+    meta && deliver(redis, `${source}:meta:${id}`, ttl, () => sendMetaConversion({
       ...common, eventName: qualified ? 'QualifiedLead' : 'Purchase', eventId: id, timestamp, fbp, fbc, fbclid,
+      clientUserAgent, eventSourceUrl,
       actionSource: source === 'odoo' ? 'system_generated' : 'website',
     })),
   ]);

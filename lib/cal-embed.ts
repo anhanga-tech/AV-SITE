@@ -186,6 +186,16 @@ export function buildAttributionMetadataConfig(includeReceipt = import.meta.env?
   return metadataConfig;
 }
 
+// Keep the browser context out of the fallback URL.
+export function buildEmbedMetadata(enabled = import.meta.env?.VITE_CAL_ATTRIBUTION_ENABLED === 'true') {
+  const metadata = buildAttributionMetadataConfig(enabled);
+  if (metadata['metadata[ads_receipt]'] && window.navigator?.userAgent) {
+    metadata['metadata[client_ua]'] = window.navigator.userAgent;
+    metadata['metadata[source_url]'] = window.location.href.split(/[?#]/)[0];
+  }
+  return metadata;
+}
+
 // Abre o modal de agendamento do Cal.com. Só deve ser chamado a partir de uma
 // interação do usuário no browser (onClick) — nunca em render/SSR.
 export function openConsultoriaBooking(): void {
@@ -195,7 +205,7 @@ export function openConsultoriaBooking(): void {
     config: {
       layout: 'month_view',
       theme: 'auto',
-      ...buildAttributionMetadataConfig(),
+      ...buildEmbedMetadata(),
     },
   });
 

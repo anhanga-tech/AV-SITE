@@ -31,7 +31,7 @@ O estágio Qualificado tem ID 2 (`crm.stage_lead2`) em produção. Os campos da 
 
 ## Reprocessamento
 
-O envio depende de consentimento vigente no ledger para ambos os destinos. O GA4 exige client ID. A Meta exige fbp, fbc ou fbclid. A data da etapa em UTC deve ter no máximo 72 horas. Não há importação histórica. O Upstash registra sucesso por oportunidade, etapa comercial e destino por cinco anos. Uma falha parcial gera uma nova tentativa imediata com nova leitura do CRM e do consentimento. Um envio interrompido entre o aceite do provedor e a gravação do sucesso depende da deduplicação do provedor.
+O envio depende de consentimento vigente no ledger para ambos os destinos. O GA4 exige client ID. A Meta exige fbp, fbc ou fbclid. A data da etapa em UTC deve ter no máximo 72 horas. Não há importação histórica. O Upstash registra sucesso por oportunidade, etapa comercial e destino por cinco anos. Durante 72 horas o Upstash conserva o valor e o instante da primeira tentativa para os dois provedores. Uma falha parcial gera uma nova tentativa imediata com nova leitura do CRM e do consentimento. Um envio interrompido entre o aceite do provedor e a gravação do sucesso depende da deduplicação do provedor.
 
 Monitorar `ODOO_CONVERSION_HOOK` pelo request ID. Investigar `processing_failed`, `STORE_UNAVAILABLE` e `RETRY`. Após corrigir a causa, aguardar o fim da trava de 60 segundos e repetir a ação do registro na mesma etapa dentro da janela. `MISSING_VALUE` exige conferir o valor. `NOT_OWNED`, `NO_CONSENT` e `NO_ATTRIBUTION` são exclusões. Não forçar a classificação para recuperar métricas.
 

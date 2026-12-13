@@ -184,13 +184,13 @@ Sem atribuição, é impossível saber se R$ 10.000 gastos em tráfego pago gera
 
 ### 3.7 Piloto de conversões da consultoria — desativado por padrão
 
-O fluxo proposto associa a compra confirmada ao identificador analítico e à sessão no GA4. Com consentimento de medição vigente, inclui campanha e identificadores de clique e permite envio à Meta. A referência opaca ao recibo passa pelo Cal.com. O servidor consulta a revogação no ledger antes de enviar. A referência, os contatos do participante e as notas ficam fora dos eventos de conversão. Há risco de correlação entre plataformas e de reuso do recibo em metadados manipulados. Validar finalidade, aviso, transferências e retenção com o Encarregado antes da ativação. A avaliação da automação do CRM consta na seção 3.8.
+O fluxo proposto associa a compra confirmada ao identificador analítico e à sessão no GA4. Com consentimento de medição vigente, inclui campanha e identificadores de clique e permite envio à Meta. A referência opaca ao recibo passa pelo Cal.com. Com o recibo, o modal inclui o agente do navegador e a URL da página sem parâmetros para envio à Meta. Sem esses campos, o servidor omite o evento da Meta. O servidor consulta a revogação no ledger antes de enviar. A referência, os contatos do participante e as notas ficam fora dos eventos de conversão. Há risco de correlação entre plataformas e de reuso do recibo em metadados manipulados. Validar finalidade, aviso, transferências e retenção com o Encarregado antes da ativação. A avaliação da automação do CRM consta na seção 3.8.
 
 ### 3.8 Conversões do CRM — piloto desativado por padrão
 
 A finalidade é medir quais campanhas resultam em qualificação ou venda. O site grava o ID do recibo de medição no CRM e verifica o consentimento vigente antes de reenviar eventos ao GA4 e à Meta. O opt-in de e-mail não autoriza essa finalidade. Sem recibo ativo, ambos os envios são bloqueados. O GA4 pode receber identificadores de cliente, sessão e clique. A Meta pode receber identificadores de clique e navegador. Os dois recebem a etapa, ID derivado da oportunidade, data e valor. Não são lidos nomes, contatos ou notas.
 
-O risco é associar histórico comercial a perfis publicitários. O fluxo limita os campos à atribuição, exclui reservas do Cal.com, restringe o reprocessamento a 72 horas e registra no Upstash apenas o estado da entrega por etapa, destino e ID da oportunidade por cinco anos, para evitar novo envio em reaberturas. Validar necessidade desse prazo, aviso, transferências e base de consentimento com o Encarregado antes da ativação.
+O risco é associar histórico comercial a perfis publicitários. O fluxo limita os campos à atribuição, exclui reservas do Cal.com, restringe o reprocessamento a 72 horas e registra no Upstash o estado da entrega por etapa, destino e ID da oportunidade por cinco anos e conserva o valor e o instante originais por 72 horas, para evitar novo envio em reaberturas. Validar necessidade desse prazo, aviso, transferências e base de consentimento com o Encarregado antes da ativação.
 
 ---
 

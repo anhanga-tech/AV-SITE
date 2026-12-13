@@ -91,10 +91,15 @@ export async function handleLeadHook(request: Request, hook: LeadHook): Promise<
         return fail(requestId, 400, 'VALIDATION_ERROR', 'Pedido inválido.');
     }
 
+    const reference = hook.scope === 'ODOO_CONVERSION_HOOK' ? { opportunityId: parsed.data._id } : {};
     const work = hook.run(parsed.data._id).then((outcome) => {
-        logger.info(hook.scope, { requestId, stage: 'done', status: outcome.status });
+        if (['RETRY', 'STORE_UNAVAILABLE'].includes(outcome.status)) {
+            logger.warn(hook.scope, { requestId, ...reference, stage: 'delivery_failed', status: outcome.status });
+        } else {
+            logger.info(hook.scope, { requestId, stage: 'done', status: outcome.status });
+        }
     }).catch(() => {
-        logger.error(hook.scope, { requestId, stage: 'processing_failed' });
+        logger.error(hook.scope, { requestId, ...reference, stage: 'processing_failed' });
     });
     if (hook.waitUntil) hook.waitUntil(work);
     else await work;

@@ -102,9 +102,14 @@ test('native Odoo hook re-reads the opportunity, excludes Cal and deduplicates e
   assert.equal(JSON.parse(meta[2]).data[0].custom_data.value, 1500.25);
   assert.equal(JSON.parse(meta[2]).data[0].event_name, 'Purchase');
   assert.equal(JSON.parse(meta[2]).data[0].event_id, 'purchase_7');
+  lead = { ...lead, x_confirmed_sale_brl: 2000.25 };
+  store.delete('odoo:meta:purchase_7');
+  await notify();
+  assert.equal(JSON.parse(meta[3]).data[0].custom_data.value, 1500.25);
+  assert.equal(ga.length, 2);
   history.push(JSON.stringify({ ...grant, id: 'ads_revoked', action: 'revoke', occurredAt: '2026-02-01T00:00:00Z' }));
   await notify(8);
-  assert.equal(ga.length + meta.length, 5);
+  assert.equal(ga.length + meta.length, 6);
   assert.doesNotMatch(reads.join(), /email_from|phone|description|expected_revenue/);
   assert.doesNotMatch([...ga, ...meta].join(), /ads_example|anon:|"value":9999/);
   process.env.PURCHASE_DISPATCH_ENABLED = 'false';

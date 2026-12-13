@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { sendAttributedConversion } from '../lib/conversions/attributed';
-import { readBodyWithLimit } from '../lib/network';
+import { logger } from '../lib/logger';
+import { createRequestId, readBodyWithLimit } from '../lib/network';
 
 const booking = z.object({
   createdAt: z.iso.datetime({ offset: true }),
@@ -13,10 +14,6 @@ const booking = z.object({
   }),
 });
 
-function response(status: number, code: string) {
-  return Response.json({ ok: status < 400, code }, { status });
-}
-
 async function authenticated(body: Uint8Array<ArrayBuffer>, hex: string, secret: string) {
   if (!/^[a-f0-9]{64}$/i.test(hex)) return false;
   const signature = Uint8Array.from(hex.match(/../g)!, pair => parseInt(pair, 16));
@@ -26,6 +23,11 @@ async function authenticated(body: Uint8Array<ArrayBuffer>, hex: string, secret:
 }
 
 export default async function handler(request: Request): Promise<Response> {
+  const requestId = createRequestId();
+  function response(status: number, code: string) {
+    if (status === 503) logger.warn('CAL_WEBHOOK', { requestId, code });
+    return Response.json({ ok: status < 400, code, requestId }, { status, headers: { 'X-Request-Id': requestId } });
+  }
   if (request.method !== 'POST') return response(405, 'METHOD');
   const secret = process.env.CAL_WEBHOOK_SECRET?.trim();
   const price = process.env.CAL_PRICE_CENTS ?? '';
