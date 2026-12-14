@@ -61,7 +61,7 @@ test('o primeiro render do banner não depende da escolha persistida (sem mismat
 test('o HTML pré-renderizado já traz o banner de cookies', async () => {
   const { appHtml } = await render('/');
   assert.match(appHtml, /id="cookie-consent-banner"/);
-  assert.match(appHtml, /Podemos usar cookies de marketing\?/);
+  assert.match(appHtml, /Sua privacidade, sua escolha/);
   assert.ok(appHtml.includes(ADS_NOTICE_TEXT));
 });
 
