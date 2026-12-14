@@ -1,10 +1,6 @@
 # Runbook: Conversion dispatch (Odoo → Google/Meta)
 
-This runbook covers operating `/api/purchase-dispatch` once the Odoo → Ads
-conversion loop is active. See `docs/product/odoo-ads-conversion-decision.md`
-for the full architecture decision; this document only transcribes the
-operational rules from that decision (§§5–6, 8) plus the activation
-checklist.
+Para a integração nativa, seguir [Conversões de oportunidades do Odoo](odoo-conversions.md). Este roteiro se aplica apenas ao receptor legado, bloqueado quando `ODOO_CONVERSION_HOOK_ENABLED=true`.
 
 ## Reconciliação semanal
 

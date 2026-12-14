@@ -1,6 +1,6 @@
 # Decisão — Fechar o ciclo de conversão Odoo → Google e Meta
 
-**Status:** decisão de arquitetura tomada; parte repo implementada (plans/019) atrás de flags — ativação pendente dos gates externos.
+**Atualização de 13/12/2026** — O [fluxo nativo implementado](../ops/odoo-conversions.md) substitui as propostas de ativação abaixo. O Odoo envia apenas o envelope do registro. O site lê os campos do CRM, exclui o Cal.com, valida o recibo de medição no ledger e deduplica no Upstash. A ativação permanece pendente de configuração e homologação. As seções seguintes documentam a decisão original.
 **Origem:** issue #1149 (spike), que sucede `docs/marketing/plano-conversao-offline.md` (removido — conteúdo evoluído para este documento, decisões antes em aberto agora resolvidas).
 **Autor:** spike de engenharia solo (agente), sem acesso a admin do Odoo/Google Ads/Meta Business — as decisões marcadas **[requer confirmação externa]** são recomendações fundamentadas, não fatos verificados em produção.
 

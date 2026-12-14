@@ -863,3 +863,16 @@ test('purchase-dispatch should enforce the body cap while streaming even when Co
   const response = await handler(request);
   assert.equal(response.status, 413);
 });
+
+test('direct Odoo secret supersedes the legacy secret and respects the kill switch', async t => {
+  const original = process.env.ODOO_WEBHOOK_SECRET;
+  t.after(() => {
+    restoreEnvValue('ODOO_WEBHOOK_SECRET', original);
+    restoreEnv();
+  });
+  process.env.N8N_WEBHOOK_SECRET = 'legacy';
+  process.env.ODOO_WEBHOOK_SECRET = 'direct';
+  process.env.PURCHASE_DISPATCH_ENABLED = 'false';
+  assert.equal((await handler(buildRequest({}, 'legacy'))).status, 401);
+  assert.equal((await (await handler(buildRequest({}, 'direct'))).json()).code, 'DISPATCH_DISABLED');
+});

@@ -21,6 +21,11 @@ export function createRequestId(): string {
  * their 400 path unchanged.
  */
 export async function readJsonBodyWithLimit(request: Request, maxBytes: number): Promise<unknown> {
+    return JSON.parse(new TextDecoder().decode(await readBodyWithLimit(request, maxBytes)));
+}
+
+// Keep the original bytes for webhook signature verification.
+export async function readBodyWithLimit(request: Request, maxBytes: number) {
     const declared = Number(request.headers.get('content-length'));
     if (Number.isFinite(declared) && declared > maxBytes) {
         throw new RangeError('PAYLOAD_TOO_LARGE');
@@ -48,7 +53,7 @@ export async function readJsonBodyWithLimit(request: Request, maxBytes: number):
         merged.set(chunk, offset);
         offset += chunk.byteLength;
     }
-    return JSON.parse(new TextDecoder().decode(merged));
+    return merged;
 }
 
 const DEFAULT_ALLOWED_ORIGIN = 'https://www.anhanga.tur.br';

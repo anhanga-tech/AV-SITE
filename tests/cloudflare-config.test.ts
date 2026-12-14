@@ -120,13 +120,21 @@ test('Cloudflare Pages build should use the repo Node runtime target', async () 
   assert.equal(nodeVersion.trim(), '24');
 });
 
-test('wrangler production vars should mirror top-level runtime vars', async () => {
+test('wrangler production mirrors preview except for live Odoo conversions and the Meta test code', async () => {
   const source = await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8');
   const topLevelVars = collectTomlVarsSection(source, 'vars');
   const productionVars = collectTomlVarsSection(source, 'env.production.vars');
 
   assert.ok(topLevelVars.size > 0);
-  assert.deepEqual(productionVars, topLevelVars);
+  assert.equal(topLevelVars.get('ODOO_QUALIFIED_STAGE_ID'), '2');
+  assert.ok(topLevelVars.get('META_TEST_EVENT_CODE')?.startsWith('TEST'));
+  const expectedProduction = new Map(topLevelVars);
+  expectedProduction.delete('META_TEST_EVENT_CODE');
+  for (const key of ['ODOO_CONVERSION_FIELDS_ENABLED', 'ODOO_CONVERSION_HOOK_ENABLED']) {
+    assert.equal(topLevelVars.get(key), 'false');
+    expectedProduction.set(key, 'true');
+  }
+  assert.deepEqual(productionVars, expectedProduction);
 });
 
 test('Cloudflare media vars should use the managed media zone for assets and transforms', async () => {

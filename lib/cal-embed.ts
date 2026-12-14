@@ -8,6 +8,7 @@
 //
 // Ver project-consultoria-modelo-pago (memória) e a PR do embed.
 
+import { readAdsConsentReceipt } from './consent';
 import { getTrackingDataObject } from '../utils/whatsapp';
 
 const CAL_LINK = 'anhanga-viagens/consultoria';
@@ -59,25 +60,24 @@ interface CalBookingSuccessfulEvent {
 
 // Marca "reserva criada" no dataLayer, não "pagamento concluído" — o embed não
 // emite um evento de pagamento (issue #1302). event_id é o uid do booking do
-// Cal.com sem transformação: mesma chave que o server-side verá quando #1297
-// ligar o webhook BOOKING_PAID ao purchase-dispatch, permitindo dedup por
-// event_id entre o evento de funil (aqui) e o Purchase real (server-side).
+// Cal.com. A reserva e a compra são eventos distintos ligados pelo mesmo uid.
 export function pushConsultoriaBookingCreatedDataLayerEvent(uid: string): void {
   if (typeof window === 'undefined' || !window.dataLayer) {
     return;
   }
 
+  const pageLocation = window.location.href.split(/[?#]/)[0];
   window.dataLayer.push({
     event: 'consultoria_booking_created',
     event_id: uid,
-    page_location: window.location.href,
+    page_location: pageLocation,
   });
 
   window.dataLayer.push({
     event: 'form_submission',
     form_type: 'consultoria_booking',
     form_id: uid,
-    page_location: window.location.href,
+    page_location: pageLocation,
   });
 }
 
@@ -144,7 +144,7 @@ function ensureInitialized(): void {
   });
 
   // Dispara o evento de funil (issue #1302) assim que o embed confirma a
-  // reserva — no domínio do site, sessão do usuário, ligado ao sGTM.
+  // reserva — no domínio do site, sessão do usuário, ligado ao Zaraz.
   Cal.ns?.[CAL_NAMESPACE]('on', {
     action: 'bookingSuccessfulV2',
     callback: (event: CalBookingSuccessfulEvent) => {
@@ -170,10 +170,10 @@ function ensureInitialized(): void {
 // cid/sid) em entradas `metadata[chave]` do embed. O Cal.com grava isso na
 // coluna metadata do booking e replica em payload.metadata nos webhooks
 // (BOOKING_CREATED e, na mesma reserva, BOOKING_PAID) — fecha a atribuição até
-// o purchase-dispatch (issue #1297). Ver cal.com/help/embedding/prefill-
+// o webhook de pagamento (issue #1297). Ver cal.com/help/embedding/prefill-
 // booking-form-embed. Não usa forwardQueryParams: aquele mecanismo só
 // pré-preenche campos nomeados do formulário, não grava metadata arbitrário.
-export function buildAttributionMetadataConfig(): Record<string, string> {
+export function buildAttributionMetadataConfig(includeReceipt = import.meta.env?.VITE_CAL_ATTRIBUTION_ENABLED === 'true'): Record<string, string> {
   const tracking = getTrackingDataObject();
   if (!tracking) return {};
 
@@ -181,7 +181,19 @@ export function buildAttributionMetadataConfig(): Record<string, string> {
   for (const [key, value] of Object.entries(tracking)) {
     if (value) metadataConfig[`metadata[${key}]`] = value;
   }
+  const receipt = includeReceipt && readAdsConsentReceipt();
+  if (receipt) metadataConfig['metadata[ads_receipt]'] = receipt.eventId;
   return metadataConfig;
+}
+
+// Keep the browser context out of the fallback URL.
+export function buildEmbedMetadata(enabled = import.meta.env?.VITE_CAL_ATTRIBUTION_ENABLED === 'true') {
+  const metadata = buildAttributionMetadataConfig(enabled);
+  if (metadata['metadata[ads_receipt]'] && window.navigator?.userAgent) {
+    metadata['metadata[client_ua]'] = window.navigator.userAgent;
+    metadata['metadata[source_url]'] = window.location.href.split(/[?#]/)[0];
+  }
+  return metadata;
 }
 
 // Abre o modal de agendamento do Cal.com. Só deve ser chamado a partir de uma
@@ -193,7 +205,7 @@ export function openConsultoriaBooking(): void {
     config: {
       layout: 'month_view',
       theme: 'auto',
-      ...buildAttributionMetadataConfig(),
+      ...buildEmbedMetadata(),
     },
   });
 

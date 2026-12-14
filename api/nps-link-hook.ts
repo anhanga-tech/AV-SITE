@@ -19,31 +19,8 @@
  * Throttled before the secret check, like create-offer-link. Never log the
  * secret, the lead id or the body.
  */
-import { z } from 'zod';
-
-import { buildJsonResponse, buildRateLimitHeaders, createRequestId, getClientIP, readJsonBodyWithLimit } from '../lib/network';
-import { checkRateLimit } from '../lib/rate-limit';
-import { logger } from '../lib/logger';
-import { timingSafeEqual } from '../lib/security';
+import { handleLeadHook } from '../lib/odoo-lead-hook';
 import { issueNpsLinkForLead, npsLinkOriginFor, type NpsLinkDeps } from '../lib/nps-link';
-
-const RATE_LIMIT_MAX_REQUESTS = 60;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const MAX_BODY_BYTES = 4_096;
-const RESPONSE_HEADERS = { 'Cache-Control': 'no-store' };
-
-const BodySchema = z.object({
-    _model: z.literal('crm.lead'),
-    _id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-});
-
-type ErrorCode =
-    | 'METHOD_NOT_ALLOWED'
-    | 'CONFIG_ERROR'
-    | 'UNAUTHORIZED'
-    | 'RATE_LIMIT_EXCEEDED'
-    | 'SERVICE_UNAVAILABLE'
-    | 'VALIDATION_ERROR';
 
 export interface NpsLinkHookDeps extends NpsLinkDeps {
     /** `null` means the endpoint is not configured. */
@@ -58,71 +35,14 @@ export function getNpsLinkWebhookSecret(): string | null {
     return secret ? secret : null;
 }
 
-function json(body: Record<string, unknown>, status: number, requestId: string, headers: Record<string, string> = {}): Response {
-    return buildJsonResponse(body, status, { ...RESPONSE_HEADERS, ...headers }, { requestId });
-}
-
-function fail(requestId: string, status: number, code: ErrorCode, error: string, headers?: Record<string, string>): Response {
-    return json({ ok: false, requestId, code, error }, status, requestId, headers);
-}
-
-async function readJson(request: Request): Promise<{ ok: true; value: unknown } | { ok: false }> {
-    try {
-        return { ok: true, value: await readJsonBodyWithLimit(request, MAX_BODY_BYTES) };
-    } catch {
-        return { ok: false };
-    }
-}
-
 export async function handleNpsLinkHook(request: Request, deps: NpsLinkHookDeps = {}): Promise<Response> {
-    const requestId = createRequestId();
-
-    if (request.method !== 'POST') {
-        return fail(requestId, 405, 'METHOD_NOT_ALLOWED', 'Método não permitido.', { Allow: 'POST' });
-    }
-
-    const rate = await checkRateLimit(getClientIP(request), {
-        limit: RATE_LIMIT_MAX_REQUESTS,
-        windowMs: RATE_LIMIT_WINDOW_MS,
+    return handleLeadHook(request, {
+        scope: 'NPS_LINK_HOOK',
         prefix: 'ratelimit:nps-link-hook',
+        secret: deps.webhookSecret === undefined ? getNpsLinkWebhookSecret() : deps.webhookSecret,
+        waitUntil: deps.waitUntil,
+        run: id => (deps.issue ?? issueNpsLinkForLead)(id, { origin: npsLinkOriginFor(request.url), ...deps }),
     });
-    if (!rate.allowed) {
-        logger.warn('NPS_LINK_HOOK', { requestId, stage: 'rate_limited', subjectKey: rate.subjectKey });
-        if (rate.serviceUnavailable) {
-            return fail(requestId, 503, 'SERVICE_UNAVAILABLE', 'Serviço temporariamente indisponível.');
-        }
-        return fail(requestId, 429, 'RATE_LIMIT_EXCEEDED', 'Muitas requisições. Tente novamente em breve.', {
-            'Retry-After': String(Math.ceil(rate.resetIn / 1000)),
-            ...buildRateLimitHeaders({ ...rate, remaining: 0 }, RATE_LIMIT_MAX_REQUESTS),
-        });
-    }
-
-    const secret = deps.webhookSecret === undefined ? getNpsLinkWebhookSecret() : deps.webhookSecret || null;
-    if (!secret) {
-        logger.error('NPS_LINK_HOOK', { requestId, stage: 'config_missing' });
-        return fail(requestId, 500, 'CONFIG_ERROR', 'Endpoint não configurado.');
-    }
-
-    const provided = new URL(request.url).searchParams.get('secret') ?? '';
-    if (!provided || !timingSafeEqual(provided, secret)) {
-        logger.warn('NPS_LINK_HOOK', { requestId, stage: 'unauthorized' });
-        return fail(requestId, 401, 'UNAUTHORIZED', 'Não autorizado.');
-    }
-
-    const raw = await readJson(request);
-    const parsed = raw.ok ? BodySchema.safeParse(raw.value) : null;
-    if (!parsed?.success) {
-        logger.warn('NPS_LINK_HOOK', { requestId, stage: 'validation_failed' });
-        return fail(requestId, 400, 'VALIDATION_ERROR', 'Pedido inválido.');
-    }
-
-    const work = (deps.issue ?? issueNpsLinkForLead)(parsed.data._id, { origin: npsLinkOriginFor(request.url), ...deps }).then((outcome) => {
-        logger.info('NPS_LINK_HOOK', { requestId, stage: 'done', status: outcome.status });
-    });
-    if (deps.waitUntil) deps.waitUntil(work);
-    else await work;
-
-    return json({ ok: true, requestId }, 202, requestId);
 }
 
 export default function handler(request: Request): Promise<Response> {

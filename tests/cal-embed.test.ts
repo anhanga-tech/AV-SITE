@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAttributionMetadataConfig, pushConsultoriaBookingCreatedDataLayerEvent } from '../lib/cal-embed.ts';
+import { buildEmbedMetadata, buildAttributionMetadataConfig, pushConsultoriaBookingCreatedDataLayerEvent } from '../lib/cal-embed.ts';
 
 type MockSessionStorage = {
   getItem: (key: string) => string | null;
@@ -51,6 +51,7 @@ function withMockBrowserEnv(search: string, run: () => void): void {
         hash: '',
         href: `https://www.anhanga.tur.br/consultoria-de-viagem/${search}`,
       },
+      navigator: { userAgent: 'Mozilla/5.0 test' },
       dataLayer: [] as Array<Record<string, unknown>>,
     },
   });
@@ -161,4 +162,22 @@ test('pushConsultoriaBookingCreatedDataLayerEvent is a no-op without window.data
       configurable: true,
     });
   }
+});
+
+test('Cal attribution sends only the receipt id when enabled and strips page query from funnel events', () => {
+  withMockBrowserEnv('?gclid=test', () => {
+    assert.equal(buildAttributionMetadataConfig(false)['metadata[ads_receipt]'], undefined);
+    const metadata = buildAttributionMetadataConfig(true);
+    assert.equal(metadata['metadata[ads_receipt]'], 'evt-test');
+    assert.equal(metadata['metadata[client_ua]'], undefined);
+    assert.equal(buildEmbedMetadata(true)['metadata[client_ua]'], 'Mozilla/5.0 test');
+    assert.equal(buildEmbedMetadata(true)['metadata[source_url]'], 'https://www.anhanga.tur.br/consultoria-de-viagem/');
+    assert.doesNotMatch(JSON.stringify(metadata), /anon:/);
+    localStorage.removeItem('anhanga_cookie_consent');
+    assert.equal(buildAttributionMetadataConfig(true)['metadata[ads_receipt]'], undefined);
+  });
+  withMockWindow('https://www.anhanga.tur.br/consultoria/?email=a@example.org#abc', pushed => {
+    pushConsultoriaBookingCreatedDataLayerEvent('booking-id');
+    assert.doesNotMatch(JSON.stringify(pushed), /email|abc|purchase|value/i);
+  });
 });

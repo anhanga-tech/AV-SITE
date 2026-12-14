@@ -11,6 +11,7 @@ import { logger } from './logger';
 import { isEdgeRuntime } from './redis-client';
 import { getRateLimitKeySecret } from './rate-limit';
 import {
+    adsGrantIsActive, isAnonSubjectKey, isConsentEventId,
     planAppend,
     type ConsentEvent,
     type ConsentEventDraft,
@@ -141,6 +142,15 @@ function parseEvent(raw: unknown): ConsentEvent | null {
     } catch {
         return null;
     }
+}
+
+// A webhook carries only the opaque receipt ID. Resolve its subject locally
+// and check the current ledger, including revocations after the booking.
+export async function hasActiveAdsReceipt(id: string): Promise<boolean> {
+    if (!isConsentEventId(id) || !id.startsWith('ads_')) return false;
+    const event = parseEvent(await upstash(['GET', eventKey(id)]));
+    if (event?.id !== id || !isAnonSubjectKey(event.subjectKey)) return false;
+    return adsGrantIsActive(await getConsentStore().readSubject(event.subjectKey), id);
 }
 
 function upstashStore(): ConsentStore {

@@ -104,7 +104,7 @@ export async function prepareSubmissionConsent(input: OdooLeadInput): Promise<Su
     ]);
     const gated = adsGranted ? input : stripMarketingAttribution(input);
     return {
-        input: { ...gated, marketingOptIn: email.granted },
+        input: { ...gated, marketingOptIn: email.granted, attributionConsent: adsGranted ? input.attributionConsent : null },
         enforceEmailRevoke: email.revoked,
     };
 }

@@ -137,6 +137,8 @@ function emitConversionLog(
 }
 
 function getExpectedSecret(): string | null {
+  const direct = process.env.ODOO_WEBHOOK_SECRET?.trim();
+  if (direct) return direct;
   const secret = typeof process.env.N8N_WEBHOOK_SECRET === 'string'
     ? process.env.N8N_WEBHOOK_SECRET.trim()
     : '';
@@ -448,7 +450,9 @@ export default async function handler(request: Request): Promise<Response> {
     return authError;
   }
 
-  if (!isDispatchEnabled()) {
+  // The native Odoo hook owns CRM conversions once enabled. Never let a
+  // second, legacy sender bypass its consent and Cal ownership checks.
+  if (!isDispatchEnabled() || process.env.ODOO_CONVERSION_HOOK_ENABLED === 'true') {
     emitConversionLog('warn', requestId, 'dispatch_disabled');
     return buildJsonResponse(
       { ok: false, requestId, code: 'DISPATCH_DISABLED', error: 'Conversion dispatch disabled' },
