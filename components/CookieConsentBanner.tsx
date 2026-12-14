@@ -48,9 +48,16 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
   useEffect(() => {
     const dialog = bannerRef.current;
     if (!visible || !dialog?.showModal || !getBannerVisibility()) return;
+    const opener = document.activeElement;
     dialog.close();
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      // O React já removeu o diálogo, então close() pode não restaurar o foco.
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, [visible]);
 
   // Expõe a altura do banner em --cookie-banner-h para elementos flutuantes

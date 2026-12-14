@@ -105,8 +105,17 @@ test('reaceitar marketing com o ledger fora do ar conserva o recibo anterior', a
     throw new Error('offline');
   };
 
-  acceptConsent();
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  const { container } = render(React.createElement(CookieConsentBanner, { manualOnly: true }));
+  act(() => {
+    window.dispatchEvent(new Event('anhanga:reset-consent'));
+  });
+  assert.ok(container.querySelector('#cookie-consent-banner'));
+
+  await act(async () => {
+    acceptConsent();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  assert.equal(container.querySelector('#cookie-consent-banner'), null);
 
   assert.deepEqual(readAdsConsentReceipt(), receipt);
   assert.equal(hasRegisteredAdsConsent(), true);

@@ -362,8 +362,29 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     const manage = page.getByRole('button', { name: 'Gerenciar cookies' });
     await expect(manage).toBeVisible();
     await expect(page.locator('#cookie-consent-banner')).toHaveCount(0);
-    await manage.click();
-    await expect(page.locator('#cookie-consent-banner:modal')).toBeVisible();
+    await manage.focus();
+    await page.keyboard.press('Enter');
+    const modal = page.locator('#cookie-consent-banner:modal');
+    await expect(modal).toBeVisible();
+    await modal.getByRole('button', { name: 'Recusar' }).press('Enter');
+    await expect(manage).toBeFocused();
+  });
+
+  test('aceite manual sem recibo reabre o modal após erro e permite tentar novamente', async ({ page }) => {
+    await page.route('**/api/consent', (route) => route.fulfill({ status: 503 }), { times: 1 });
+    await page.goto('/politica-privacidade/#cookies');
+    const manage = page.getByRole('button', { name: 'Gerenciar cookies' });
+    await manage.focus();
+    await page.keyboard.press('Enter');
+    const accept = page.locator('#cookie-consent-banner:modal').getByRole('button', { name: 'Aceitar' });
+    const failed = page.waitForResponse((res) => res.url().endsWith('/api/consent') && res.status() === 503);
+    await accept.press('Enter');
+    await failed;
+    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), CHOICE_KEY)).toBeNull();
+    await expect(accept).toBeVisible();
+    await accept.press('Enter');
+    await waitForRegisteredAdsConsent(page);
+    await expect(manage).toBeFocused();
   });
 
   test('banner precede o conteúdo das rotas na ordem do DOM (acessibilidade de teclado)', async ({ page }) => {
