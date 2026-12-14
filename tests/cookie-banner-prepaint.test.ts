@@ -6,6 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import CookieConsentBanner from '../components/CookieConsentBanner';
 import { render } from '../ssr.tsx';
+import { ADS_NOTICE_TEXT } from '../lib/consent-notices';
 
 const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
 
@@ -60,7 +61,8 @@ test('o primeiro render do banner não depende da escolha persistida (sem mismat
 test('o HTML pré-renderizado já traz o banner de cookies', async () => {
   const { appHtml } = await render('/');
   assert.match(appHtml, /id="cookie-consent-banner"/);
-  assert.match(appHtml, /Usamos cookies de marketing/);
+  assert.match(appHtml, /Podemos usar cookies de marketing\?/);
+  assert.ok(appHtml.includes(ADS_NOTICE_TEXT));
 });
 
 test('o banner precede o conteúdo da rota na ordem do DOM pré-renderizado', async () => {

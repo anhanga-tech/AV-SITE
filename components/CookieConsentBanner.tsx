@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { ADS_NOTICE_TEXT } from '@/lib/consent-notices';
 import { registerConsentBannerListener } from '@/lib/consent';
 import {
   acceptConsent,
@@ -84,10 +85,9 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
       className="fixed inset-x-0 top-auto bottom-0 z-[10000] mx-auto my-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-white/15 bg-anhanga-dark p-0 text-white shadow-2xl backdrop:bg-black/65 sm:bottom-6 sm:rounded-3xl"
     >
       <div className="p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-7">
-        <h2 className="mb-2 text-xl font-semibold">Aceita cookies de marketing?</h2>
+        <h2 className="mb-2 text-xl font-semibold">Podemos usar cookies de marketing?</h2>
         <p className="min-h-[5lh] min-[360px]:min-h-[4lh] sm:min-h-0 text-sm leading-relaxed text-zinc-200" id="cookie-description">
-          Usamos cookies de marketing para mostrar ofertas de viagem mais relevantes.
-          Mesmo se você recusar, o Analytics continua ativo por legítimo interesse.{' '}
+          {ADS_NOTICE_TEXT}{' '}
           <a
             href="/politica-privacidade/#cookies"
             target="_blank"
