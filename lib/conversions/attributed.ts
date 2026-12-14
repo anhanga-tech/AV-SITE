@@ -31,6 +31,19 @@ function identifier(value: unknown, pattern: RegExp) {
   return typeof value === 'string' && pattern.test(value) ? value : undefined;
 }
 
+const CAL_SOURCE_PATH = String.raw`\/(?:links|consultoria-de-viagem)\/?$`;
+const SITE_SOURCE_URL = new RegExp(String.raw`^https:\/\/(?:www\.)?anhanga\.tur\.br` + CAL_SOURCE_PATH);
+// Homologation only: a Pages preview alias of this project. Production never sets
+// CAL_PREVIEW_SOURCE_ORIGIN (guarded by tests against wrangler.toml).
+const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]{1,63}\.av-site-8ex\.pages\.dev$/;
+
+function calSourceUrl(value: unknown) {
+  if (identifier(value, SITE_SOURCE_URL)) return value as string;
+  const origin = process.env.CAL_PREVIEW_SOURCE_ORIGIN?.trim() ?? '';
+  if (!PREVIEW_ORIGIN.test(origin) || typeof value !== 'string' || !value.startsWith(origin)) return undefined;
+  return new RegExp(`^${CAL_SOURCE_PATH}`).test(value.slice(origin.length)) ? value : undefined;
+}
+
 type Conversion = {
   metadata: Record<string, unknown>;
   timestamp: string;
@@ -54,9 +67,7 @@ export async function sendAttributedConversion(input: Conversion) {
   const fbc = ads ? identifier(m.fbc, /^fb\.\d\.\d{10,13}\.[\w-]{1,255}$/) : undefined;
   const fbclid = ads ? clickId(m.fbclid) : undefined;
   const clientUserAgent = source === 'cal' ? identifier(m.client_ua, /^[ -~]{1,512}$/) : undefined;
-  const eventSourceUrl = source === 'cal'
-    ? identifier(m.source_url, /^https:\/\/(?:www\.)?anhanga\.tur\.br\/(?:links|consultoria-de-viagem)\/?$/)
-    : undefined;
+  const eventSourceUrl = source === 'cal' ? calSourceUrl(m.source_url) : undefined;
   const meta = (fbp || fbc || fbclid) && (source === 'odoo' || (clientUserAgent && eventSourceUrl));
   if (!cid && !meta) return 'NO_ATTRIBUTION';
 

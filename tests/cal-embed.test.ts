@@ -181,3 +181,12 @@ test('Cal attribution sends only the receipt id when enabled and strips page que
     assert.doesNotMatch(JSON.stringify(pushed), /email|abc|purchase|value/i);
   });
 });
+
+test('resolveCalLink accepts only events of the Anhangá account and falls back to the paid consultation', async () => {
+  const { resolveCalLink } = await import('../lib/cal-embed.ts');
+  assert.equal(resolveCalLink(undefined), 'anhanga-viagens/consultoria');
+  assert.equal(resolveCalLink('anhanga-viagens/consultoria-teste'), 'anhanga-viagens/consultoria-teste');
+  for (const bad of ['outra-conta/consultoria', 'anhanga-viagens/../x', 'https://cal.com/anhanga-viagens/x', '']) {
+    assert.equal(resolveCalLink(bad), 'anhanga-viagens/consultoria');
+  }
+});

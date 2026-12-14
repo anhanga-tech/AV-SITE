@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { sendAttributedConversion } from '../lib/conversions/attributed';
+import { fetchPaidCalBooking } from '../services/cal-booking';
 import { logger } from '../lib/logger';
 import { createRequestId, readBodyWithLimit } from '../lib/network';
 
@@ -10,7 +11,6 @@ const booking = z.object({
     eventTypeId: z.number().int().positive(),
     price: z.number().int().optional(),
     currency: z.string().optional(),
-    metadata: z.record(z.string(), z.unknown()).nullish(),
   }),
 });
 
@@ -30,9 +30,10 @@ export default async function handler(request: Request): Promise<Response> {
   }
   if (request.method !== 'POST') return response(405, 'METHOD');
   const secret = process.env.CAL_WEBHOOK_SECRET?.trim();
+  const apiKey = process.env.CAL_API_KEY?.trim();
   const price = process.env.CAL_PRICE_CENTS ?? '';
   const eventType = process.env.CAL_EVENT_TYPE_ID ?? '';
-  if (process.env.CAL_WEBHOOK_ENABLED !== 'true' || !secret ||
+  if (process.env.CAL_WEBHOOK_ENABLED !== 'true' || !secret || !apiKey ||
       /^(false|0)$/i.test(process.env.PURCHASE_DISPATCH_ENABLED?.trim() ?? '') ||
       !/^[1-9]\d{0,7}$/.test(price) || !/^[1-9]\d*$/.test(eventType)) {
     return response(503, 'DISABLED');
@@ -58,11 +59,19 @@ export default async function handler(request: Request): Promise<Response> {
   }
   const age = Date.now() - Date.parse(parsed.data.createdAt);
   if (age < -300_000 || age > 72 * 3600_000) return response(400, 'STALE');
+  const { payload, createdAt } = parsed.data;
+  // The signed payload's metadata is Cal.com's payment metadata; attribution
+  // comes from the booking itself. Only the lookup status is logged.
+  const lookup = await fetchPaidCalBooking(payload.uid, eventType, apiKey);
+  if (lookup.kind === 'retry') {
+    logger.warn('CAL_BOOKING_LOOKUP', { requestId, status: lookup.status });
+    return response(503, 'RETRY');
+  }
+  if (lookup.kind === 'ignored') return response(200, 'IGNORED');
   try {
-    const { payload, createdAt } = parsed.data;
     const result = await sendAttributedConversion({
       source: 'cal', uid: payload.uid, event: 'purchase', value: Number(price) / 100,
-      timestamp: createdAt, metadata: payload.metadata ?? {},
+      timestamp: createdAt, metadata: lookup.metadata,
     });
     return response(result === 'RETRY' || result === 'STORE_UNAVAILABLE' ? 503 : 200, result);
   } catch {
