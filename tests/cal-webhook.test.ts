@@ -14,11 +14,11 @@ const payload = {
   },
 };
 const paid = { triggerEvent: 'BOOKING_PAID', createdAt: new Date().toISOString(), payload };
-function post(event: unknown, secret = 'test') {
+function post(event: unknown, secret = 'test', ip?: string) {
   const body = JSON.stringify(event, null, 2);
   const signature = createHmac('sha256', secret).update(body).digest('hex');
   return handler(new Request('https://example.org/api/cal-webhook', {
-    method: 'POST', body, headers: { 'X-Cal-Signature-256': signature },
+    method: 'POST', body, headers: { 'X-Cal-Signature-256': signature, ...(ip ? { 'cf-connecting-ip': ip } : {}) },
   }));
 }
 
@@ -68,6 +68,9 @@ test('payment retries only failed providers, respects revocation and filters met
         store.set(key, value);
         return 'OK';
       case 'mget': return [store.get(key)];
+      case 'incr': return 1;
+      case 'expire': return 1;
+      case 'ttl': return 60;
       case 'del': return Number(store.delete(key));
       default: throw Error(op);
     }
@@ -111,4 +114,23 @@ test('payment retries only failed providers, respects revocation and filters met
   assert.equal(meta.length, 2);
   assert.deepEqual(JSON.parse(ga[1]).consent, { ad_user_data: 'DENIED', ad_personalization: 'DENIED' });
   assert.doesNotMatch(ga[1], /google|click-id/);
+});
+
+test('rate limits unauthenticated callers before reading the body or checking the signature', async t => {
+  const original = process.env;
+  process.env = { ...original, CAL_WEBHOOK_ENABLED: 'true', CAL_WEBHOOK_SECRET: 'test',
+    CAL_EVENT_TYPE_ID: '42', CAL_PRICE_CENTS: '25000', PURCHASE_DISPATCH_ENABLED: 'true' };
+  t.after(() => { process.env = original; });
+  t.mock.method(globalThis, 'fetch', () => { throw Error('unexpected fetch'); });
+  const attacker = '203.0.113.77';
+  // Wrong-signature requests are the only ones an attacker sends: they must be throttled.
+  for (let i = 0; i < 60; i++) assert.equal((await post(paid, 'wrong', attacker)).status, 401);
+  const limited = await post(paid, 'wrong', attacker);
+  assert.equal(limited.status, 429);
+  assert.equal((await limited.json()).code, 'RATE_LIMITED');
+  assert.ok(Number(limited.headers.get('Retry-After')) > 0);
+  // Even a correctly signed request from the throttled IP is rejected without processing.
+  assert.equal((await post(paid, 'test', attacker)).status, 429);
+  // Other clients are unaffected.
+  assert.equal((await post({ ...paid, triggerEvent: 'BOOKING_CREATED' }, 'test', '203.0.113.78')).status, 200);
 });
