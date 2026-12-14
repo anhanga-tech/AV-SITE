@@ -16,12 +16,15 @@ import {
     type ConsentAction,
     type ConsentPurpose,
 } from '../lib/consent-ledger';
-import { ADS_NOTICE_VERSION, EMAIL_NOTICE_VERSION } from '../lib/consent-notices';
+import { ADS_NOTICE_BY_VERSION, EMAIL_NOTICE_VERSION } from '../lib/consent-notices';
 import { ConsentLedgerUnavailable, emailSubjectKey, getConsentStore } from '../lib/consent-store';
 import { getOdooConfig, openOdooSession } from '../services/odoo';
 
 // Real payloads are < 1 KB; 8 KB leaves headroom without letting junk be parsed.
 const MAX_BODY_BYTES = 8_192;
+
+// Abas abertas antes do primeiro envio de noticeVersion exibiam o aviso de outubro.
+const LEGACY_ADS_NOTICE_VERSION = '2026-10-13' satisfies keyof typeof ADS_NOTICE_BY_VERSION;
 
 const BodySchema = z.object({
     purpose: z.enum(['ads_measurement', 'email_marketing']),
@@ -30,6 +33,7 @@ const BodySchema = z.object({
     eventId: z.string().min(8).max(80),
     subjectKey: z.string().min(8).max(80).optional(),
     email: z.string().max(254).optional(),
+    noticeVersion: z.string().refine((version) => Object.hasOwn(ADS_NOTICE_BY_VERSION, version)).optional(),
     occurredAt: z.string().max(40).optional(),
 });
 
@@ -91,7 +95,9 @@ export default async function handler(request: Request): Promise<Response> {
             subjectKey: prepared.subjectKey,
             purpose: body.purpose,
             action: body.action,
-            noticeVersion: body.purpose === 'ads_measurement' ? ADS_NOTICE_VERSION : EMAIL_NOTICE_VERSION,
+            noticeVersion: body.purpose === 'ads_measurement'
+                ? body.noticeVersion ?? LEGACY_ADS_NOTICE_VERSION
+                : EMAIL_NOTICE_VERSION,
             origin: body.origin,
             occurredAt,
         });

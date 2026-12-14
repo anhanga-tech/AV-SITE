@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ADS_NOTICE_VERSION } from '../lib/consent-notices.ts';
+import { registerAdsConsent } from '../lib/consent-registration.ts';
 import handler from '../api/consent.ts';
 import { effectiveAction } from '../lib/consent-ledger.ts';
 import { emailSubjectKey, getConsentStore } from '../lib/consent-store.ts';
@@ -39,7 +41,36 @@ test('consent API grants ads measurement and replays the same event id', async (
     assert.equal(payload.subjectKey, anon);
 
     const events = await getConsentStore().readSubject(anon);
+    // Tabs opened before versioned requests displayed the October notice.
+    assert.equal(events.find((event) => event.id === body.eventId)?.noticeVersion, '2026-10-13');
     assert.equal(events.filter((event) => event.id === 'ads_api_grant_01').length, 1);
+});
+
+test('the banner sends its notice version for grants and revocations', async (t) => {
+    t.mock.method(global, 'fetch', async (_url: string, init: RequestInit) =>
+        handler(post(JSON.parse(String(init.body)))));
+    const subjectKey = 'anon:abcd6666-6666-4666-8666-666666666666';
+    for (const action of ['grant', 'revoke'] as const) {
+        const receipt = await registerAdsConsent({ action, subjectKey, occurredAt: new Date().toISOString() });
+        assert.ok(receipt);
+        const events = await getConsentStore().readSubject(subjectKey);
+        assert.equal(events.find((event) => event.id === receipt.eventId)?.noticeVersion, ADS_NOTICE_VERSION);
+    }
+});
+
+test('consent API preserves supported historical versions and rejects unknown ones before recording', async () => {
+    const body = {
+        purpose: 'ads_measurement', action: 'grant', origin: 'cookie_banner',
+        subjectKey: 'anon:abcd7777-7777-4777-8777-777777777777',
+    };
+    const historical = await handler(post({ ...body, eventId: 'ads_historical_01', noticeVersion: '2026-12-14' }));
+    assert.equal(historical.status, 201);
+    for (const noticeVersion of ['unknown', 'constructor', '', null]) {
+        const invalid = await handler(post({ ...body, eventId: 'ads_invalid_01', noticeVersion }));
+        assert.equal(invalid.status, 400);
+    }
+    const events = await getConsentStore().readSubject(body.subjectKey);
+    assert.deepEqual(events.map((event) => event.noticeVersion), ['2026-12-14']);
 });
 
 test('consent API rejects an email marketing grant', async () => {
