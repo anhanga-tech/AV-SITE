@@ -337,7 +337,10 @@ async function requestModelResponse(
         config: {
             tools: [{ functionDeclarations: [budgetTool] }],
             systemInstruction: options.systemInstruction || SYSTEM_INSTRUCTION,
-            temperature: options.temperature ?? resolveTemperature(modelName),
+            // Gemini 3.5 Flash-Lite depreca os parâmetros de amostragem.
+            ...(modelName === 'gemini-3.5-flash-lite'
+                ? {}
+                : { temperature: options.temperature ?? resolveTemperature(modelName) }),
         }
     }) as ModelResponseShape;
 }

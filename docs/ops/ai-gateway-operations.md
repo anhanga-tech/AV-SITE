@@ -11,7 +11,7 @@ O Gateway esperado em producao e `av-site`, configurado em `wrangler.toml` por:
 - `CLOUDFLARE_AI_GATEWAY_ID = "av-site"`
 - `AI_GATEWAY_BYOK_ALIAS = "chatbot"` (alias da chave do Gemini em Provider Keys; em `[vars]` e em
   `[env.production.vars]`; o default `default` so vale se a variavel for removida)
-- `GEMINI_MODEL = "gemini-3.1-flash-lite"`
+- `GEMINI_MODEL = "gemini-3.5-flash-lite"`
 
 A chave do Gemini precisa estar cadastrada no gateway `av-site` com o alias `chatbot` (ou o alias no
 `wrangler.toml` precisa ser mudado para o cadastrado).
