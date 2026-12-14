@@ -82,6 +82,8 @@ export const getBannerVisibility = (): boolean => {
   // Escolha "marketing" antiga, sem recibo do ledger, volta a perguntar.
   return true;
 };
+// A política precisa ser legível antes da escolha, inclusive em uma nova aba.
+export const getManualBannerVisibility = (): boolean => resetRequested;
 export const getServerBannerVisibility = (): boolean => true;
 
 let consentEpoch = 0;

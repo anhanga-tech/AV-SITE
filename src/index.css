@@ -86,3 +86,7 @@
         scroll-behavior: auto !important;
     }
 }
+
+html:has(#cookie-consent-banner:modal) {
+    overflow: hidden;
+}

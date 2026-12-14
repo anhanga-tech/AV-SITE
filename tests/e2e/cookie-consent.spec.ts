@@ -343,22 +343,27 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     expect(heightAfterChoice).toBe('0px');
   });
 
-  test('com o banner visível, o BackToTop não fica coberto pelo banner', async ({ page }) => {
+  test('modal bloqueia o fundo e exige uma escolha explícita', async ({ page }) => {
     await page.goto('/');
-    const dialog = page.getByRole('dialog', { name: 'Preferências de cookies' });
-    await expect(dialog).toBeVisible();
+    const modal = page.locator('#cookie-consent-banner:modal');
+    await expect(modal).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await page.mouse.click(5, 5);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('anhanga_cookie_consent'))).toBeNull();
+    await modal.getByRole('button', { name: 'Recusar' }).click();
+    await expect(modal).toHaveCount(0);
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+  });
 
-    // BackToTop só se revela após 400px de scroll (useScrolled)
-    await page.evaluate(() => window.scrollTo(0, 600));
-    const backToTop = page.getByRole('button', { name: 'Voltar ao topo' });
-    await backToTop.waitFor({ state: 'visible', timeout: 15000 });
-
-    const bannerBox = await dialog.boundingBox();
-    const buttonBox = await backToTop.boundingBox();
-    expect(bannerBox).not.toBeNull();
-    expect(buttonBox).not.toBeNull();
-    // O botão deve terminar acima do topo do banner (offset via --cookie-banner-h)
-    expect(buttonBox!.y + buttonBox!.height).toBeLessThanOrEqual(bannerBox!.y);
+  test('política fica acessível antes da escolha e permite gerenciar cookies', async ({ page }) => {
+    await page.goto('/politica-privacidade/#cookies');
+    const manage = page.getByRole('button', { name: 'Gerenciar cookies' });
+    await expect(manage).toBeVisible();
+    await expect(page.locator('#cookie-consent-banner')).toHaveCount(0);
+    await manage.click();
+    await expect(page.locator('#cookie-consent-banner:modal')).toBeVisible();
   });
 
   test('banner precede o conteúdo das rotas na ordem do DOM (acessibilidade de teclado)', async ({ page }) => {
