@@ -136,6 +136,7 @@ test('Meta accepts a preview source_url only for the configured Pages preview or
     CAL_EVENT_TYPE_ID: '42', CAL_PRICE_CENTS: '25000', PURCHASE_DISPATCH_ENABLED: 'true',
     UPSTASH_REDIS_REST_URL: 'https://redis.example.org', UPSTASH_REDIS_REST_TOKEN: 'test',
     GA4_MEASUREMENT_ID: 'test', GA4_API_SECRET: 'test', META_PIXEL_ID: 'test', META_ACCESS_TOKEN: 'test' };
+  delete process.env.CAL_PREVIEW_SOURCE_ORIGIN;
   t.after(() => { process.env = original; });
   const grant = JSON.stringify({ id: 'ads_example', subjectKey: 'anon:00000000-0000-4000-8000-000000000001',
     purpose: 'ads_measurement', action: 'grant', occurredAt: '2026-01-01T00:00:00Z' });
