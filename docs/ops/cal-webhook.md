@@ -22,7 +22,7 @@ No Zaraz, configurar apenas o primeiro evento do embed como etapa do funil. Igno
 
 ## Operação
 
-O limite é 128 KiB. Recebimentos fora da janela de 72 horas ou mais de cinco minutos no futuro retornam 400. Uma divergência de preço retorna 422. Eventos alheios e pagamentos sem identificadores retornam 200 com `IGNORED` ou `NO_ATTRIBUTION`. Investigar perda de metadados se ocorrer o segundo resultado. Uma falha temporária retorna 503. Conferir a entrega no painel e reenviar o mesmo evento assinado dentro da janela, após 60 segundos se houver trava. O Upstash mantém o sucesso por provedor por sete dias. Em caso de interrupção entre envio e gravação, a proteção restante depende dos IDs estáveis nos provedores.
+O limite é 128 KiB e 60 requisições por minuto por IP (429 `RATE_LIMITED`, aplicado antes de ler o corpo e validar a assinatura; 503 se o Upstash estiver indisponível). Recebimentos fora da janela de 72 horas ou mais de cinco minutos no futuro retornam 400. Uma divergência de preço retorna 422. Eventos alheios e pagamentos sem identificadores retornam 200 com `IGNORED` ou `NO_ATTRIBUTION`. Investigar perda de metadados se ocorrer o segundo resultado. Uma falha temporária retorna 503. Conferir a entrega no painel e reenviar o mesmo evento assinado dentro da janela, após 60 segundos se houver trava. O Upstash mantém o sucesso por provedor por sete dias. Em caso de interrupção entre envio e gravação, a proteção restante depende dos IDs estáveis nos provedores.
 
 Para interromper apenas a consultoria, pausar o webhook, desligar `CAL_WEBHOOK_ENABLED` e refazer o build sem a flag de atribuição. `PURCHASE_DISPATCH_ENABLED=false` interrompe também as conversões do Odoo.
 

@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { sendAttributedConversion } from '../lib/conversions/attributed';
 import { logger } from '../lib/logger';
-import { createRequestId, readBodyWithLimit } from '../lib/network';
+import { createRequestId, getClientIP, readBodyWithLimit } from '../lib/network';
+import { checkRateLimit } from '../lib/rate-limit';
 
 const booking = z.object({
   createdAt: z.iso.datetime({ offset: true }),
@@ -14,6 +15,11 @@ const booking = z.object({
   }),
 });
 
+// Cal.com sends a handful of events per booking; 60/min per IP is generous for
+// legitimate bursts while bounding unauthenticated body reads + HMAC work.
+const RATE_LIMIT_MAX_REQUESTS = 60;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
 async function authenticated(body: Uint8Array<ArrayBuffer>, hex: string, secret: string) {
   if (!/^[a-f0-9]{64}$/i.test(hex)) return false;
   const signature = Uint8Array.from(hex.match(/../g)!, pair => parseInt(pair, 16));
@@ -24,9 +30,9 @@ async function authenticated(body: Uint8Array<ArrayBuffer>, hex: string, secret:
 
 export default async function handler(request: Request): Promise<Response> {
   const requestId = createRequestId();
-  function response(status: number, code: string) {
+  function response(status: number, code: string, headers: Record<string, string> = {}) {
     if (status === 503) logger.warn('CAL_WEBHOOK', { requestId, code });
-    return Response.json({ ok: status < 400, code, requestId }, { status, headers: { 'X-Request-Id': requestId } });
+    return Response.json({ ok: status < 400, code, requestId }, { status, headers: { 'X-Request-Id': requestId, ...headers } });
   }
   if (request.method !== 'POST') return response(405, 'METHOD');
   const secret = process.env.CAL_WEBHOOK_SECRET?.trim();
@@ -36,6 +42,17 @@ export default async function handler(request: Request): Promise<Response> {
       /^(false|0)$/i.test(process.env.PURCHASE_DISPATCH_ENABLED?.trim() ?? '') ||
       !/^[1-9]\d{0,7}$/.test(price) || !/^[1-9]\d*$/.test(eventType)) {
     return response(503, 'DISABLED');
+  }
+  // Rate limit BEFORE buffering the body and verifying the signature: every
+  // unauthenticated request otherwise costs a 128 KB read plus an HMAC.
+  const rate = await checkRateLimit(getClientIP(request), {
+    limit: RATE_LIMIT_MAX_REQUESTS,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    prefix: 'ratelimit:cal-webhook',
+  });
+  if (!rate.allowed) {
+    if (rate.serviceUnavailable) return response(503, 'RATE_LIMIT_UNAVAILABLE');
+    return response(429, 'RATE_LIMITED', { 'Retry-After': String(Math.ceil(rate.resetIn / 1000)) });
   }
   let raw;
   try {
