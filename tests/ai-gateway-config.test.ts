@@ -24,14 +24,14 @@ test('resolveGeminiProviderConfig should keep direct Gemini as the default path'
 test('resolveGeminiProviderConfig should normalize configured Gemini model casing', () => {
     const config = resolveGeminiProviderConfig({
         GEMINI_API_KEY: 'google-key',
-        GEMINI_MODEL: 'Gemini-3.1-Flash-Lite',
+        GEMINI_MODEL: 'Gemini-3.5-Flash-Lite',
     });
 
     assert.equal(config.ok, true);
-    assert.equal(config.modelName, 'gemini-3.1-flash-lite');
+    assert.equal(config.modelName, 'gemini-3.5-flash-lite');
 });
 
-test('resolveGeminiProviderConfig should normalize Gemini 3.1 Flash Lite preview aliases to GA', () => {
+test('resolveGeminiProviderConfig should normalize Gemini 3.1 Flash Lite preview aliases to the default model', () => {
     const config = resolveGeminiProviderConfig({
         GEMINI_API_KEY: 'google-key',
         GEMINI_MODEL: 'gemini-3.1-flash-lite-preview-05-25',
@@ -41,14 +41,14 @@ test('resolveGeminiProviderConfig should normalize Gemini 3.1 Flash Lite preview
     });
 
     assert.equal(config.ok, true);
-    assert.equal(config.modelName, 'gemini-3.1-flash-lite');
+    assert.equal(config.modelName, 'gemini-3.5-flash-lite');
 
     if (!config.ok || !config.useGateway) {
         throw new Error('expected gateway config');
     }
 
     const metadataHeader = buildGeminiClientOptions(config).httpOptions?.headers?.['cf-aig-metadata'];
-    assert.equal(JSON.parse(metadataHeader || '{}').model, 'gemini-3.1-flash-lite');
+    assert.equal(JSON.parse(metadataHeader || '{}').model, 'gemini-3.5-flash-lite');
 });
 
 test('resolveGeminiProviderConfig should require gateway credentials when AI Gateway is enabled', () => {
@@ -214,6 +214,7 @@ test('direct mode should still require GEMINI_API_KEY and ignore the BYOK alias'
 
 test('generate handler should return configuration error before provider calls when gateway credentials are missing', async () => {
     const previousEnv = {
+        GEMINI_MODEL: process.env.GEMINI_MODEL,
         GEMINI_API_KEY: process.env.GEMINI_API_KEY,
         AI_GATEWAY_ENABLED: process.env.AI_GATEWAY_ENABLED,
         CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID,
@@ -327,7 +328,7 @@ test('gateway request should leave without x-goog-api-key or key= and carry the 
     // A versão da API (v1/v1beta) é escolha do SDK; só o prefixo do gateway e o método são contrato.
     assert.match(
         `${url.origin}${url.pathname}`,
-        /^https:\/\/gateway\.ai\.cloudflare\.com\/v1\/account-123\/travel-gateway\/google-ai-studio\/[^/]+\/models\/gemini-3\.1-flash-lite:generateContent$/,
+        /^https:\/\/gateway\.ai\.cloudflare\.com\/v1\/account-123\/travel-gateway\/google-ai-studio\/[^/]+\/models\/gemini-3\.5-flash-lite:generateContent$/,
     );
     assert.equal(url.searchParams.has('key'), false);
     assert.equal(request.headers.has('x-goog-api-key'), false);
@@ -383,6 +384,7 @@ test('createGatewayFetch should strip x-goog-api-key without touching other head
 
 test('generate handler should call Gemini through the gateway without the env GEMINI_API_KEY', async () => {
     const previousEnv = {
+        GEMINI_MODEL: process.env.GEMINI_MODEL,
         GEMINI_API_KEY: process.env.GEMINI_API_KEY,
         AI_GATEWAY_ENABLED: process.env.AI_GATEWAY_ENABLED,
         AI_GATEWAY_BYOK_ALIAS: process.env.AI_GATEWAY_BYOK_ALIAS,
@@ -391,6 +393,7 @@ test('generate handler should call Gemini through the gateway without the env GE
     };
     const staleKey = 'test-stale-gemini-key';
 
+    delete process.env.GEMINI_MODEL;
     process.env.GEMINI_API_KEY = staleKey;
     process.env.AI_GATEWAY_ENABLED = 'true';
     process.env.AI_GATEWAY_BYOK_ALIAS = 'chatbot';
@@ -416,6 +419,8 @@ test('generate handler should call Gemini through the gateway without the env GE
         assert.equal(status, 200);
         assert.ok(captured.length >= 1);
         for (const request of captured) {
+            assert.ok(new URL(request.url).pathname.endsWith('/models/gemini-3.5-flash-lite:generateContent'));
+            assert.equal(JSON.parse(request.body).generationConfig?.temperature, undefined);
             assert.ok(request.url.startsWith('https://gateway.ai.cloudflare.com/v1/account-123/'));
             assert.equal(new URL(request.url).searchParams.has('key'), false);
             assert.equal(request.headers.has('x-goog-api-key'), false);

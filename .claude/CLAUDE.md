@@ -51,7 +51,7 @@ CLOUDFLARE_ACCOUNT_ID=        # required no modo gateway
 CLOUDFLARE_AI_GATEWAY_TOKEN=  # required no modo gateway (secret no dashboard do Pages)
 # Dev local / caminho direto (sem AI_GATEWAY_ENABLED=true): só aqui GEMINI_API_KEY é exigida.
 GEMINI_API_KEY=               # Google Gemini API key — apenas caminho direto/local
-GEMINI_MODEL=                 # Optional override (default: gemini-3.1-flash-lite)
+GEMINI_MODEL=                 # Optional override (default: gemini-3.5-flash-lite)
 
 # CRM ativo: Odoo (External API JSON-RPC) — ver bloco ODOO_* abaixo.
 # Os 5 formulários (lead/contato/quiz/waitlist/nps) postam direto no Odoo. Salesforce e HubSpot foram aposentados.
