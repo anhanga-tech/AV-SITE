@@ -1,20 +1,24 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { ADS_NOTICE_TEXT } from '@/lib/consent-notices';
 import { registerConsentBannerListener } from '@/lib/consent';
 import {
   acceptConsent,
   declineConsent,
   drainPreHydrationChoice,
   getBannerVisibility,
+  getManualBannerVisibility,
   getServerBannerVisibility,
   releasePrepaintGate,
   subscribeToBannerVisibility,
 } from '@/lib/cookie-banner-visibility';
 
-const CookieConsentBanner: React.FC = () => {
+const choiceClass = 'min-h-12 rounded-xl bg-anhanga-yellow px-3 text-base font-semibold text-anhanga-dark transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
+
+const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) => {
   const visible = useSyncExternalStore(
     subscribeToBannerVisibility,
-    getBannerVisibility,
-    getServerBannerVisibility
+    manualOnly ? getManualBannerVisibility : getBannerVisibility,
+    manualOnly ? () => false : getServerBannerVisibility
   );
   const bannerRef = useRef<HTMLDialogElement>(null);
 
@@ -37,6 +41,23 @@ const CookieConsentBanner: React.FC = () => {
   // false garante que a troca aconteça atrás de um render sem banner — sem janela de flash.
   useEffect(() => {
     if (!visible) releasePrepaintGate();
+  }, [visible]);
+
+  // O HTML estático usa open para aparecer antes da hidratação. Só promova
+  // a modal se a ponte ou uma escolha anterior ainda não dispensou o aviso.
+  useEffect(() => {
+    const dialog = bannerRef.current;
+    if (!visible || !dialog?.showModal || !getBannerVisibility()) return;
+    const opener = document.activeElement;
+    dialog.close();
+    dialog.showModal();
+    return () => {
+      // O React já removeu o diálogo, então close() pode não restaurar o foco.
+      dialog.close();
+      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, [visible]);
 
   // Expõe a altura do banner em --cookie-banner-h para elementos flutuantes
@@ -66,32 +87,31 @@ const CookieConsentBanner: React.FC = () => {
       id="cookie-consent-banner"
       open
       aria-label="Preferências de cookies"
-      className="fixed bottom-0 left-0 right-0 z-[10000] m-0 w-full max-w-none border-0 p-0 bg-anhanga-dark border-t border-white/10 shadow-lg"
+      aria-describedby="cookie-description"
+      onCancel={(event) => event.preventDefault()}
+      className="fixed inset-x-0 top-auto bottom-0 z-[10000] mx-auto my-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-white/15 bg-anhanga-dark p-0 text-white shadow-2xl backdrop:bg-black/65 sm:bottom-6 sm:rounded-3xl"
     >
-      <div className="container mx-auto px-4 py-2.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4">
-        {/* Reserva de linhas no mobile para o banner não mudar de altura no swap da Poppins
-            (o Lighthouse conta como layout shift): 4 linhas até o sm (#1969) e 5 abaixo de
-            360px, onde o fallback com métricas (src/font-fallbacks.css, #1972) quebra o texto
-            numa linha a mais que a Poppins. Só reserva espaço; copy intacta. */}
-        <p className="min-h-[5lh] min-[360px]:min-h-[4lh] sm:min-h-0 text-xs sm:text-sm text-zinc-300 leading-snug sm:leading-relaxed max-w-2xl">
-          Usamos cookies de marketing para te mostrar ofertas de viagem mais relevantes.
-          Analytics continua ativo por interesse legítimo {'—'}{' '}
+      <div className="p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-7">
+        <h2 className="mb-2 text-xl font-semibold">Sua privacidade, sua escolha</h2>
+        <p className="min-h-[5lh] min-[360px]:min-h-[4lh] sm:min-h-0 whitespace-pre-line text-sm leading-relaxed text-zinc-200" id="cookie-description">
+          {ADS_NOTICE_TEXT}{' '}Saiba mais na{' '}
           <a
             href="/politica-privacidade/#cookies"
-            className="underline underline-offset-2 hover:text-anhanga-yellow transition-colors"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-anhanga-yellow"
           >
-            saiba como se opor em nossa Política de Privacidade
+            Política de Privacidade
+            <span className="sr-only"> (abre em nova aba)</span>
           </a>
           .
         </p>
-        <div className="flex gap-2 sm:gap-3 shrink-0">
-          {/* min-h-11 (44px) em todo breakpoint: o piso de touch target do DESIGN.md vale para
-              este banner fixo no rodapé tanto quanto para qualquer outro controle do site. */}
+        <div className="mt-5 grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={declineConsent}
             data-consent-choice="essential"
-            className="flex min-h-11 items-center justify-center px-4 text-sm font-medium text-zinc-300 border border-white/20 rounded-lg hover:border-white/40 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
+            className={choiceClass}
           >
             Recusar
           </button>
@@ -99,7 +119,7 @@ const CookieConsentBanner: React.FC = () => {
             type="button"
             onClick={acceptConsent}
             data-consent-choice="marketing"
-            className="flex min-h-11 items-center justify-center px-4 text-sm font-medium text-zinc-300 border border-white/20 rounded-lg hover:border-white/40 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
+            className={choiceClass}
           >
             Aceitar
           </button>

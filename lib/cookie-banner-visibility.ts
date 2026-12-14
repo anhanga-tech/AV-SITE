@@ -82,12 +82,15 @@ export const getBannerVisibility = (): boolean => {
   // Escolha "marketing" antiga, sem recibo do ledger, volta a perguntar.
   return true;
 };
+// A política precisa ser legível antes da escolha, inclusive em uma nova aba.
+export const getManualBannerVisibility = (): boolean => resetRequested;
 export const getServerBannerVisibility = (): boolean => true;
 
 let consentEpoch = 0;
 
 const handleChoice = (choice: ConsentChoice): void => {
   const epoch = ++consentEpoch;
+  const openedManually = resetRequested;
   const occurredAt = new Date().toISOString();
   const subjectKey = getOrCreateConsentSubject();
   setConsent(choice);
@@ -102,8 +105,9 @@ const handleChoice = (choice: ConsentChoice): void => {
         // Storage gravou "marketing" mas o ledger não confirmou: reabre.
         // Se o storage nem aceitou a escrita, getConsent() segue null e o
         // banner permanece fechado pelo flag `dismissed` (modo privado).
-        if (getConsent() === 'marketing') {
+        if (getConsent() === 'marketing' && !hasRegisteredAdsConsent()) {
           clearUnregisteredMarketing();
+          if (openedManually) resetRequested = true;
           dismissed = false;
           notifyStore();
         }

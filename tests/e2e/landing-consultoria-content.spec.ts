@@ -23,7 +23,7 @@ async function waitForStableBoxes(locators: Locator[]): Promise<void> {
     .toBe(true);
 }
 
-test.describe('CTA do hero não fica coberto pelo banner de cookies em mobile curto', () => {
+test.describe('CTA do hero em mobile curto após a escolha de cookies', () => {
   test.use({ viewport: { width: 375, height: 667 } }); // iPhone SE — o mobile mais curto testado no critique
 
   test.beforeEach(async ({ page }) => {
@@ -33,17 +33,20 @@ test.describe('CTA do hero não fica coberto pelo banner de cookies em mobile cu
     });
   });
 
-  test('CTA "Agendar consultoria" e a sub-linha ficam acima do banner', async ({ page }) => {
+  test('CTA "Agendar consultoria" e a sub-linha cabem na primeira tela', async ({ page }) => {
     await page.goto('/consultoria-de-viagem');
 
     const banner = page.getByRole('dialog', { name: 'Preferências de cookies' });
     await expect(banner).toBeVisible();
 
+    // O modal bloqueia a página até a escolha. Os controles devem caber sem rolagem.
+    const decline = banner.getByRole('button', { name: 'Recusar' });
+    await expect(decline).toBeInViewport({ ratio: 1 });
+    await expect(banner.getByRole('button', { name: 'Aceitar' })).toBeInViewport({ ratio: 1 });
+    await decline.click();
+    await expect(banner).toBeHidden();
+
     const cta = page.locator('[data-tracking="hero-consultoria-viagem"]');
-    // A sub-linha do hero é UMA <p> (abatimento + porta gratuita embutida). Ela
-    // é o elemento mais baixo do bloco de entrada — se ela clareia o banner,
-    // tudo acima também clareia. O count de sub-linhas do hero é load-bearing
-    // para a dobra em 375×667: não re-adicionar uma segunda linha aqui.
     const disclaimer = page.getByText(/Vai viajar com a Anhangá/);
 
     const animatedCtaGroup = cta.locator('xpath=..');
@@ -51,18 +54,10 @@ test.describe('CTA do hero não fica coberto pelo banner de cookies em mobile cu
     await expect(animatedCtaGroup).toHaveCSS('transform', 'none');
     await waitForStableBoxes([cta, disclaimer]);
 
-    const bannerBox = await banner.boundingBox();
-    const ctaBox = await cta.boundingBox();
-    const disclaimerBox = await disclaimer.boundingBox();
-    expect(bannerBox).not.toBeNull();
-    expect(ctaBox).not.toBeNull();
-    expect(disclaimerBox).not.toBeNull();
-
-    // Ambos precisam terminar acima do topo do banner (fixed bottom-0) — ver
-    // critique de /consultoria-de-viagem: em telas curtas o disclaimer ficava
-    // coberto mesmo com o CTA já visível.
-    expect(ctaBox!.y + ctaBox!.height).toBeLessThanOrEqual(bannerBox!.y);
-    expect(disclaimerBox!.y + disclaimerBox!.height).toBeLessThanOrEqual(bannerBox!.y);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    await expect(disclaimer).toBeInViewport({ ratio: 1 });
+    await cta.click({ trial: true });
   });
 });
 

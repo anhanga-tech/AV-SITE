@@ -185,12 +185,13 @@ const MainSiteShell: React.FC = () => {
 };
 
 const AppLayout: React.FC<{ includeClientFeatures: boolean }> = ({ includeClientFeatures }) => {
+  const { pathname } = useLocation();
   return (
     <>
       {/* Primeiro na ordem do DOM: usuários de teclado/leitor de tela alcançam as
-          preferências de cookies sem atravessar a página inteira (visual segue fixed no rodapé).
+          preferências de cookies sem atravessar a página inteira.
           Fora de ClientOnly/lazy de propósito (#1605): renderiza no HTML pré-renderizado. */}
-      <CookieConsentBanner />
+      <CookieConsentBanner manualOnly={/^\/politica-privacidade\/*$/i.test(pathname)} />
       <ScrollToTop />
       <ChunkErrorBoundary>
       <Suspense fallback={<LandingRouteFallback />}>

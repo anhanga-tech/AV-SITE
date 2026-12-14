@@ -2,6 +2,7 @@
  * Cliente do POST /api/consent. O recibo só volta quando o ledger confirmou
  * o grant — é ele que libera Zaraz marketing e a captura de click IDs.
  */
+import { ADS_NOTICE_VERSION } from './consent-notices';
 import type { AdsConsentReceipt } from './consent';
 
 export async function registerAdsConsent(input: {
@@ -21,6 +22,7 @@ export async function registerAdsConsent(input: {
                 purpose: 'ads_measurement',
                 action: input.action,
                 origin: 'cookie_banner',
+                noticeVersion: ADS_NOTICE_VERSION,
                 eventId,
                 subjectKey: input.subjectKey,
                 occurredAt: input.occurredAt,
