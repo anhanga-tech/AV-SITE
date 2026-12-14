@@ -112,3 +112,51 @@ test('payment retries only failed providers, respects revocation and filters met
   assert.deepEqual(JSON.parse(ga[1]).consent, { ad_user_data: 'DENIED', ad_personalization: 'DENIED' });
   assert.doesNotMatch(ga[1], /google|click-id/);
 });
+
+test('Meta accepts a preview source_url only for the configured Pages preview origin', async t => {
+  const original = process.env;
+  const origin = 'https://homolog-cal.av-site-8ex.pages.dev';
+  process.env = { ...original, CAL_WEBHOOK_ENABLED: 'true', CAL_WEBHOOK_SECRET: 'test',
+    CAL_EVENT_TYPE_ID: '42', CAL_PRICE_CENTS: '25000', PURCHASE_DISPATCH_ENABLED: 'true',
+    UPSTASH_REDIS_REST_URL: 'https://redis.example.org', UPSTASH_REDIS_REST_TOKEN: 'test',
+    GA4_MEASUREMENT_ID: 'test', GA4_API_SECRET: 'test', META_PIXEL_ID: 'test', META_ACCESS_TOKEN: 'test' };
+  t.after(() => { process.env = original; });
+  const grant = JSON.stringify({ id: 'ads_example', subjectKey: 'anon:00000000-0000-4000-8000-000000000001',
+    purpose: 'ads_measurement', action: 'grant', occurredAt: '2026-01-01T00:00:00Z' });
+  const meta: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    if (String(url).includes('redis.example.org')) {
+      const cmd = JSON.parse(String(init.body));
+      const run = ([op]: string[]) => (op.toLowerCase() === 'lrange' ? [grant] : op.toLowerCase() === 'get' ? grant : 'OK');
+      return Response.json(Array.isArray(cmd[0]) ? cmd.map((c: string[]) => ({ result: run(c) })) : { result: run(cmd) });
+    }
+    if (String(url).includes('facebook')) meta.push(String(init.body));
+    return Response.json({});
+  });
+  const send = (uid: string, source_url: string) =>
+    post({ ...paid, payload: { ...payload, uid, metadata: { ...payload.metadata, source_url } } });
+  const previewUrl = `${origin}/consultoria-de-viagem/`;
+  assert.equal((await send('preview_off', previewUrl)).status, 200);
+  assert.equal(meta.length, 0);
+  process.env.CAL_PREVIEW_SOURCE_ORIGIN = origin;
+  for (const [uid, url] of [['other_alias', 'https://outro.av-site-8ex.pages.dev/consultoria-de-viagem/'],
+    ['other_path', `${origin}/blog/`], ['suffix_trick', `${origin}.evil.example/consultoria-de-viagem/`]]) {
+    assert.equal((await send(uid, url)).status, 200);
+  }
+  assert.equal(meta.length, 0);
+  assert.equal((await send('preview_on', previewUrl)).status, 200);
+  assert.equal(meta.length, 1);
+  assert.equal(JSON.parse(meta[0]).data[0].event_source_url, previewUrl);
+  process.env.CAL_PREVIEW_SOURCE_ORIGIN = 'https://www.example.org';
+  assert.equal((await send('foreign_origin', 'https://www.example.org/consultoria-de-viagem/')).status, 200);
+  assert.equal(meta.length, 1);
+});
+
+test('production never enables the Cal.com homologation overrides', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const toml = await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const production = toml.split('[env.production.vars]')[1] ?? '';
+  for (const name of ['CAL_PREVIEW_SOURCE_ORIGIN', 'VITE_CAL_LINK']) {
+    assert.doesNotMatch(production, new RegExp(`^${name}\\s*=`, 'm'));
+  }
+});

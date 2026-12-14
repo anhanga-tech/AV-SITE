@@ -11,7 +11,16 @@
 import { readAdsConsentReceipt } from './consent';
 import { getTrackingDataObject } from '../utils/whatsapp';
 
-const CAL_LINK = 'anhanga-viagens/consultoria';
+const DEFAULT_CAL_LINK = 'anhanga-viagens/consultoria';
+
+// Homologação: a prévia de teste aponta para um evento oculto da mesma conta
+// (VITE_CAL_LINK no build). Produção não define a variável e usa o padrão.
+export function resolveCalLink(value: unknown): string {
+  return typeof value === 'string' && /^anhanga-viagens\/[a-z0-9-]{1,60}$/.test(value)
+    ? value : DEFAULT_CAL_LINK;
+}
+
+const CAL_LINK = resolveCalLink(import.meta.env?.VITE_CAL_LINK);
 const CAL_NAMESPACE = 'consultoria';
 const CAL_ORIGIN = 'https://app.cal.com';
 const CAL_EMBED_JS = 'https://app.cal.com/embed/embed.js';
