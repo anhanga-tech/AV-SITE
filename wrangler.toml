@@ -23,7 +23,7 @@ GEMINI_MODEL = "gemini-3.1-flash-lite"
 GITHUB_CLIENT_ID = "Ov23liMtvHje2nzfeQqK"
 GA4_MEASUREMENT_ID = "G-LT3MZ52K8P"
 META_PIXEL_ID = "1508109413608747"
-UPSTASH_REDIS_REST_URL = ""
+UPSTASH_REDIS_REST_URL = "https://working-dogfish-123183.upstash.io"
 ALLOWED_ORIGIN = "https://www.anhanga.tur.br"
 SITE_URL = "https://www.anhanga.tur.br"
 VITE_MEDIA_TRANSFORM_ZONE_URL = "https://media.anhanga.tur.br"
@@ -39,7 +39,7 @@ R2_BUCKET_NAME = "av-site-media"
 R2_CDN_BASE_URL = "https://media.anhanga.tur.br"
 GOOGLE_PLACE_ID = "ChIJ65P6-_G9oycRruws5FfoRDs"
 # --- homologação do Cal.com (branch homolog/cal; NÃO fazer merge) ---
-# GA4/Meta/Upstash vazios até o Felipe criar os recursos de teste: nada vai para produção.
+# GA4 de teste; Meta de produção só com META_TEST_EVENT_CODE; Upstash de produção (decisão do Felipe, 13/12).
 CAL_WEBHOOK_ENABLED = "true"
 CAL_EVENT_TYPE_ID = "8278575"
 CAL_PRICE_CENTS = "100"
