@@ -5,6 +5,21 @@ import type { HomeTeaserPost } from '../types/blog';
 
 export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
   {
+    "slug": "reveillon-copacabana",
+    "title": "Réveillon em Copacabana: guia para passar a virada no Rio",
+    "excerpt": "Réveillon em Copacabana 2027: shows e fogos confirmados, como ir e voltar de metrô, onde se hospedar, o que levar e cuidados na virada.",
+    "date": "2026-12-14",
+    "category": "Festivais",
+    "author": "queila-oliveira",
+    "image": "https://media.anhanga.tur.br/images/blog/reveillon-copacabana-2027-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Foto: Leandro Neumann Ciuffo / Wikimedia Commons (CC BY 2.0)",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:R%C3%A8veillon_2013_(8333332944).jpg",
+    "imageLicense": "CC BY 2.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "imageAdaptation": "Recorte adaptado à capa · foto de arquivo da virada 2012/2013"
+  },
+  {
     "slug": "primeiro-cruzeiro",
     "title": "Primeiro cruzeiro: quanto custa, como funciona e o que levar",
     "excerpt": "Exemplos datados da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar. Um guia para o primeiro cruzeiro no Brasil.",
@@ -48,20 +63,5 @@ export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
     "imageLicense": "CC BY 3.0 BR",
     "imageLicenseUrl": "https://creativecommons.org/licenses/by/3.0/br/",
     "imageAdaptation": "Redimensionada para até 1600 px e comprimida · foto de arquivo do desfile das escolas mirins de 2015"
-  },
-  {
-    "slug": "natal-luz-gramado-2026",
-    "title": "Natal Luz Gramado 2026: data, programação e ingressos",
-    "excerpt": "O Natal Luz Gramado 2026 vai de 22 de outubro a 17 de janeiro. Veja a programação, o preço de cada ingresso e o que é gratuito na Serra Gaúcha.",
-    "date": "2026-11-16",
-    "category": "Festivais",
-    "author": "felipe-william",
-    "image": "https://media.anhanga.tur.br/images/blog/natal-luz-gramado-2026-capa.jpg",
-    "imageCreditStatus": "confirmed",
-    "imageCredit": "Foto: Felipe Valduga / Wikimedia Commons (CC BY 2.0)",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Natal_Luz_2016_-_31148576241.jpg",
-    "imageLicense": "CC BY 2.0",
-    "imageLicenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-    "imageAdaptation": "Redimensionada para até 1600 px e comprimida · foto de arquivo do Natal Luz 2016"
   }
 ];

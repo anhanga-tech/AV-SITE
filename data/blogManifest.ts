@@ -2,6 +2,53 @@ import type { PostMeta } from '../types/blog';
 
 export const BLOG_POST_MANIFEST: PostMeta[] = [
   {
+    "title": "Réveillon em Copacabana: guia para passar a virada no Rio",
+    "excerpt": "Réveillon em Copacabana 2027: shows e fogos confirmados, como ir e voltar de metrô, onde se hospedar, o que levar e cuidados na virada.",
+    "date": "2026-12-14",
+    "author": "queila-oliveira",
+    "category": "Festivais",
+    "image": "https://media.anhanga.tur.br/images/blog/reveillon-copacabana-2027-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Foto: Leandro Neumann Ciuffo / Wikimedia Commons (CC BY 2.0)",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:R%C3%A8veillon_2013_(8333332944).jpg",
+    "imageLicense": "CC BY 2.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "imageAdaptation": "Recorte adaptado à capa · foto de arquivo da virada 2012/2013",
+    "featured": false,
+    "showChatCTA": true,
+    "chatCTADestination": "Rio de Janeiro",
+    "tags": [
+      "reveillon",
+      "copacabana",
+      "rio-de-janeiro",
+      "ano-novo",
+      "festivais",
+      "viagem-nacional"
+    ],
+    "seoTitle": "Réveillon em Copacabana 2027: o guia",
+    "seoDescription": "Réveillon em Copacabana 2027: programação confirmada, metrô com passaporte especial, onde ficar, o que levar e cuidados para passar a virada no Rio.",
+    "faq": [
+      {
+        "question": "Que horas começam os shows do Réveillon em Copacabana 2027?",
+        "answer": "No Palco Rio, a programação de 31 de dezembro de 2026 começa a partir das 18h, segundo a Riotur. A queima de fogos, de 12 minutos, é à meia-noite."
+      },
+      {
+        "question": "Quem vai tocar no Réveillon de Copacabana 2027?",
+        "answer": "No Palco Rio: DJ JP, Djavan, Simone Mendes, Xande de Pilares com o Revelação, Pedro Sampaio e Unidos do Viradouro. No Palco Amstel Brasilidades: Monobloco com a Orquestra Petrobras Sinfônica, Gilsons, BK, Yan e Beija-Flor. O Palco Leme será de música gospel, com atrações a confirmar."
+      },
+      {
+        "question": "Precisa de bilhete especial para usar o metrô no Réveillon?",
+        "answer": "Sim. A partir das 19h de 31 de dezembro de 2026, o MetrôRio só aceita o Passaporte Réveillon 2027, vendido de 15 a 31 de dezembro, com ida em faixa de horário marcada."
+      },
+      {
+        "question": "Pode levar garrafa de vidro e cooler no metrô?",
+        "answer": "Garrafa de vidro não. O MetrôRio também não permite volumes acima de 25 litros, caixas de isopor com gelo nem cadeira de praia."
+      }
+    ],
+    "slug": "reveillon-copacabana",
+    "readingTime": "7 min de leitura"
+  },
+  {
     "title": "Primeiro cruzeiro: quanto custa, como funciona e o que levar",
     "excerpt": "Exemplos datados da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar. Um guia para o primeiro cruzeiro no Brasil.",
     "date": "2026-12-07",
