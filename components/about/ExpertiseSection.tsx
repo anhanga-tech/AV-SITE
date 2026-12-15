@@ -18,8 +18,8 @@ const EXPERTISE_ITEMS = [
   },
   {
     icon: ShieldCheck,
-    title: 'Suporte 24/7',
-    desc: 'Durante sua viagem, nossa equipe está a um WhatsApp de distância para resolver qualquer imprevisto.',
+    title: 'Suporte no WhatsApp',
+    desc: 'Durante sua viagem, nossa equipe atende de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).',
     color: 'bg-anhanga-action/10 text-anhanga-action',
   },
 ];

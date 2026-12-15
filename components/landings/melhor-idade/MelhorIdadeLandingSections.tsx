@@ -128,7 +128,8 @@ export function MelhorIdadeHero() {
           </m.h1>
           <m.p {...rise(0.2)} className="text-lg md:text-xl text-white/90 mb-10 leading-relaxed max-w-xl">
             Roteiros desenhados para quem tem tempo de aproveitar de verdade. Menos correria,
-            hotéis com acessibilidade real e alguém do outro lado do telefone durante toda a viagem.
+            hotéis com acessibilidade real e suporte por WhatsApp durante a viagem,
+            de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).
           </m.p>
           <m.div {...rise(0.3)} className="flex flex-wrap items-center gap-6">
             <button

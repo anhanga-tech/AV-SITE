@@ -26,12 +26,12 @@ export const FAQ_SCHEMA_ITEMS: FAQSchemaItem[] = [
   {
     question: 'Por que a Anhangá em vez de outra agência?',
     answer:
-      '1. Roteiros 100% personalizados: Não vendemos pacotes prontos. 2. Sem burocracia: Cuidamos de vistos, formulários, tudo. 3. Concierge humano: O chat agiliza o início, mas seu roteiro é conduzido por especialistas. 4. Suporte 24/7: Temos um "botão de pânico" no WhatsApp. 5. Especialistas em transformação: Viagens que mudam vidas, não apenas destinos.',
+      '1. Roteiros 100% personalizados: Não vendemos pacotes prontos. 2. Sem burocracia: Cuidamos de vistos, formulários, tudo. 3. Concierge humano: O chat agiliza o início, mas seu roteiro é conduzido por especialistas. 4. Suporte no WhatsApp: Nossa equipe atende de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília). 5. Especialistas em transformação: Viagens que mudam vidas, não apenas destinos.',
   },
   {
     question: 'Como funciona o processo? É complicado?',
     answer:
-      '4 passos simples: Vamos conversar? Você começa pelo chat, conta seus sonhos e informa quanto quer investir Desenhando o sonho Nossos especialistas criam um roteiro dia-a-dia personalizado Burocracia? Deixa com a gente Emitimos voos, hotéis, passeios e parcelamos Fui! Partiu viajar Você recebe vouchers organizados. A gente fica de plantão 24h',
+      '4 passos simples: Vamos conversar? Você começa pelo chat, conta seus sonhos e informa quanto quer investir Desenhando o sonho Nossos especialistas criam um roteiro dia-a-dia personalizado Burocracia? Deixa com a gente Emitimos voos, hotéis, passeios e parcelamos Fui! Partiu viajar Você recebe vouchers organizados. Se precisar de algo na viagem, a gente atende no WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).',
   },
   {
     question: 'Como funciona a página do Lollapalooza Brasil na Anhangá?',

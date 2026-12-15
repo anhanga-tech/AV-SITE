@@ -11,7 +11,7 @@ export const ORLANDO_FAQ_ITEMS: FAQItem[] = [
   },
   {
     question: 'A Anhangá oferece suporte se eu tiver algum problema lá fora?',
-    answer: 'Sim! Nosso diferencial é o suporte especializado 24h via WhatsApp. Seja um ajuste no roteiro, dúvida em um hotel ou qualquer imprevisto, nossa equipe está pronta para te atender em tempo real para que sua única preocupação seja aproveitar a magia.'
+    answer: 'Sim! Nosso diferencial é o suporte especializado via WhatsApp, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília). Seja um ajuste no roteiro, dúvida em um hotel ou imprevisto, nossa equipe ajuda você dentro desse horário.'
   },
   {
     question: 'É a nossa primeira viagem. Vocês ajudam com o roteiro detalhado?',

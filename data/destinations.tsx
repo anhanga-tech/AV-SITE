@@ -143,7 +143,7 @@ export const PRE_NORMALIZED_DB = DESTINATIONS_DATABASE.map(d => ({
  */
 export const QUICK_FEATURES = [
   { text: "Roteiros Exclusivos", icon: Sparkles },
-  { text: "Suporte 24/7", icon: Sparkles },
+  { text: "Suporte no WhatsApp", icon: Sparkles },
   { text: "Ótimos Preços", icon: Sparkles }
 ];
 

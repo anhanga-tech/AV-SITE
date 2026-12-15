@@ -47,7 +47,7 @@ const homePage = memoize0((): string => {
 
 **Site:** ${SITE_BASE}
 **Cadastur:** 37.036.732/0001-41
-**Atendimento:** chatbot IA + especialistas humanos, disponível 24h
+**Atendimento:** chatbot IA disponível 24h; especialistas humanos de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 
 Agência especializada em roteiros 100% personalizados para destinos nacionais e internacionais.
 
@@ -55,7 +55,7 @@ Agência especializada em roteiros 100% personalizados para destinos nacionais e
 
 - Roteiros 100% personalizados — sem pacotes prontos
 - Atendimento humano por especialistas de viagem
-- Suporte 24/7 via WhatsApp (botão de pânico disponível)
+- Suporte via WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 - Emissão de passagens, hotéis, ingressos e passeios
 - Tratamento de vistos e documentação internacional
 - Turismo 50+ / Melhor Idade — ritmo desacelerado, conforto e acessibilidade
@@ -83,7 +83,7 @@ Agência especializada em roteiros 100% personalizados para destinos nacionais e
 1. **Vamos conversar?** — Você nos conta seus sonhos e orçamento via chatbot IA
 2. **Desenhando o sonho** — Especialistas criam um roteiro dia a dia personalizado
 3. **Burocracia? Deixa com a gente** — Emitimos voos, hotéis e passeios, parcelamos
-4. **Fui! Partiu viajar** — Você recebe os vouchers organizados com suporte de plantão 24h
+4. **Fui! Partiu viajar** — Você recebe os vouchers organizados e conta com suporte via WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 
 ## Perguntas Frequentes
 
@@ -149,7 +149,7 @@ Beto Carrero World é o maior parque temático da América Latina, localizado em
 - Hospedagem em hotéis próximos ao parque (várias categorias)
 - Opção de transfer privativo ou coletivo
 - Roteiro sugerido por especialistas
-- Suporte 24h via WhatsApp durante a viagem
+- Suporte via WhatsApp durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 
 ## Principais atrações
 
@@ -196,7 +196,7 @@ Orlando é a capital mundial da diversão. A Anhangá planeja viagens completas 
 - Ingressos para Disney e Universal (com orientação sobre Genie+ e Lightning Lane)
 - Roteiro personalizado dia a dia
 - Orientação para visto americano (documentação e prazos)
-- Suporte 24h via WhatsApp durante a viagem
+- Suporte via WhatsApp durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 
 ## Perguntas Frequentes
 
@@ -210,7 +210,7 @@ Sim, cidadãos brasileiros necessitam de visto americano válido. Nossa equipe o
 
 ### A Anhangá oferece suporte se eu tiver algum problema lá fora?
 
-Sim. Nosso diferencial é o suporte especializado 24h via WhatsApp. Seja um ajuste no roteiro, dúvida em um hotel ou qualquer imprevisto, nossa equipe está pronta para te atender em tempo real.
+Sim. Nosso diferencial é o suporte especializado via WhatsApp, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília). Seja um ajuste no roteiro, dúvida em um hotel ou imprevisto, nossa equipe ajuda você dentro desse horário.
 
 ### É a nossa primeira viagem. Vocês ajudam com o roteiro detalhado?
 
@@ -230,14 +230,14 @@ const melhorIdadePage = memoize0((): string => {
 
 ## Sobre
 
-A Anhangá é especialista em viagens para o público 50+. Nossos roteiros focam em ritmo desacelerado, conforto extremo, hotéis com acessibilidade, suporte 24h e curadoria de experiências culturais enriquecedoras, sem o estresse de deslocamentos exaustivos.
+A Anhangá é especialista em viagens para o público 50+. Nossos roteiros focam em ritmo desacelerado, conforto extremo, hotéis com acessibilidade, suporte por WhatsApp em horário de atendimento e curadoria de experiências culturais enriquecedoras, sem o estresse de deslocamentos exaustivos.
 
 ## Diferenciais para o público 50+
 
 - Ritmo de viagem desacelerado — sem correria
 - Hotéis com boa acessibilidade e conforto premium
 - Curadoria cultural: gastronomia, história, arte
-- Suporte 24h via WhatsApp durante toda a viagem
+- Suporte via WhatsApp durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 - Guias acompanhantes especializados (para grupos)
 - Atenção a restrições alimentares e de mobilidade
 
@@ -253,11 +253,11 @@ A Anhangá é especialista em viagens para o público 50+. Nossos roteiros focam
 
 ### O que define uma viagem para a melhor idade na Anhangá?
 
-Nossos roteiros focam em ritmo desacelerado, conforto extremo, hotéis com acessibilidade, suporte 24h e curadoria de experiências que valorizam a cultura e a gastronomia local, sem o estresse de deslocamentos exaustivos.
+Nossos roteiros focam em ritmo desacelerado, conforto extremo, hotéis com acessibilidade, suporte por WhatsApp em horário de atendimento e curadoria de experiências que valorizam a cultura e a gastronomia local, sem o estresse de deslocamentos exaustivos.
 
 ### A agência oferece acompanhamento durante a viagem?
 
-Oferecemos suporte remoto 24h via WhatsApp para qualquer imprevisto. Para grupos específicos, podemos organizar guias acompanhantes especializados no público 50+ que cuidam de toda a logística e bem-estar do grupo.
+Oferecemos suporte remoto via WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília). Para grupos específicos, podemos organizar guias acompanhantes especializados no público 50+ que cuidam de toda a logística e bem-estar do grupo.
 
 ### Quais os destinos mais recomendados para o público 50+?
 
