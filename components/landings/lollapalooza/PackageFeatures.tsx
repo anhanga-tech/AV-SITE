@@ -52,7 +52,7 @@ const FEATURES: FeatureItem[] = [
   {
     id: 'support',
     title: 'SUPORTE HUMANO',
-    subtitle: 'Time disponível para ajustes e imprevistos, do embarque ao retorno.',
+    subtitle: 'Ajustes e imprevistos pelo WhatsApp, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).',
     icon: Headset,
     bgColor: 'bg-anhanga-blue',
     className: 'col-span-1 md:col-span-1 md:row-span-1 min-h-[250px] sm:min-h-[300px]'

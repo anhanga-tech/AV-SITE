@@ -82,7 +82,7 @@ const LollapaloozaLanding: React.FC = () => {
               <li>Hospedagem próxima a rotas de acesso ao festival</li>
               <li>Transporte com melhor custo-benefício (Linha 9 – Esmeralda ou Lolla Express)</li>
               <li>Planejamento diário para os três dias de evento</li>
-              <li>Suporte rápido para ajustes durante a viagem</li>
+              <li>Suporte por WhatsApp para ajustes durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)</li>
               <li>Curadoria de restaurantes e experiências em São Paulo ao redor do festival</li>
             </ul>
             <p className="text-zinc-700 text-lg leading-relaxed mb-6">
