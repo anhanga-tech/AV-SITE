@@ -32,7 +32,7 @@ const STEPS = [
   {
     id: 4,
     title: "Fui! Partiu viajar",
-    desc: "Agora é só fazer as malas! E se precisar de algo lá longe? Nosso time fica de plantão 24h por você.",
+    desc: "Agora é só fazer as malas! E se precisar de algo lá longe? Nosso time atende no WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).",
     borderColor: "border-green-200",
     rotate: "rotate-2"
   }

@@ -140,7 +140,7 @@ const FAQS = [
                 <p className="mb-2"><strong>1. Roteiros 100% personalizados:</strong> Não vendemos pacotes prontos.</p>
                 <p className="mb-2"><strong>2. Sem burocracia:</strong> Cuidamos de vistos, formulários, tudo.</p>
                 <p className="mb-2"><strong>3. Concierge humano:</strong> O chat agiliza o início, mas seu roteiro é conduzido por especialistas.</p>
-                <p className="mb-2"><strong>4. Suporte 24/7:</strong> Temos um "botão de pânico" no WhatsApp.</p>
+                <p className="mb-2"><strong>4. Suporte no WhatsApp:</strong> Nossa equipe atende de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).</p>
                 <p><strong>5. Especialistas em transformação:</strong> Viagens que mudam vidas, não apenas destinos.</p>
             </div>
         )
@@ -154,7 +154,7 @@ const FAQS = [
                     <li className="pl-1"><strong className="text-brand-dark">Vamos conversar?</strong> <br /> Você começa pelo chat, conta seus sonhos e informa quanto quer investir</li>
                     <li className="pl-1"><strong className="text-brand-dark">Desenhando o sonho</strong> <br /> Nossos especialistas criam um roteiro dia-a-dia personalizado</li>
                     <li className="pl-1"><strong className="text-brand-dark">Burocracia? Deixa com a gente</strong> <br /> Emitimos voos, hotéis, passeios e parcelamos</li>
-                    <li className="pl-1"><strong className="text-brand-dark">Fui! Partiu viajar</strong> <br /> Você recebe vouchers organizados. A gente fica de plantão 24h</li>
+                    <li className="pl-1"><strong className="text-brand-dark">Fui! Partiu viajar</strong> <br /> Você recebe vouchers organizados. Se precisar de algo na viagem, a gente atende no WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).</li>
                 </ol>
             </div>
         )

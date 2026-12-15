@@ -18,7 +18,7 @@ A Anhangá Viagens é uma agência de viagens localizada em São Paulo (SP), fun
 
 ## Especialidades
 
-- **Orlando & Disney World** — Roteiros personalizados para Walt Disney World, Universal Studios, EPCOT e demais parques. Suporte 24h via WhatsApp durante a viagem.
+- **Orlando & Disney World** — Roteiros personalizados para Walt Disney World, Universal Studios, EPCOT e demais parques. Suporte via WhatsApp durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).
 - **Festivais** — Planejamento de viagem para Lollapalooza Brasil, Rock in Rio, The Town e outros grandes eventos.
 - **Beto Carrero World** — Agente credenciado. Pacotes com hospedagem, ingressos e transfer.
 - **Melhor Idade (50+)** — Pacotes acessíveis e seguros para viajantes 50+, com ritmo e conforto adequados.
@@ -28,7 +28,7 @@ A Anhangá Viagens é uma agência de viagens localizada em São Paulo (SP), fun
 ## Diferenciais
 
 - Atendimento consultivo (não vendemos pacotes prontos de prateleira)
-- Suporte especializado 24h via WhatsApp durante toda a viagem
+- Suporte especializado via WhatsApp durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)
 - Chatbot de planejamento com IA (disponível no site) para qualificação inicial
 - Preços a partir de R$ 3.800 por pessoa
 
@@ -76,6 +76,7 @@ suporte a viagens já compradas com outra agência, ou perguntas sem relação c
 Feed RSS: https://www.anhanga.tur.br/feed.xml
 Versão markdown de qualquer página: https://www.anhanga.tur.br/api/markdown?path=/blog/{slug}/
 
+- [Réveillon em Copacabana: guia para passar a virada no Rio](https://www.anhanga.tur.br/blog/reveillon-copacabana/) (2026-12-14)
 - [Primeiro cruzeiro: quanto custa, como funciona e o que levar](https://www.anhanga.tur.br/blog/primeiro-cruzeiro/) (2026-12-07)
 - [Roteiro Machu Picchu: Peru em 7 a 10 dias](https://www.anhanga.tur.br/blog/roteiro-machu-picchu/) (2026-11-30)
 - [Carnaval 2027 data: quando é, feriado e onde curtir](https://www.anhanga.tur.br/blog/carnaval-2027-data/) (2026-11-23)

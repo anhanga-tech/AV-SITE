@@ -19,11 +19,11 @@ import {
 const MELHOR_IDADE_FAQ_ITEMS = [
   {
     question: 'O que define uma viagem para a melhor idade na Anhangá?',
-    answer: 'Nossos roteiros focam em ritmo desacelerado, conforto extremo, hotéis com acessibilidade, suporte 24h e curadoria de experiências que valorizam a cultura e a gastronomia local, sem o estresse de deslocamentos exaustivos.'
+    answer: 'Nossos roteiros focam em ritmo desacelerado, conforto extremo, hotéis com acessibilidade, suporte por WhatsApp em horário de atendimento e curadoria de experiências que valorizam a cultura e a gastronomia local, sem o estresse de deslocamentos exaustivos.'
   },
   {
     question: 'A agência oferece acompanhamento durante a viagem?',
-    answer: 'Oferecemos suporte remoto 24h via WhatsApp para qualquer imprevisto. Para grupos específicos, podemos organizar guias acompanhantes especializados no público 50+ que cuidam de toda a logística e bem-estar do grupo.'
+    answer: 'Oferecemos suporte remoto via WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília). Para grupos específicos, podemos organizar guias acompanhantes especializados no público 50+ que cuidam de toda a logística e bem-estar do grupo.'
   },
   {
     question: 'Quais os destinos mais recomendados para o público 50+?',
