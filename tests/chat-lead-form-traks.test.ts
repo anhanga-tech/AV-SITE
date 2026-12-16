@@ -156,7 +156,7 @@ test('mostra uma confirmação em texto (sem link clicável) depois de abrir a a
             'deve mostrar uma confirmação explicando o que aconteceu',
         );
         assert.equal(
-            queryByRole('link', { name: 'Abrir WhatsApp' }),
+            queryByRole('link', { name: /^Abrir WhatsApp\s*\(abre em nova aba\)$/ }),
             null,
             'não deve renderizar um link clicável para wa.me quando a navegação automática já ocorreu',
         );
@@ -244,7 +244,7 @@ test('popup bloqueado exibe link de fallback no ChatLeadForm após salvar o lead
             });
 
             assert.equal(
-                getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href'),
+                getByRole('link', { name: /^Abrir WhatsApp\s*\(abre em nova aba\)$/ }).getAttribute('href'),
                 'https://wa.me/5511955021519?text=test',
             );
             // O popup nunca navegou de fato — o listener global de cliques em
@@ -556,7 +556,7 @@ test('fechar o drawer do chat durante o envio pendente cancela o handoff mas ain
         // Reabrindo o drawer, o visitante precisa ver que o lead foi salvo e
         // ter como continuar — não um formulário travado sem explicação.
         assert.equal(
-            getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href'),
+            getByRole('link', { name: /^Abrir WhatsApp\s*\(abre em nova aba\)$/ }).getAttribute('href'),
             'https://wa.me/5511955021519?text=test',
         );
     } finally {

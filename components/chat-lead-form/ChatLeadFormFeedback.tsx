@@ -27,6 +27,7 @@ export function ChatLeadFormFeedback({ localError, notice, whatsappUrl }: ChatLe
           className="mb-4 block w-full rounded-xl bg-[#25D366] px-4 py-3 text-center text-sm font-black text-white transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-vibrant"
         >
           Abrir WhatsApp
+          <span className="sr-only"> (abre em nova aba)</span>
         </a>
       )}
     </>

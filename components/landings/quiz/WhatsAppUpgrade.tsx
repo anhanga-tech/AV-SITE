@@ -76,6 +76,7 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
                     data-tracking="result-quiz-whatsapp"
                 >
                     Montar minha viagem
+                    <span className="sr-only"> (abre em nova aba)</span>
                     <span className="quiz-arrow">→</span>
                 </a>
             </div>
@@ -123,6 +124,7 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
                 data-tracking="result-quiz-skip"
             >
                 Pular número e abrir WhatsApp →
+                <span className="sr-only"> (abre em nova aba)</span>
             </a>
         </div>
     );
