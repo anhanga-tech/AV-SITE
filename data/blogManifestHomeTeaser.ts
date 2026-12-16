@@ -5,6 +5,36 @@ import type { HomeTeaserPost } from '../types/blog';
 
 export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
   {
+    "slug": "resort-all-inclusive-nordeste-criancas",
+    "title": "Resort all inclusive no Nordeste com crianças: como escolher sem surpresa",
+    "excerpt": "Resort all inclusive no Nordeste com crianças: confira o que está incluído, regra de idade, piscina, recreação e distância do aeroporto.",
+    "date": "2026-12-28",
+    "category": "Planejamento",
+    "author": "queila-oliveira",
+    "image": "https://media.anhanga.tur.br/images/blog/resort-all-inclusive-nordeste-criancas-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Foto: Claiton Luis Moraes / Wikimedia Commons (CC BY-SA 4.0)",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Aquaville_-_Aquiraz1.jpg",
+    "imageLicense": "CC BY-SA 4.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageAdaptation": "Recorte adaptado à capa · foto de arquivo de 2018"
+  },
+  {
+    "slug": "crianca-voo-nacional-documentos",
+    "title": "Criança em voo nacional: quais documentos levar",
+    "excerpt": "Documento para criança viajar de avião no Brasil: o que levar com os pais, com um só, com parente, com outro adulto ou em voo sozinha.",
+    "date": "2026-12-21",
+    "category": "Planejamento",
+    "author": "felipe-william",
+    "image": "https://media.anhanga.tur.br/images/blog/crianca-voo-nacional-documentos-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Foto: John Brighenti / Flickr (CC BY 2.0)",
+    "imageSource": "https://www.flickr.com/photos/94359914@N06/51427468735",
+    "imageLicense": "CC BY 2.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "imageAdaptation": "Recorte adaptado à capa"
+  },
+  {
     "slug": "reveillon-copacabana",
     "title": "Réveillon em Copacabana: guia para passar a virada no Rio",
     "excerpt": "Réveillon em Copacabana 2027: shows e fogos confirmados, como ir e voltar de metrô, onde se hospedar, o que levar e cuidados na virada.",
@@ -33,35 +63,5 @@ export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
     "imageLicense": "CC BY 4.0",
     "imageLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
     "imageAdaptation": "Redimensionada para 1600 px de largura"
-  },
-  {
-    "slug": "roteiro-machu-picchu",
-    "title": "Roteiro Machu Picchu: Peru em 7 a 10 dias",
-    "excerpt": "Roteiro de 7 a 10 dias por Lima, Cusco, Vale Sagrado e Machu Picchu, com trem, ingresso por circuito, altitude e a melhor época para ir.",
-    "date": "2026-11-30",
-    "category": "Destinos",
-    "author": "felipe-william",
-    "image": "https://media.anhanga.tur.br/images/blog/roteiro-machu-picchu-capa.jpg",
-    "imageCreditStatus": "confirmed",
-    "imageCredit": "Jorge Castro Ruso / Wikimedia Commons",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_Panorama_2025.jpg",
-    "imageLicense": "CC BY-SA 2.0",
-    "imageLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
-    "imageAdaptation": "Redimensionada para 1600 px de largura"
-  },
-  {
-    "slug": "carnaval-2027-data",
-    "title": "Carnaval 2027 data: quando é, feriado e onde curtir",
-    "excerpt": "O Carnaval 2027 vai de sábado, 6, a terça, 9 de fevereiro. Veja se é feriado e as datas já confirmadas em Salvador, Rio, Recife e Olinda.",
-    "date": "2026-11-23",
-    "category": "Carnaval",
-    "author": "queila-oliveira",
-    "image": "https://media.anhanga.tur.br/images/blog/carnaval-2027-data-capa.jpg",
-    "imageCreditStatus": "confirmed",
-    "imageCredit": "Foto: Raphael David / Agência Brasil, via Wikimedia Commons (CC BY 3.0 BR)",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Pequenos_sambistas_fecham_desfiles_na_Marqu%C3%AAs_de_Sapuca%C3%AD_18.jpg",
-    "imageLicense": "CC BY 3.0 BR",
-    "imageLicenseUrl": "https://creativecommons.org/licenses/by/3.0/br/",
-    "imageAdaptation": "Redimensionada para até 1600 px e comprimida · foto de arquivo do desfile das escolas mirins de 2015"
   }
 ];
