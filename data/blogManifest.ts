@@ -2,6 +2,49 @@ import type { PostMeta } from '../types/blog';
 
 export const BLOG_POST_MANIFEST: PostMeta[] = [
   {
+    "title": "Resort all inclusive no Nordeste com crianças: como escolher sem surpresa",
+    "excerpt": "Resort all inclusive no Nordeste com crianças: confira o que está incluído, regra de idade, piscina, recreação e distância do aeroporto.",
+    "date": "2026-12-28",
+    "author": "queila-oliveira",
+    "category": "Planejamento",
+    "image": "https://media.anhanga.tur.br/images/blog/resort-all-inclusive-nordeste-criancas-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Foto: Claiton Luis Moraes / Wikimedia Commons (CC BY-SA 4.0)",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:Aquaville_-_Aquiraz1.jpg",
+    "imageLicense": "CC BY-SA 4.0",
+    "imageLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageAdaptation": "Recorte adaptado à capa · foto de arquivo de 2018",
+    "featured": false,
+    "showChatCTA": true,
+    "chatCTADestination": "Nordeste em família",
+    "tags": [
+      "resort",
+      "all-inclusive",
+      "nordeste",
+      "familia",
+      "viagem-com-crianca",
+      "planejamento"
+    ],
+    "seoTitle": "Resort all inclusive Nordeste com crianças",
+    "seoDescription": "Como escolher um resort all inclusive no Nordeste com crianças: o que conferir sobre refeições, idade, piscina, recreação, aeroporto e cancelamento.",
+    "faq": [
+      {
+        "question": "O que significa all inclusive em um resort?",
+        "answer": "Em geral, refeições e bebidas entram na diária, mas cada resort define o que, onde e em que horários. Peça a lista por escrito antes de pagar."
+      },
+      {
+        "question": "Até que idade a criança não paga no resort?",
+        "answer": "Não há uma idade única. Cada resort tem a sua regra de gratuidade e desconto, que também pode mudar conforme a data e o número de adultos no quarto."
+      },
+      {
+        "question": "O que foi anunciado pelo resort precisa ser cumprido?",
+        "answer": "Pelo Código de Defesa do Consumidor, a oferta com informação precisa obriga quem a fez e passa a fazer parte do contrato. Guarde o anúncio e a confirmação da reserva."
+      }
+    ],
+    "slug": "resort-all-inclusive-nordeste-criancas",
+    "readingTime": "4 min de leitura"
+  },
+  {
     "title": "Réveillon em Copacabana: guia para passar a virada no Rio",
     "excerpt": "Réveillon em Copacabana 2027: shows e fogos confirmados, como ir e voltar de metrô, onde se hospedar, o que levar e cuidados na virada.",
     "date": "2026-12-14",
