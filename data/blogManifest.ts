@@ -95,6 +95,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Réveillon em Copacabana: guia para passar a virada no Rio",
     "excerpt": "Réveillon em Copacabana 2027: shows e fogos confirmados, como ir e voltar de metrô, onde se hospedar, o que levar e cuidados na virada.",
     "date": "2026-12-14",
+    "dateModified": "2026-12-17",
     "author": "queila-oliveira",
     "category": "Festivais",
     "image": "https://media.anhanga.tur.br/images/blog/reveillon-copacabana-2027-capa.jpg",
@@ -132,7 +133,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Pode levar garrafa de vidro e cooler no metrô?",
-        "answer": "Garrafa de vidro não. O MetrôRio também não permite volumes acima de 25 litros, caixas de isopor com gelo nem cadeira de praia."
+        "answer": "Garrafa de vidro não. O MetrôRio também não permite volumes acima de 25 litros, como isopor, cooler ou saco de gelo."
       }
     ],
     "slug": "reveillon-copacabana",
