@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { MessageCircle } from 'lucide-react';
+import { ClientOnly } from '../../ClientOnly';
 import Button from '../lollapalooza/Button';
 import Footer from '../lollapalooza/Footer';
 import Navbar from '../lollapalooza/Navbar';
@@ -62,13 +63,11 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
         <ShowsHero />
         <ShowsAgenda shows={shows} />
         <ShowsPlanner shows={shows} />
-        {typeof window !== 'undefined' ? (
+        <ClientOnly fallback={<VenueListFallback />}>
           <Suspense fallback={<VenueListFallback />}>
             <VenueMap pois={VENUES} mainPin={null} poiStyle={getVenueStyle} copy={VENUES_MAP_COPY} />
           </Suspense>
-        ) : (
-          <VenueListFallback />
-        )}
+        </ClientOnly>
         <PackageFeatures
           features={SHOWS_FEATURES}
           badge="Hospedagem + transporte"
