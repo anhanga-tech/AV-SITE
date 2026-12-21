@@ -78,7 +78,7 @@ export const PLAYWRIGHT_TRACKING_RESOLVER_RULES = [
 export default defineConfig({
   testDir: './tests/e2e',
   // These suites require built HTML and run with playwright.prerender.config.ts.
-  testIgnore: ['**/blog-mdx-loading.spec.ts', '**/hero-media.spec.ts', '**/shows-hydration.spec.ts'],
+  testIgnore: ['**/blog-mdx-loading.spec.ts', '**/hero-media.spec.ts', '**/*-hydration.spec.ts'],
   // Disable fullyParallel as it seems to cause resource contention and timeouts in some environments
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
