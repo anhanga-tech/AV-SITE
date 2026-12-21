@@ -61,11 +61,13 @@ test('sem shows na agenda a landing continua de pé, com o campo para outro show
   assert.match(html, /id="shows-planner-other"/);
 });
 
-test('foto Creative Commons vai ao ar com autor, fonte e licença, e o arquivo existe', () => {
+test('foto de terceiros vai ao ar com autor, fonte e licença, e o arquivo existe', () => {
   const html = renderApp(SHOWS);
   for (const { id, photo } of SHOWS) {
     if (!photo?.credit) continue;
-    assert.ok(html.includes(photo.credit.sourceUrl) && html.includes(photo.credit.licenseUrl), id);
+    const { sourceUrl, license, licenseUrl } = photo.credit;
+    assert.ok(html.includes(renderToStaticMarkup(React.createElement('a', { href: sourceUrl })).slice(3, -5)), id);
+    assert.ok(html.includes(licenseUrl ?? license), id);
     for (const width of [640, 1280]) assert.ok(existsSync(`public/images/shows/${id}-${width}.webp`), id);
   }
 });

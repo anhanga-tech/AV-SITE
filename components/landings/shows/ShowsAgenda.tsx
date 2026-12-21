@@ -17,7 +17,7 @@ function getTileClass(index: number, total: number): string {
   if (index === 0) {
     if (total === 1) return 'md:col-span-2 lg:col-span-3 lg:min-h-[420px]';
     if (total === 2) return 'md:col-span-2 lg:col-span-2 lg:min-h-[420px]';
-    return 'md:col-span-2 lg:row-span-2';
+    return 'md:min-h-[480px] md:col-span-2 lg:row-span-2';
   }
   // Tablet (2 colunas): o primeiro ocupa a linha inteira; sobra ímpar deixa o último sozinho.
   const tablet = isLast && (total - 1) % 2 === 1 ? 'md:col-span-2' : '';
@@ -43,7 +43,7 @@ const PhotoCredits: React.FC<{ shows: Show[] }> = ({ shows }) => {
           {index > 0 ? '; ' : ''}
           {artist}, por{' '}
           <a href={sourceUrl} className={CREDIT_LINK_CLASS}>{author}</a> (
-          <a href={licenseUrl} rel="license" className={CREDIT_LINK_CLASS}>{license}</a>)
+          {licenseUrl ? <a href={licenseUrl} rel="license" className={CREDIT_LINK_CLASS}>{license}</a> : license})
         </React.Fragment>
       ))}
       .
@@ -82,9 +82,12 @@ const ShowsAgenda: React.FC<{ shows: Show[] }> = ({ shows }) => (
                     height="800"
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-x-0 top-0 -z-10 h-4/5 w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
+                    className="absolute inset-x-0 top-0 -z-10 h-4/5 w-full object-cover object-[50%_20%] transition-transform duration-700 motion-safe:group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black from-20% via-black/75 via-45% to-transparent" aria-hidden="true" />
+                  <div
+                    className={`absolute inset-0 -z-10 bg-gradient-to-t from-black from-20% to-transparent ${index === 0 ? 'via-black/60 via-40% to-70%' : 'via-black/75 via-45%'}`}
+                    aria-hidden="true"
+                  />
                 </>
               ) : null}
               <p className="text-sm font-bold text-anhanga-yellow">{formatShowDates(show.dates)}</p>

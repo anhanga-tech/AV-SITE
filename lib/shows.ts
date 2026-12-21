@@ -12,13 +12,16 @@ export const SHOWS_CONTACT_SOURCE = 'shows-sao-paulo';
 
 export const SHOWS_ROUTE = '/shows-em-sao-paulo/';
 
-/** Foto de fundo do card. Licença Creative Commons: autor, fonte e licença vão ao ar na página. */
+/**
+ * Foto de fundo do card: artista sai com foto da banda; festival, com foto do palco.
+ * Autor, fonte e licença vão ao ar na página.
+ */
 export interface ShowPhoto {
   src: string;
   srcSet?: string;
   alt: string;
   /** Ausente só em foto do acervo da casa. */
-  credit?: { author: string; sourceUrl: string; license: string; licenseUrl: string };
+  credit?: { author: string; sourceUrl: string; license: string; licenseUrl?: string };
 }
 
 export interface Show {
@@ -43,14 +46,15 @@ function commonsPhoto(
   author: string,
   file: string,
   license: string,
-  licensePath: string,
+  /** Ausente em domínio público, que não tem licença para linkar. */
+  licensePath?: string,
 ): ShowPhoto {
   const base = `/images/shows/${id}`;
   return {
     src: `${base}-1280.webp`,
     srcSet: `${base}-640.webp 640w, ${base}-1280.webp ${largeWidth}w`,
     alt,
-    credit: { author, sourceUrl: `${COMMONS}${file}`, license, licenseUrl: `${CC}/${licensePath}/` },
+    credit: { author, sourceUrl: `${COMMONS}${file}`, license, licenseUrl: licensePath && `${CC}/${licensePath}/` },
   };
 }
 
@@ -62,8 +66,8 @@ export const SHOWS: Show[] = [
     venue: 'Nubank Parque (antigo Allianz Parque)',
     dates: ['2027-01-24', '2027-01-26'],
     photo: commonsPhoto(
-      'rush', 1280, 'Palco do Rush com luzes roxas e vermelhas em show de 2010',
-      'Big D2112', 'Rush_-_Mountain_View,_CA_8_9_2010_(4878140809).jpg', 'CC BY-SA 2.0', 'by-sa/2.0',
+      'rush', 800, 'Alex Lifeson, Geddy Lee e Neil Peart, do Rush, tocando juntos no palco',
+      'Enrico Frangi', 'Rush-in-concert.jpg', 'domínio público',
     ),
   },
   {
@@ -72,8 +76,8 @@ export const SHOWS: Show[] = [
     venue: 'Mercado Livre Arena Pacaembu',
     dates: ['2027-02-12'],
     photo: commonsPhoto(
-      'karol-g', 1106, 'Palco da Karol G iluminado de roxo na Bichota Tour, em El Salvador',
-      'La Prensa Gráfica', 'Karol_G_Bichota_Tour_en_El_Salvador.jpg', 'CC BY 3.0', 'by/3.0',
+      'karol-g', 1110, 'Karol G cantando no palco da Bichota Tour, em El Salvador',
+      'La Prensa Gráfica', 'Karol_G_en_El_Salvador.jpg', 'CC BY 3.0', 'by/3.0',
     ),
   },
   {
@@ -82,8 +86,8 @@ export const SHOWS: Show[] = [
     venue: 'MorumBIS',
     dates: ['2027-02-20'],
     photo: commonsPhoto(
-      'foo-fighters', 1280, 'Estádio lotado diante do palco azul do Foo Fighters em 2024',
-      'Pink Floyd Fan 101', 'Foo_Fighters_at_Petco_2024_(Image_1).jpg', 'CC BY-SA 4.0', 'by-sa/4.0',
+      'foo-fighters', 1060, 'Foo Fighters abraçados no palco diante do público, em Londres, em 2026',
+      'Raph_PH', "Foo_Fighters_-_O2_Shepherd's_Bush_Empire_-_Thursday_26th_February_2026.jpg", 'CC BY 4.0', 'by/4.0',
     ),
   },
   {

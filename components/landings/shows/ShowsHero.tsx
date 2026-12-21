@@ -17,7 +17,7 @@ const ShowsHero: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Sem o atributo autoPlay: quem pede menos movimento fica no poster, e o vídeo nem é baixado.
+  // Sem o atributo autoPlay: quem pede menos movimento fica no poster. `preload="none"` só pede ao navegador para não baixar o vídeo.
   useEffect(() => {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) playVideo(videoRef.current);
   }, []);
