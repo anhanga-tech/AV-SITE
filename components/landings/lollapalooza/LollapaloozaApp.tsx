@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import { ClientOnly } from '../../ClientOnly';
 import Navbar from './Navbar';
 import Hero from './Hero';
 import WaitlistSection from './WaitlistSection';
@@ -44,21 +45,17 @@ interface LollapaloozaAppProps {
 }
 
 function LollapaloozaApp({ children }: LollapaloozaAppProps) {
-  const shouldRenderInteractiveMap = typeof window !== 'undefined';
-
   return (
     <div className="landing-lollapalooza font-sans antialiased text-zinc-800 bg-white selection:bg-anhanga-yellow selection:text-anhanga-darkBlue">
       <Navbar />
       <main id="main-content">
         <Hero />
         <WaitlistSection />
-        {shouldRenderInteractiveMap ? (
+        <ClientOnly fallback={<VenueMapFallback />}>
           <Suspense fallback={<VenueMapFallback />}>
             <VenueMap />
           </Suspense>
-        ) : (
-          <VenueMapFallback />
-        )}
+        </ClientOnly>
         <PackageFeatures />
         <WhyUs />
         <CTASection />
