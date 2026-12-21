@@ -38,4 +38,19 @@ test.describe('/shows-em-sao-paulo', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test('vídeo de fundo pode ser pausado pelo teclado', async ({ page }) => {
+    const pause = page.getByRole('button', { name: 'Pausar vídeo de fundo' });
+    await pause.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Reproduzir vídeo de fundo' })).toBeFocused();
+    expect(await page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+  });
+
+  test('vídeo de fundo não começa sozinho para quem pede menos movimento', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Reproduzir vídeo de fundo' })).toBeVisible();
+    expect(await page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+  });
 });

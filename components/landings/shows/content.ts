@@ -122,7 +122,7 @@ export const VENUES: Poi[] = [
   },
   {
     name: 'Arena Pacaembu',
-    coords: [-23.5414, -46.665],
+    coords: [-23.5486, -46.6654],
     type: 'venue',
     distance: 'Zona Oeste',
     time: 'Linha 2',
