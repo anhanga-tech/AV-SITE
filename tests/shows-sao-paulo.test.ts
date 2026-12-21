@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -58,4 +59,33 @@ test('sem shows na agenda a landing continua de pé, com o campo para outro show
   const html = renderApp([]);
   assert.doesNotMatch(html, /data-testid="show-card"/);
   assert.match(html, /id="shows-planner-other"/);
+});
+
+test('foto Creative Commons vai ao ar com autor, fonte e licença, e o arquivo existe', () => {
+  const html = renderApp(SHOWS);
+  for (const { id, photo } of SHOWS) {
+    if (!photo?.credit) continue;
+    assert.ok(html.includes(photo.credit.sourceUrl) && html.includes(photo.credit.licenseUrl), id);
+    for (const width of [640, 1280]) assert.ok(existsSync(`public/images/shows/${id}-${width}.webp`), id);
+  }
+});
+
+test('foto de show que saiu da agenda não deixa crédito para trás', () => {
+  assert.doesNotMatch(renderApp([show('Banda', ['2027-03-10'])]), /Fotos, com recorte/);
+});
+
+test('bento da agenda fecha sem buraco enquanto os shows vão passando', () => {
+  for (let total = 1; total <= 9; total += 1) {
+    const shows = Array.from({ length: total }, (_, i) => show(`s${i}`, [`2027-03-1${i}`]));
+    const cards = [...renderApp(shows).matchAll(/data-testid="show-card" class="([^"]*)"/g)].map((m) => m[1]);
+    assert.equal(cards.length, total);
+    const span = (cls: string, name: string) => Number(cls.match(new RegExp(`(?:^| )${name}-(\\d)`))?.[1] ?? 0);
+    const tablet = cards.reduce((sum, cls) => sum + (span(cls, 'md:col-span') || 1), 0);
+    const desktop = cards.reduce(
+      (sum, cls) => sum + (span(cls, 'lg:col-span') || span(cls, 'md:col-span') || 1) * (span(cls, 'lg:row-span') || 1),
+      0,
+    );
+    assert.equal(tablet % 2, 0, `tablet com ${total}`);
+    assert.equal(desktop % 3, 0, `desktop com ${total}`);
+  }
 });

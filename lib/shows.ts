@@ -4,12 +4,22 @@
 // festival. O filtro usa a data do BUILD (mesma regra de /achados), então o rebuild diário de
 // scheduled-publish.yml tira do ar o que já passou e a hidratação enxerga a mesma lista.
 
+import { optimizeRemoteImageUrl } from '../data/mediaConfig';
 import { getAchadosReferenceDate, isValidIsoDate } from './achados';
 
 /** `source` do modal de contato; api/submit-contact.ts aceita a cidade de origem só com ele. */
 export const SHOWS_CONTACT_SOURCE = 'shows-sao-paulo';
 
 export const SHOWS_ROUTE = '/shows-em-sao-paulo/';
+
+/** Foto de fundo do card. Licença Creative Commons: autor, fonte e licença vão ao ar na página. */
+export interface ShowPhoto {
+  src: string;
+  srcSet?: string;
+  alt: string;
+  /** Ausente só em foto do acervo da casa. */
+  credit?: { author: string; sourceUrl: string; license: string; licenseUrl: string };
+}
 
 export interface Show {
   id: string;
@@ -19,20 +29,83 @@ export interface Show {
   dates: string[];
   /** Página própria do evento, quando existir. */
   href?: string;
+  /** Sem foto com licença confirmada, o card sai em cor sólida. */
+  photo?: ShowPhoto;
+}
+
+const CC = 'https://creativecommons.org/licenses';
+const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
+
+function commonsPhoto(
+  id: string,
+  largeWidth: number,
+  alt: string,
+  author: string,
+  file: string,
+  license: string,
+  licensePath: string,
+): ShowPhoto {
+  const base = `/images/shows/${id}`;
+  return {
+    src: `${base}-1280.webp`,
+    srcSet: `${base}-640.webp 640w, ${base}-1280.webp ${largeWidth}w`,
+    alt,
+    credit: { author, sourceUrl: `${COMMONS}${file}`, license, licenseUrl: `${CC}/${licensePath}/` },
+  };
 }
 
 /** Datas conferidas em 21/12/2026. Ao incluir um show, confira na bilheteria oficial. */
 export const SHOWS: Show[] = [
-  { id: 'rush', artist: 'Rush', venue: 'Nubank Parque (antigo Allianz Parque)', dates: ['2027-01-24', '2027-01-26'] },
-  { id: 'karol-g', artist: 'Karol G', venue: 'Mercado Livre Arena Pacaembu', dates: ['2027-02-12'] },
-  { id: 'foo-fighters', artist: 'Foo Fighters', venue: 'MorumBIS', dates: ['2027-02-20'] },
-  { id: 'u2', artist: 'U2', venue: 'MorumBIS', dates: ['2027-03-10', '2027-03-12', '2027-03-14', '2027-03-16'] },
+  {
+    id: 'rush',
+    artist: 'Rush',
+    venue: 'Nubank Parque (antigo Allianz Parque)',
+    dates: ['2027-01-24', '2027-01-26'],
+    photo: commonsPhoto(
+      'rush', 1280, 'Palco do Rush com luzes roxas e vermelhas em show de 2010',
+      'Big D2112', 'Rush_-_Mountain_View,_CA_8_9_2010_(4878140809).jpg', 'CC BY-SA 2.0', 'by-sa/2.0',
+    ),
+  },
+  {
+    id: 'karol-g',
+    artist: 'Karol G',
+    venue: 'Mercado Livre Arena Pacaembu',
+    dates: ['2027-02-12'],
+    photo: commonsPhoto(
+      'karol-g', 1106, 'Palco da Karol G iluminado de roxo na Bichota Tour, em El Salvador',
+      'La Prensa Gráfica', 'Karol_G_Bichota_Tour_en_El_Salvador.jpg', 'CC BY 3.0', 'by/3.0',
+    ),
+  },
+  {
+    id: 'foo-fighters',
+    artist: 'Foo Fighters',
+    venue: 'MorumBIS',
+    dates: ['2027-02-20'],
+    photo: commonsPhoto(
+      'foo-fighters', 1280, 'Estádio lotado diante do palco azul do Foo Fighters em 2024',
+      'Pink Floyd Fan 101', 'Foo_Fighters_at_Petco_2024_(Image_1).jpg', 'CC BY-SA 4.0', 'by-sa/4.0',
+    ),
+  },
+  {
+    id: 'u2',
+    artist: 'U2',
+    venue: 'MorumBIS',
+    dates: ['2027-03-10', '2027-03-12', '2027-03-14', '2027-03-16'],
+    photo: commonsPhoto(
+      'u2', 1280, 'Os quatro integrantes do U2 no palco da Joshua Tree Tour, em 2017',
+      'Mikey Brown', 'U2_on_tree_stage_on_Joshua_Tree_Tour_2017_in_Kansas_City_9-12-17.jpg', 'CC BY-SA 4.0', 'by-sa/4.0',
+    ),
+  },
   {
     id: 'lollapalooza',
     artist: 'Lollapalooza Brasil',
     venue: 'Autódromo de Interlagos',
     dates: ['2027-03-19', '2027-03-20', '2027-03-21'],
     href: '/lollapalooza/',
+    photo: {
+      src: optimizeRemoteImageUrl('images/lollapalooza/why-us/multidao-festival.jpg', 1000, 750),
+      alt: 'Multidão no Lollapalooza Brasil',
+    },
   },
   {
     id: 'the-town',
