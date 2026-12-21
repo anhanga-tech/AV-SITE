@@ -1,4 +1,10 @@
+// UTMs também dependem do consentimento de medição (RIPD v1.10), como em utils/whatsapp.ts.
 const MARKETING_TRACKING_KEYS = new Set([
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
   'gclid',
   'fbclid',
   'ttclid',
@@ -9,35 +15,8 @@ const MARKETING_TRACKING_KEYS = new Set([
   'fbp',
 ]);
 
-declare global {
-  interface Window {
-    __anhangaPendingMarketingParams?: Record<string, string>;
-  }
-}
-
-export function isMarketingTrackingKey(key: string): boolean {
+function isMarketingTrackingKey(key: string): boolean {
   return MARKETING_TRACKING_KEYS.has(key) || key.startsWith('hsa_');
-}
-
-/** Values are held in memory until the visitor opts in; callers must check consent first. */
-export function readPendingMarketingTracking(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-
-  const pending = window.__anhangaPendingMarketingParams;
-  if (!pending || typeof pending !== 'object') return {};
-
-  return Object.fromEntries(
-    Object.entries(pending).filter(([key, value]) =>
-      isMarketingTrackingKey(key) && typeof value === 'string' && value.length > 0
-    ),
-  );
-}
-
-export function clearPendingMarketingTracking(): void {
-  if (typeof window !== 'undefined') {
-    delete window.__anhangaPendingMarketingParams;
-    delete window.__anhangaPendingAttribution;
-  }
 }
 
 function removeCookie(name: string): void {
@@ -123,7 +102,7 @@ function stripStoredMarketingFields(): void {
     if (Object.keys(tracking).length) sessionStorage.setItem('anhanga_tracking_data', JSON.stringify(tracking));
     else sessionStorage.removeItem('anhanga_tracking_data');
   } catch {
-    // Drop malformed legacy content when possible; it may contain unparseable ad IDs.
+    // Drop malformed legacy content when possible; it may contain unparseable marketing data.
     try {
       sessionStorage.removeItem('anhanga_tracking_data');
     } catch {
@@ -168,19 +147,15 @@ function trackingCookieContainsMarketingFields(): boolean {
   });
 }
 
-/** Removes stored ad identifiers while retaining UTMs and the separate analytics client ID. */
-export function clearStoredMarketingTrackingIdentifiers(): void {
+/** Removes UTMs and ad identifiers while retaining the separate analytics client ID. */
+export function clearMarketingTrackingIdentifiers(): void {
   stripStoredMarketingFields();
 
-  // This cookie mixes campaign and ad identifiers and does not expose its original expiry.
-  // Delete the mixed cookie only when it actually contains an ad identifier.
+  // This cookie may mix marketing data with other fields and does not expose its original
+  // expiry, so it is deleted whole when it contains any marketing field.
   if (trackingCookieContainsMarketingFields()) removeCookie('tracking_data');
   removeCookie('_fbp');
   removeCookie('_fbc');
   stripMarketingParamsFromUrl();
-}
-
-export function clearMarketingTrackingIdentifiers(): void {
-  clearStoredMarketingTrackingIdentifiers();
-  clearPendingMarketingTracking();
+  if (typeof window !== 'undefined') delete window.__anhangaPendingAttribution;
 }

@@ -462,7 +462,7 @@ test.describe('Cookie Consent Banner (CMP)', () => {
       const scriptRequest = blocked
         ? page.waitForEvent('requestfailed', (request) => request.url().endsWith('/utm-tracking.js'))
         : page.waitForEvent('requestfinished', (request) => request.url().endsWith('/utm-tracking.js'));
-      await page.goto('/?gclid=click-id');
+      await page.goto('/?utm_source=google&gclid=click-id');
       await page.getByRole('button', { name: 'Aceitar' }).click();
       await waitForRegisteredAdsConsent(page);
       await scriptRequest;
@@ -476,6 +476,7 @@ test.describe('Cookie Consent Banner (CMP)', () => {
         window.addEventListener('anhanga:revoke-consent', () => {
           sessionStorage.setItem('revokeSnapshot', JSON.stringify({
             gclid: JSON.parse(sessionStorage.getItem('anhanga_tracking_data') ?? '{}').gclid,
+            utm: JSON.parse(sessionStorage.getItem('anhanga_tracking_data') ?? '{}').utm_source,
             cookieHasClick: document.cookie.includes('click-id'),
             meta: /(?:^|; )_fb[cp]=/.test(document.cookie),
             pending: Boolean(window.__anhangaPendingAttribution?.gclid),
