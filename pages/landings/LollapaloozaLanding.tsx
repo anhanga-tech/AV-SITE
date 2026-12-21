@@ -107,6 +107,9 @@ const LollapaloozaLanding: React.FC = () => {
               >
                 Falar com especialista
               </button>
+              <Link to="/shows-em-sao-paulo/" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-anhanga-dark font-semibold hover:border-anhanga-blue/40 transition-colors">
+                Ver outros shows em São Paulo
+              </Link>
               <Link to="/orlando/" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-brand-dark font-semibold hover:border-brand-cyan/40 transition-colors">
                 Ver pacotes para Orlando
               </Link>

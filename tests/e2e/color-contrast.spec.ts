@@ -15,7 +15,7 @@ import { test, expect } from '@playwright/test';
 const require = createRequire(import.meta.url);
 const AXE_PATH = require.resolve('axe-core/axe.min.js');
 
-const ROUTES = ['/', '/beto-carrero/', '/blog/viagem-solo-depois-dos-50/', '/lollapalooza/', '/corporativo/', '/cruzeiros/', '/hopi-hari/'];
+const ROUTES = ['/', '/beto-carrero/', '/blog/viagem-solo-depois-dos-50/', '/lollapalooza/', '/shows-em-sao-paulo/', '/corporativo/', '/cruzeiros/', '/hopi-hari/'];
 
 const VIEWPORTS = [
   { name: 'mobile', width: 390, height: 844 },

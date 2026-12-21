@@ -1,10 +1,11 @@
 import type { MutableRefObject, RefObject } from 'react';
 import { MapPin, Navigation, CarFront, Info, ChevronRight, TrainFront } from 'lucide-react';
 import { optimizeRemoteImageUrl } from '../../../data/mediaConfig';
-import type { Poi, PoiStyle } from './venueMapData';
+import type { Poi, PoiStyle, VenueMapCopy } from './venueMapData';
 
 interface VenuePoiListProps {
   pois: Poi[];
+  copy: VenueMapCopy;
   activeIndex: number | null;
   listContainerRef: RefObject<HTMLDivElement | null>;
   itemsRef: MutableRefObject<(HTMLButtonElement | null)[]>;
@@ -12,7 +13,7 @@ interface VenuePoiListProps {
   getPoiStyle: (poi: Poi) => PoiStyle;
 }
 
-export function VenuePoiList({ pois, activeIndex, listContainerRef, itemsRef, onItemClick, getPoiStyle }: VenuePoiListProps) {
+export function VenuePoiList({ pois, copy, activeIndex, listContainerRef, itemsRef, onItemClick, getPoiStyle }: VenuePoiListProps) {
   return (
     <div className="w-full md:w-1/3 p-6 md:p-8 bg-white flex flex-col border-r border-gray-100 h-auto flex-shrink-0">
       <div className="inline-flex items-center gap-2 text-anhanga-blue font-bold uppercase tracking-wider text-xs mb-3">
@@ -20,7 +21,7 @@ export function VenuePoiList({ pois, activeIndex, listContainerRef, itemsRef, on
       </div>
 
       <h3 className="text-2xl font-black text-anhanga-darkBlue mb-2 leading-tight">
-        Explore os arredores de <br /><span className="bg-anhanga-yellow px-1 box-decoration-clone">Interlagos</span>
+        {copy.titleLead} <br /><span className="bg-anhanga-yellow px-1 box-decoration-clone">{copy.titleHighlight}</span>
       </h3>
 
       <p className="text-gray-500 text-sm mb-6">
@@ -49,15 +50,17 @@ export function VenuePoiList({ pois, activeIndex, listContainerRef, itemsRef, on
             >
               {/* Imagem de Fundo Otimizada */}
               <div className="absolute inset-0 z-0">
-                <img
-                  src={optimizeRemoteImageUrl(poi.image, 400, 300)}
-                  alt={`Local: ${poi.name}`}
-                  width="400"
-                  height="300"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-30"
-                />
+                {poi.image ? (
+                  <img
+                    src={optimizeRemoteImageUrl(poi.image, 400, 300)}
+                    alt={`Local: ${poi.name}`}
+                    width="400"
+                    height="300"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 opacity-30"
+                  />
+                ) : null}
                 {/* Overlay para garantir legibilidade do texto sobre a imagem */}
                 <div className={`absolute inset-0 transition-colors duration-300 ${activeIndex === idx ? 'bg-blue-50/90' : 'bg-white/90 group-hover:bg-white/80'
                   }`}></div>
@@ -91,7 +94,7 @@ export function VenuePoiList({ pois, activeIndex, listContainerRef, itemsRef, on
                     <>
                       <p className="font-black text-anhanga-darkBlue text-sm">{poi.distance}</p>
                       <p className="text-xs text-gray-500 flex items-center justify-end gap-1">
-                        <CarFront size={10} /> {poi.time}
+                        {copy.showDriveTimes ? <CarFront size={10} aria-hidden="true" /> : null} {poi.time}
                       </p>
                     </>
                   )}
@@ -114,7 +117,7 @@ export function VenuePoiList({ pois, activeIndex, listContainerRef, itemsRef, on
                     <div className="bg-white/60 backdrop-blur-sm p-2.5 rounded-lg border border-gray-200">
                       <div className="flex items-center gap-2 mb-1.5 text-gray-800 font-bold text-xs uppercase tracking-wide">
                         <TrainFront size={12} className="text-gray-600" />
-                        Rota até o Autódromo (Transporte Público):
+                        {copy.transitLabel}
                       </div>
                       <p className="text-xs text-gray-600 leading-snug pl-5 border-l-2 border-gray-300">
                         {poi.transitInfo}
@@ -122,10 +125,12 @@ export function VenuePoiList({ pois, activeIndex, listContainerRef, itemsRef, on
                     </div>
 
                     {/* Rodapé do Item */}
-                    <div className="flex items-center justify-between text-xs font-semibold text-anhanga-darkBlue bg-blue-50/50 p-2 rounded-lg backdrop-blur-sm">
-                      <span className="flex items-center gap-1"><CarFront size={12} /> Distância: {poi.distance}</span>
-                      <span>Tempo est. carro: {poi.time}</span>
-                    </div>
+                    {copy.showDriveTimes ? (
+                      <div className="flex items-center justify-between text-xs font-semibold text-anhanga-darkBlue bg-blue-50/50 p-2 rounded-lg backdrop-blur-sm">
+                        <span className="flex items-center gap-1"><CarFront size={12} /> Distância: {poi.distance}</span>
+                        <span>Tempo est. carro: {poi.time}</span>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </div>

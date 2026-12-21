@@ -10,6 +10,7 @@ import {
 import { type ValidationResult } from '../lib/n8n-submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
 import { leadInputFromSubmitContact } from '../lib/odoo-lead-mapping';
+import { SHOWS_CONTACT_SOURCE } from '../lib/shows';
 import { readAttributionConsent } from '../lib/submission-consent';
 
 const CONTACT_VALIDATION_ERROR = 'Nome e WhatsApp são obrigatórios.';
@@ -41,6 +42,9 @@ function validateContactRequest(body: unknown): ValidationResult<SubmitContactRe
             emailOptIn: Boolean(raw.emailOptIn),
             source: normalizeNullable(raw.source, 128) ?? undefined,
             destination: normalizeNullable(raw.destination, 255) ?? undefined,
+            ...(raw.source === SHOWS_CONTACT_SOURCE ? {
+                originCity: normalizeNullable(raw.originCity, 255) ?? undefined,
+            } : {}),
             ...(raw.source === 'chatbot-direct' ? {
                 originCity: normalizeNullable(raw.originCity, 255) ?? undefined,
                 dates: normalizeNullable(raw.dates, 255) ?? undefined,

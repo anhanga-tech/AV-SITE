@@ -4,10 +4,33 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapPin } from 'lucide-react';
 import { removeLeafletMapAfterActiveZoom } from '@/components/maps/removeLeafletMapAfterActiveZoom';
-import { POIS, getPoiStyle } from './venueMapData';
+import {
+  LOLLA_MAIN_PIN,
+  LOLLA_MAP_COPY,
+  POIS,
+  getPoiStyle,
+  type Poi,
+  type PoiStyle,
+  type VenueMainPin,
+  type VenueMapCopy,
+} from './venueMapData';
 import { VenuePoiList } from './VenuePoiList';
 
-const VenueMap: React.FC = () => {
+/** Passe constantes de módulo: uma referência nova a cada render recria o mapa. */
+interface VenueMapProps {
+  pois?: Poi[];
+  /** Pino central em destaque; `null` quando os próprios pontos são os locais de show. */
+  mainPin?: VenueMainPin | null;
+  poiStyle?: (poi: Poi) => PoiStyle;
+  copy?: VenueMapCopy;
+}
+
+const VenueMap: React.FC<VenueMapProps> = ({
+  pois = POIS,
+  mainPin = LOLLA_MAIN_PIN,
+  poiStyle = getPoiStyle,
+  copy = LOLLA_MAP_COPY,
+}) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
@@ -32,11 +55,9 @@ const VenueMap: React.FC = () => {
       zoomInProgress = false;
     };
     if (mapContainerRef.current && !mapInstanceRef.current) {
-      const interlagosCoords: [number, number] = [-23.701186, -46.697076];
-
       // Inicializa o mapa com controle de zoom desabilitado para adicionar manualmente depois com posição personalizada
       const map = L.map(mapContainerRef.current, {
-        center: interlagosCoords,
+        center: mainPin?.coords ?? pois[0].coords,
         zoom: 11,
         scrollWheelZoom: false,
         dragging: true,
@@ -72,10 +93,10 @@ const VenueMap: React.FC = () => {
         maxZoom: 19
       }).addTo(map);
 
-      // --- ÍCONE PRINCIPAL (INTERLAGOS) ---
-      const interlagosIcon = L.divIcon({
+      // --- ÍCONE PRINCIPAL ---
+      const mainIcon = L.divIcon({
         className: 'custom-pin',
-        html: `<div role="img" aria-label="Localização do Autódromo" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+        html: `<div role="img" aria-label="Localização principal" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
                  <div class="pin-pulse" style="position: absolute; inset: -10px;"></div>
                  <div style="background-color: #003B8E; border: 3px solid #FFD600; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; z-index: 20; box-shadow: 0 4px 8px rgba(0,0,0,0.4);">
                     ${renderToStaticMarkup(<MapPin size={22} color="white" strokeWidth={2.5} />)}
@@ -85,26 +106,28 @@ const VenueMap: React.FC = () => {
         iconAnchor: [22, 22]
       });
 
-      const interlagosMarker = L.marker(interlagosCoords, {
-        icon: interlagosIcon,
-        title: "Autódromo de Interlagos",
-        zIndexOffset: 1000,
-        alt: "Marcador do Autódromo de Interlagos", // Acessibilidade
-        keyboard: true
-      }).addTo(map).bindPopup(`
+      const mainMarker = mainPin
+        ? L.marker(mainPin.coords, {
+          icon: mainIcon,
+          title: mainPin.name,
+          zIndexOffset: 1000,
+          alt: `Marcador: ${mainPin.name}`, // Acessibilidade
+          keyboard: true
+        }).addTo(map).bindPopup(`
         <div style="text-align: center; font-family: 'Outfit', sans-serif;">
-            <strong style="color: #003B8E; font-size: 14px;">Autódromo de Interlagos</strong><br/>
-            <span style="font-size: 12px; color: #666;">O Palco do Lolla</span>
+            <strong style="color: #003B8E; font-size: 14px;">${mainPin.name}</strong><br/>
+            <span style="font-size: 12px; color: #666;">${mainPin.caption}</span>
         </div>
-      `);
+      `)
+        : null;
 
       markersRef.current = [];
 
       // --- ÍCONES DOS POIS ---
-      const markers: L.Marker[] = [interlagosMarker];
+      const markers: L.Marker[] = mainMarker ? [mainMarker] : [];
 
-      POIS.forEach((poi, index) => {
-        const style = getPoiStyle(poi);
+      pois.forEach((poi, index) => {
+        const style = poiStyle(poi);
         const iconSvgString = renderToStaticMarkup(
           <style.Icon size={18} color={style.iconColor} strokeWidth={2.5} />
         );
@@ -142,7 +165,7 @@ const VenueMap: React.FC = () => {
         const index = markerIndexes.get(event.propagatedFrom as L.Marker);
         if (index === undefined) return;
 
-        const poi = POIS[index];
+        const poi = pois[index];
         setActiveIndex(index);
         map.flyTo(poi.coords, 13, { animate: true, duration: 1 });
       };
@@ -180,7 +203,7 @@ const VenueMap: React.FC = () => {
         ownedMap = null;
       }
     };
-  }, []);
+  }, [pois, mainPin, poiStyle]);
 
   // Efeito para rolar a lista até o item ativo quando selecionado via Mapa
   useEffect(() => {
@@ -200,7 +223,7 @@ const VenueMap: React.FC = () => {
 
     if (newIndex !== null && mapInstanceRef.current && markersRef.current[index]) {
       const marker = markersRef.current[index];
-      const poi = POIS[index];
+      const poi = pois[index];
 
       mapInstanceRef.current.flyTo(poi.coords, 14, { animate: true, duration: 1.5 });
       marker.openPopup();
@@ -224,12 +247,13 @@ const VenueMap: React.FC = () => {
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row">
 
           <VenuePoiList
-            pois={POIS}
+            pois={pois}
+            copy={copy}
             activeIndex={activeIndex}
             listContainerRef={listContainerRef}
             itemsRef={itemsRef}
             onItemClick={handleListClick}
-            getPoiStyle={getPoiStyle}
+            getPoiStyle={poiStyle}
           />
 
           {/* Mapa */}

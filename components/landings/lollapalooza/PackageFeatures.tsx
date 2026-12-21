@@ -6,7 +6,7 @@ import { WAITLIST_CTA_LABEL, WAITLIST_SECTION_ID } from './constants';
 import { optimizeRemoteImageUrl } from '../../../data/mediaConfig';
 
 // Tipos para os dados
-interface FeatureItem {
+export interface FeatureItem {
   id: string;
   title: string;
   subtitle: string;
@@ -59,11 +59,32 @@ const FEATURES: FeatureItem[] = [
   }
 ];
 
-const PackageFeatures: React.FC = () => {
+interface PackageFeaturesProps {
+  features?: FeatureItem[];
+  badge?: string;
+  titleLead?: string;
+  titleHighlight?: string;
+  cta?: { text: string; href: string; id: string; dataTracking: string };
+}
+
+const WAITLIST_CTA = {
+  text: WAITLIST_CTA_LABEL,
+  href: `#${WAITLIST_SECTION_ID}`,
+  id: 'btn-lolla-waitlist-mid',
+  dataTracking: 'mid-lolla-waitlist',
+};
+
+const PackageFeatures: React.FC<PackageFeaturesProps> = ({
+  features = FEATURES,
+  badge = 'Destaques da Operação 2026',
+  titleLead = 'A EXPERIÊNCIA QUE LOTOU',
+  titleHighlight = 'E JÁ PREPARA 2027.',
+  cta = WAITLIST_CTA,
+}) => {
   const { elementRef, isVisible } = useIntersectionObserver(0.1);
 
   return (
-    <section id="pacote" className="bg-zinc-950 py-20 relative overflow-hidden" ref={elementRef}>
+    <section id="pacote" className="scroll-mt-20 bg-zinc-950 py-20 relative overflow-hidden" ref={elementRef}>
       {/* Abstract Background Elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] size-[50%] bg-anhanga-blue rounded-full blur-[120px] opacity-20"></div>
@@ -73,17 +94,17 @@ const PackageFeatures: React.FC = () => {
       <div className="container mx-auto px-4 relative z-10">
         <div className={`mb-12 md:mb-16 animate-on-scroll ${isVisible ? 'is-visible' : ''}`}>
           <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full border border-anhanga-yellow/30 bg-anhanga-yellow/10 text-anhanga-yellow font-bold uppercase text-xs tracking-widest mb-4">
-            <Wand2 size={14} /> Destaques da Operação 2026
+            <Wand2 size={14} /> {badge}
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-white leading-[0.9] tracking-tighter max-w-3xl">
-            A EXPERIÊNCIA QUE LOTOU <br />
-            <span className="text-anhanga-yellow">E JÁ PREPARA 2027.</span>
+            {titleLead} <br />
+            <span className="text-anhanga-yellow">{titleHighlight}</span>
           </h2>
         </div>
 
         {/* BENTO GRID */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 auto-rows-min">
-          {FEATURES.map((feature, idx) => (
+          {features.map((feature, idx) => (
             <div
               key={feature.id}
               className={`
@@ -135,11 +156,8 @@ const PackageFeatures: React.FC = () => {
 
         <div className="mt-16 text-center">
           <Button
-            text={WAITLIST_CTA_LABEL}
-            href={`#${WAITLIST_SECTION_ID}`}
+            {...cta}
             className="md:text-xl md:px-12 md:py-5"
-            dataTracking="mid-lolla-waitlist"
-            id="btn-lolla-waitlist-mid"
           />
         </div>
       </div>

@@ -242,6 +242,7 @@ export function useContactForm(options: ContactModalOptions = {}) {
                 emailOptIn: fields.emailOptIn,
                 source: options.source,
                 destination: options.destination,
+                originCity: options.originCity,
                 ...options.chatbotTrip,
                 childrenAges: childrenAges || undefined,
                 tripDays: tripDays || undefined,
@@ -391,7 +392,7 @@ export function useContactForm(options: ContactModalOptions = {}) {
                 }
             }
         },
-        [fields, options.askTripDetails, options.chatbotTrip, options.destination, options.message, options.source, getAntiBotFields, formId],
+        [fields, options.askTripDetails, options.chatbotTrip, options.destination, options.originCity, options.message, options.source, getAntiBotFields, formId],
     );
 
     return { fields, setField, canAttemptSubmit, isSubmitting, error, fieldErrors, submitted, lastAction, whatsappUrl, submit, reset, prefillTripDetails, honeypotProps };

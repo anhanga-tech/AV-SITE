@@ -4,7 +4,15 @@ import { BRAND_LOGO_WHITE_URL } from '../../../lib/media-assets';
 import { triggerResetBanner } from '@/lib/consent';
 import { LandingContactLinks } from '../shared/LandingContactLinks';
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  /** Origem gravada no lead aberto pelo bloco de contato. */
+  source?: string;
+  note?: string;
+}
+
+const DEFAULT_NOTE = 'Nota: Este site comercializa pacotes de viagem (hospedagem, transporte e turismo). Ingressos para o evento não estão inclusos no pacote base.';
+
+const Footer: React.FC<FooterProps> = ({ source = 'lollapalooza', note = DEFAULT_NOTE }) => {
   const logoUrl = BRAND_LOGO_WHITE_URL;
   const runtimeMetadata = useFooterRuntimeMetadata();
 
@@ -30,9 +38,9 @@ const Footer: React.FC = () => {
             <br className="md:hidden" />
             Pacotes de viagem para eventos e festivais.
           </p>
-          <LandingContactLinks source="lollapalooza" className="mt-4 md:items-start" />
+          <LandingContactLinks source={source} className="mt-4 md:items-start" />
           <p className="mt-4 text-xs opacity-80">
-            Nota: Este site comercializa pacotes de viagem (hospedagem, transporte e turismo). Ingressos para o evento não estão inclusos no pacote base.
+            {note}
           </p>
           <p className="mt-3 text-xs opacity-80">
             <button

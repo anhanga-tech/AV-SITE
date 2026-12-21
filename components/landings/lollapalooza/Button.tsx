@@ -1,6 +1,6 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
-import { openContactModal } from '../../../utils/contactForm';
+import { openContactModal, type ContactModalOptions } from '../../../utils/contactForm';
 
 interface ButtonProps {
   text: string;
@@ -12,7 +12,11 @@ interface ButtonProps {
   dataTestId?: string;
   dataWhatsappLocation?: string;
   dataTracking?: string;
+  /** Contexto do modal de contato, usado quando não há `href`. */
+  contact?: ContactModalOptions;
 }
+
+const DEFAULT_CONTACT: ContactModalOptions = { source: 'lollapalooza' };
 
 /**
  * Botão CTA para WhatsApp - Versão Safari-Safe
@@ -29,7 +33,7 @@ const VARIANTS = {
   outline: "border-2 border-white text-white hover:bg-white hover:text-anhanga-blue"
 };
 
-const Button: React.FC<ButtonProps> = ({ text, className = '', variant = 'primary', fullWidth = false, href, id, dataTestId, dataWhatsappLocation, dataTracking }) => {
+const Button: React.FC<ButtonProps> = ({ text, className = '', variant = 'primary', fullWidth = false, href, id, dataTestId, dataWhatsappLocation, dataTracking, contact = DEFAULT_CONTACT }) => {
   const widthClass = fullWidth ? "w-full" : "";
 
   const sharedProps = {
@@ -54,7 +58,7 @@ const Button: React.FC<ButtonProps> = ({ text, className = '', variant = 'primar
       type="button"
       onClick={(e) => {
         e.preventDefault();
-        openContactModal({ source: 'lollapalooza' });
+        openContactModal(contact);
       }}
       {...sharedProps}
     >

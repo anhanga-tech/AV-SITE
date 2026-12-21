@@ -52,6 +52,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const BetoCarreroLanding = lazy(() => import('./pages/landings/BetoCarreroLanding'));
 const HopiHariLanding = lazy(() => import('./pages/landings/HopiHariLanding'));
 const LollapaloozaLanding = lazy(() => import('./pages/landings/LollapaloozaLanding'));
+const ShowsSaoPauloLanding = lazy(() => import('./pages/landings/ShowsSaoPauloLanding'));
 const OrlandoLanding = lazy(() => import('./pages/landings/OrlandoLanding'));
 const MelhorIdadeLanding = lazy(() => import('./pages/landings/MelhorIdadeLanding'));
 const MelhorIdadePacotesLanding = lazy(() => import('./pages/landings/MelhorIdadePacotesLanding'));
@@ -85,6 +86,7 @@ const LANDING_PAGES: { path: string; element: React.ReactElement }[] = [
   { path: '/beto-carrero', element: <BetoCarreroLanding /> },
   { path: '/hopi-hari', element: <HopiHariLanding /> },
   { path: '/lollapalooza', element: <LollapaloozaLanding /> },
+  { path: '/shows-em-sao-paulo', element: <ShowsSaoPauloLanding /> },
   { path: '/orlando', element: <OrlandoLanding /> },
   { path: '/melhor-idade', element: <MelhorIdadeLanding /> },
   { path: '/melhor-idade/pacotes-pastore', element: <MelhorIdadePacotesLanding /> },

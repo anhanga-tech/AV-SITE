@@ -5,6 +5,8 @@ export interface ContactModalOptions {
     source?: string;
     destination?: string;
     message?: string;
+    /** Cidade de saída já informada na página; vai para a oportunidade no CRM. */
+    originCity?: string;
     /**
      * Mostra os campos opcionais "Idade das crianças" e "Quantos dias" no modal.
      * Para CTAs cuja copy promete responder com base nisso (hub /parques-brasil).

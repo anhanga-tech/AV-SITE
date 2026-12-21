@@ -1,13 +1,36 @@
 import React from 'react';
-import { UserCheck, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { UserCheck, ShieldCheck, HeartHandshake, type LucideIcon } from 'lucide-react';
 import useIntersectionObserver from './hooks/useIntersectionObserver';
 import { getMediaUrl } from '../../../data/mediaConfig';
 
-const WhyUs: React.FC = () => {
+export interface WhyUsItem {
+  Icon: LucideIcon;
+  title: string;
+  text: string;
+  color: 'yellow' | 'blue' | 'green';
+}
+
+const LOLLA_ITEMS: WhyUsItem[] = [
+  { Icon: UserCheck, title: "Gente de verdade, não robô", text: "Você fala com quem já organizou centenas de pacotes para o Lolla. Especialistas que sabem o que faz diferença no evento.", color: "yellow" },
+  { Icon: ShieldCheck, title: "Cada detalhe no lugar", text: "Hotel a distância do autódromo, transfer no horário certo, ingresso em mãos. Sem táxi às 23h. Sem susto na chegada.", color: "blue" },
+  { Icon: HeartHandshake, title: "WhatsApp aberto durante o festival", text: "Se surgir qualquer problema durante os três dias, estamos disponíveis. Você curte os shows, a gente resolve o resto.", color: "green" }
+];
+
+interface WhyUsProps {
+  items?: WhyUsItem[];
+  image?: { path: string; alt: string };
+}
+
+const LOLLA_IMAGE = {
+  path: 'images/lollapalooza/why-us/multidao-festival.jpg',
+  alt: 'Multidão feliz em um festival de música com confetes e luzes',
+};
+
+const WhyUs: React.FC<WhyUsProps> = ({ items = LOLLA_ITEMS, image = LOLLA_IMAGE }) => {
   const { elementRef, isVisible } = useIntersectionObserver(0.2);
 
   return (
-    <section id="diferenciais" className="py-20 bg-white" aria-labelledby="why-us-heading" ref={elementRef}>
+    <section id="diferenciais" className="scroll-mt-20 overflow-x-clip py-20 bg-white" aria-labelledby="why-us-heading" ref={elementRef}>
       <div className="container mx-auto px-4">
         <div className="flex flex-col lg:flex-row items-center gap-16">
           
@@ -17,8 +40,8 @@ const WhyUs: React.FC = () => {
               {/* Image Display */}
               <div className="relative overflow-hidden rounded-3xl shadow-2xl rotate-2 group-hover:rotate-0 transition duration-500 w-full aspect-[4/3] bg-zinc-100">
                  <img 
-                    src={getMediaUrl('images/lollapalooza/why-us/multidao-festival.jpg')} 
-                    alt="Multidão feliz em um festival de música com confetes e luzes" 
+                    src={getMediaUrl(image.path)}
+                    alt={image.alt}
                     width="1155"
                     height="770"
                     loading="lazy"
@@ -44,11 +67,7 @@ const WhyUs: React.FC = () => {
             </h2>
 
             <div className="space-y-8">
-              {[
-                { Icon: UserCheck, title: "Gente de verdade, não robô", text: "Você fala com quem já organizou centenas de pacotes para o Lolla. Especialistas que sabem o que faz diferença no evento.", color: "yellow" },
-                { Icon: ShieldCheck, title: "Cada detalhe no lugar", text: "Hotel a distância do autódromo, transfer no horário certo, ingresso em mãos. Sem táxi às 23h. Sem susto na chegada.", color: "blue" },
-                { Icon: HeartHandshake, title: "WhatsApp aberto durante o festival", text: "Se surgir qualquer problema durante os três dias, estamos disponíveis. Você curte os shows, a gente resolve o resto.", color: "green" }
-              ].map((item) => (
+              {items.map((item) => (
                 <div key={item.title} className="flex gap-4 group">
                   <div className="flex-shrink-0 mt-1">
                     <div className={`size-12 ${item.color === 'yellow' ? 'bg-yellow-100 text-anhanga-darkBlue group-hover:bg-anhanga-yellow' : item.color === 'blue' ? 'bg-blue-100 text-anhanga-blue group-hover:bg-anhanga-blue group-hover:text-white' : 'bg-green-100 text-green-600 group-hover:bg-green-500 group-hover:text-white'} transition-colors duration-300 rounded-full flex items-center justify-center`}>
