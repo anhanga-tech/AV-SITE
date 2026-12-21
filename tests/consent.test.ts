@@ -152,6 +152,20 @@ describe('setConsent("essential") — revogação (anterior era "marketing")', (
     setConsent('essential');
     assert.ok(!eventsFired.includes('anhanga:marketing-consent'));
   });
+
+  test('falha de escrita não mantém o aceite revogado', () => {
+    const storage = globalThis.localStorage;
+    const originalSetItem = storage.setItem;
+    storage.setItem = () => { throw new Error('QuotaExceededError'); };
+    try {
+      setConsent('essential');
+    } finally {
+      storage.setItem = originalSetItem;
+    }
+    assert.strictEqual(getConsent(), null);
+    assert.strictEqual(hasRegisteredAdsConsent(), false);
+    assert.ok(eventsFired.includes('anhanga:revoke-consent'));
+  });
 });
 
 describe('triggerResetBanner()', () => {

@@ -15,6 +15,9 @@ const MARKETING_TRACKING_KEYS = new Set([
   'fbp',
 ]);
 
+const TRACKING_COOKIE = 'tracking_data';
+const TRACKING_COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
+
 function isMarketingTrackingKey(key: string): boolean {
   return MARKETING_TRACKING_KEYS.has(key) || key.startsWith('hsa_');
 }
@@ -111,49 +114,70 @@ function stripStoredMarketingFields(): void {
   }
 }
 
-function trackingCookieContainsMarketingFields(): boolean {
-  if (typeof document === 'undefined') return false;
-  let cookieString: string;
+/** Returns null when the value cannot be parsed, so the caller can drop it. */
+function parseTrackingCookie(rawValue: string): Record<string, unknown> | null {
+  let value: string;
   try {
-    cookieString = document.cookie;
+    value = decodeURIComponent(rawValue).trim();
   } catch {
-    return true;
+    return null;
   }
-  const entries = cookieString.split(';').map((cookie) => cookie.trim())
-    .filter((cookie) => cookie.startsWith('tracking_data='));
-  return entries.some((entry) => {
-    let value = entry.slice('tracking_data='.length);
-    try {
-      value = decodeURIComponent(value);
-    } catch {
-      return true;
-    }
 
+  if (value.startsWith('{') || value.startsWith('[')) {
     try {
       const parsed: unknown = JSON.parse(value);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return Object.keys(parsed).some(isMarketingTrackingKey);
-      }
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? parsed as Record<string, unknown>
+        : null;
     } catch {
-      // Older cookies use comma-separated key=value pairs.
-      if (value.trim().startsWith('{') || value.trim().startsWith('[')) return true;
+      return null;
     }
+  }
 
-    const legacyKeys = value.split(',').map((segment) => {
-      const separator = segment.indexOf('=');
-      return separator > 0 ? segment.slice(0, separator).trim() : '';
-    });
-    return legacyKeys.some(isMarketingTrackingKey);
-  });
+  // Older cookies use comma-separated key=value pairs.
+  const fields: Record<string, unknown> = {};
+  for (const segment of value.split(',')) {
+    const separator = segment.indexOf('=');
+    if (separator > 0) fields[segment.slice(0, separator).trim()] = segment.slice(separator + 1).trim();
+  }
+  return fields;
 }
 
-/** Removes UTMs and ad identifiers while retaining the separate analytics client ID. */
+/** Strips marketing fields from the shared cookie; `ref`, cid and sid do not depend on ads consent. */
+function stripTrackingCookieMarketingFields(): void {
+  if (typeof document === 'undefined') return;
+
+  try {
+    const prefix = `${TRACKING_COOKIE}=`;
+    const rawValues = document.cookie.split(';').map((cookie) => cookie.trim())
+      .filter((cookie) => cookie.startsWith(prefix))
+      .map((cookie) => cookie.slice(prefix.length));
+    if (!rawValues.length) return;
+
+    const parsedValues = rawValues.map(parseTrackingCookie);
+    const needsCleanup = parsedValues.some((fields) => !fields || Object.keys(fields).some(isMarketingTrackingKey));
+    if (!needsCleanup) return;
+
+    // Browsers list the most specific cookie first; it wins over domain-wide duplicates.
+    const remaining = Object.fromEntries(
+      parsedValues.reverse().flatMap((fields) => Object.entries(fields ?? {}))
+        .filter(([key]) => !isMarketingTrackingKey(key)),
+    );
+    removeCookie(TRACKING_COOKIE);
+    if (!Object.keys(remaining).length) return;
+
+    // Same lifetime and attributes as setCookie in utils/whatsapp.ts.
+    const secure = window.location?.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${prefix}${encodeURIComponent(JSON.stringify(remaining))}; Max-Age=${TRACKING_COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    removeCookie(TRACKING_COOKIE);
+  }
+}
+
+/** Removes UTMs and ad identifiers while retaining analytics IDs and the referral code. */
 export function clearMarketingTrackingIdentifiers(): void {
   stripStoredMarketingFields();
-
-  // This cookie may mix marketing data with other fields and does not expose its original
-  // expiry, so it is deleted whole when it contains any marketing field.
-  if (trackingCookieContainsMarketingFields()) removeCookie('tracking_data');
+  stripTrackingCookieMarketingFields();
   removeCookie('_fbp');
   removeCookie('_fbc');
   stripMarketingParamsFromUrl();

@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { setConsent } from '../lib/consent.ts';
 
 const trackingCookies = [
-    ['JSON com click ID', JSON.stringify({ utm_source: 'google', fbclid: 'legacy-click-id' }), true],
-    ['JSON só com UTM', JSON.stringify({ utm_source: 'google' }), true],
-    ['legado k=v com click ID', 'utm_source=google,fbclid=legacy-click-id', true],
-    ['legado k=v só com UTM', 'utm_source=google,utm_medium=cpc', true],
-    ['JSON sem dado de marketing', JSON.stringify({ cid: '123.456' }), false],
-    ['legado k=v sem dado de marketing', 'cid=123.456', false],
+    ['JSON com click ID', JSON.stringify({ utm_source: 'google', fbclid: 'legacy-click-id' }), undefined],
+    ['JSON só com UTM', JSON.stringify({ utm_source: 'google' }), undefined],
+    ['JSON misto com ref', JSON.stringify({ ref: 'amigo', cid: '123.456', gclid: 'click-id' }), JSON.stringify({ ref: 'amigo', cid: '123.456' })],
+    ['JSON malformado', '{"gclid":"click-id"', undefined],
+    ['legado k=v com click ID', 'utm_source=google,fbclid=legacy-click-id', undefined],
+    ['legado k=v misto com ref', 'ref=amigo,utm_source=google', JSON.stringify({ ref: 'amigo' })],
+    ['JSON sem dado de marketing', JSON.stringify({ cid: '123.456' }), JSON.stringify({ cid: '123.456' })],
+    ['legado k=v sem dado de marketing', 'cid=123.456', 'cid=123.456'],
 ] as const;
 
-for (const [format, trackingCookie, shouldRemove] of trackingCookies) test(`revogar marketing apaga UTMs e IDs de anúncios e mantém o ID analítico (cookie ${format})`, () => {
+for (const [format, trackingCookie, expectedCookie] of trackingCookies) test(`revogar marketing apaga UTMs e IDs de anúncios e mantém o ID analítico (cookie ${format})`, () => {
     const originalLocalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
     const originalSessionStorage = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
     const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
@@ -88,7 +90,7 @@ for (const [format, trackingCookie, shouldRemove] of trackingCookies) test(`revo
         assert.equal(storedTracking.gclid, undefined);
         assert.equal(storedTracking.utm_source, undefined);
         assert.equal(storedTracking.cid, '123.456');
-        assert.equal(cookies.tracking_data, shouldRemove ? undefined : encodeURIComponent(trackingCookie));
+        assert.equal(cookies.tracking_data, expectedCookie === undefined ? undefined : encodeURIComponent(expectedCookie));
         assert.equal(cookies._fbp, undefined);
         assert.equal(cookies._fbc, undefined);
         assert.equal(cookies.anhanga_ga_cid, '123.456');
