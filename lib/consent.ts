@@ -1,3 +1,4 @@
+import { clearMarketingTrackingIdentifiers } from './marketing-tracking';
 import { ADS_NOTICE_VERSION } from './consent-notices';
 
 const CHOICE_KEY = 'anhanga_cookie_consent';
@@ -85,7 +86,7 @@ export function setConsent(choice: ConsentChoice): void {
     ) {
       return;
     }
-    localStorage.setItem(CHOICE_KEY, choice);
+    const isRevocation = choice === 'essential' && previous === 'marketing';
     const meta: ConsentMeta = {
       choice,
       timestamp: new Date().toISOString(),
@@ -94,12 +95,26 @@ export function setConsent(choice: ConsentChoice): void {
       purpose: choice === 'marketing' ? 'ads_measurement' : 'essential',
       origin: 'cookie_banner',
     };
-    localStorage.setItem(META_KEY, JSON.stringify(meta));
+    try {
+      localStorage.setItem(CHOICE_KEY, choice);
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    } catch (error) {
+      if (!isRevocation) throw error;
+      // Storage cheio não pode manter o aceite revogado: remover não exige espaço,
+      // e sem escolha gravada o banner volta a perguntar.
+      localStorage.removeItem(CHOICE_KEY);
+      localStorage.removeItem(META_KEY);
+    }
     // O evento que libera Zaraz e a captura de click IDs só sai depois do
     // recibo do servidor (markConsentRegistered). Sem isso o aceite local
     // disparava marketing antes de existir prova.
-    if (choice === 'essential' && previous === 'marketing') {
-      dispatch(new Event('anhanga:revoke-consent'));
+    if (isRevocation) {
+      // O evento pode iniciar o reload imediatamente, antes de utm-tracking.js carregar.
+      try {
+        clearMarketingTrackingIdentifiers();
+      } finally {
+        dispatch(new Event('anhanga:revoke-consent'));
+      }
     }
   } catch {
     // localStorage indisponível (modo privado, storage cheio)
