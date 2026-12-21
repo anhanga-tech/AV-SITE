@@ -456,6 +456,45 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     await expect(page.getByRole('dialog', { name: 'Preferências de cookies' })).not.toBeVisible();
   });
 
+  for (const blocked of [false, true]) {
+    test(`revogação limpa IDs antes do reload com utm-tracking.js ${blocked ? 'bloqueado' : 'ativo'}`, async ({ page }) => {
+      if (blocked) await page.route('**/utm-tracking.js', (route) => route.abort());
+      const scriptRequest = blocked
+        ? page.waitForEvent('requestfailed', (request) => request.url().endsWith('/utm-tracking.js'))
+        : page.waitForEvent('requestfinished', (request) => request.url().endsWith('/utm-tracking.js'));
+      await page.goto('/?gclid=click-id');
+      await page.getByRole('button', { name: 'Aceitar' }).click();
+      await waitForRegisteredAdsConsent(page);
+      await scriptRequest;
+      const readClick = () => page.evaluate(() =>
+        JSON.parse(sessionStorage.getItem('anhanga_tracking_data') ?? '{}').gclid
+      );
+      await expect.poll(readClick).toBe('click-id');
+      await page.evaluate(() => {
+        document.cookie = '_fbp=fb.1.123.456; Path=/';
+        document.cookie = '_fbc=fb.1.123.click-id; Path=/';
+        window.addEventListener('anhanga:revoke-consent', () => {
+          sessionStorage.setItem('revokeSnapshot', JSON.stringify({
+            gclid: JSON.parse(sessionStorage.getItem('anhanga_tracking_data') ?? '{}').gclid,
+            cookieHasClick: document.cookie.includes('click-id'),
+            meta: /(?:^|; )_fb[cp]=/.test(document.cookie),
+            pending: Boolean(window.__anhangaPendingAttribution?.gclid),
+            analytics: document.cookie.includes('anhanga_ga_cid='),
+          }));
+        });
+      });
+      await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
+      await Promise.all([
+        page.waitForEvent('framenavigated'),
+        page.getByRole('button', { name: 'Recusar' }).click(),
+      ]);
+      expect(await readClick()).toBeUndefined();
+      expect(await page.evaluate(() => document.cookie)).not.toMatch(/(?:^|; )_fb[cp]=|click-id/);
+      const snapshot = await page.evaluate(() => JSON.parse(sessionStorage.getItem('revokeSnapshot') ?? 'null'));
+      expect(snapshot).toEqual({ cookieHasClick: false, meta: false, pending: false, analytics: true });
+    });
+  }
+
   // --- Ponte de consentimento com o Zaraz ---
 
   // ID de purpose fake usado só neste stub — index.html nunca deve ver o literal

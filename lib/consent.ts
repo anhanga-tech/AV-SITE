@@ -1,3 +1,4 @@
+import { clearMarketingTrackingIdentifiers } from './marketing-tracking';
 import { ADS_NOTICE_VERSION } from './consent-notices';
 
 const CHOICE_KEY = 'anhanga_cookie_consent';
@@ -99,7 +100,12 @@ export function setConsent(choice: ConsentChoice): void {
     // recibo do servidor (markConsentRegistered). Sem isso o aceite local
     // disparava marketing antes de existir prova.
     if (choice === 'essential' && previous === 'marketing') {
-      dispatch(new Event('anhanga:revoke-consent'));
+      // O evento pode iniciar o reload imediatamente, antes de utm-tracking.js carregar.
+      try {
+        clearMarketingTrackingIdentifiers();
+      } finally {
+        dispatch(new Event('anhanga:revoke-consent'));
+      }
     }
   } catch {
     // localStorage indisponível (modo privado, storage cheio)
