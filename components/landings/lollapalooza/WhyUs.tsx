@@ -12,8 +12,8 @@ export interface WhyUsItem {
 
 const LOLLA_ITEMS: WhyUsItem[] = [
   { Icon: UserCheck, title: "Gente de verdade, não robô", text: "Você fala com quem já organizou centenas de pacotes para o Lolla. Especialistas que sabem o que faz diferença no evento.", color: "yellow" },
-  { Icon: ShieldCheck, title: "Cada detalhe no lugar", text: "Hotel a distância do autódromo, transfer no horário certo, ingresso em mãos. Sem táxi às 23h. Sem susto na chegada.", color: "blue" },
-  { Icon: HeartHandshake, title: "WhatsApp aberto durante o festival", text: "Se surgir qualquer problema durante os três dias, estamos disponíveis. Você curte os shows, a gente resolve o resto.", color: "green" }
+  { Icon: ShieldCheck, title: "Hotel no lugar certo", text: "Hospedagem escolhida pela distância do autódromo e pelo acesso à Linha 9-Esmeralda, não só pela diária.", color: "blue" },
+  { Icon: HeartHandshake, title: "Suporte humano pelo WhatsApp", text: "Dúvidas e ajustes na hospedagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).", color: "green" }
 ];
 
 interface WhyUsProps {
@@ -52,7 +52,7 @@ const WhyUs: React.FC<WhyUsProps> = ({ items = LOLLA_ITEMS, image = LOLLA_IMAGE 
                   
                   <div className="absolute bottom-6 left-6 text-white max-w-xs">
                      <p className="font-bold text-lg mb-1">A vibe é sua.</p>
-                     <p className="text-sm text-zinc-200">A logística é nossa.</p>
+                     <p className="text-sm text-zinc-200">O hotel é com a gente.</p>
                   </div>
               </div>
               
@@ -63,7 +63,7 @@ const WhyUs: React.FC<WhyUsProps> = ({ items = LOLLA_ITEMS, image = LOLLA_IMAGE 
           
           <div className={`w-full lg:w-1/2 animate-on-scroll ${isVisible ? 'is-visible' : ''}`} style={{ transitionDelay: '200ms' }}>
             <h2 id="why-us-heading" className="text-3xl md:text-5xl font-black text-zinc-900 mb-8 leading-tight">
-              Você cuida da setlist.<br /><span className="text-anhanga-blue">A gente cuida do resto.</span>
+              Você cuida da setlist.<br /><span className="text-anhanga-blue">A gente cuida do hotel.</span>
             </h2>
 
             <div className="space-y-8">

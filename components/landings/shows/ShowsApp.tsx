@@ -72,9 +72,9 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
         <TransitGuideLink />
         <PackageFeatures
           features={SHOWS_FEATURES}
-          badge="Hospedagem + transporte"
+          badge="Hospedagem para shows"
           titleLead="Você escolhe o show."
-          titleHighlight="A gente monta a viagem."
+          titleHighlight="A gente encontra o hotel."
           cta={{ text: PLANNER_CTA_LABEL, href: PLANNER_HREF, id: 'btn-shows-planner-mid', dataTracking: 'mid-shows-planner' }}
         />
         <WhyUs items={SHOWS_WHY_US} image={SHOWS_WHY_US_IMAGE} />
@@ -86,7 +86,7 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
               Já sabe qual é o show?
             </h2>
             <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-              Fale com a gente e saia com hotel e transporte combinados.
+              Fale com a gente e receba opções de hotel para a data.
             </p>
             <Button
               text={PLANNER_CTA_LABEL}
@@ -100,7 +100,7 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
       </main>
       <Footer
         source={SHOWS_CONTACT_SOURCE}
-        note="Nota: a Anhangá vende hospedagem e transporte. Ingressos não estão inclusos nem são vendidos aqui. Nomes de artistas, eventos e locais pertencem aos seus titulares."
+        note="Nota: nesta página a Anhangá oferece hospedagem. Ingressos e transporte não estão inclusos. Nomes de artistas, eventos e locais pertencem aos seus titulares."
       />
       <a
         href={PLANNER_HREF}
