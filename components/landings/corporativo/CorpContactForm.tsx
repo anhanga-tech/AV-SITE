@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { m } from 'framer-motion';
 import { AirplaneTilt, PaperPlaneTilt, SpinnerGap, WhatsappLogo } from '@phosphor-icons/react';
-import { useLeadCapture, createLeadEventId } from '@/hooks/useLeadCapture';
+import { useLeadCapture } from '@/hooks/useLeadCapture';
 import { useCorpFormReducer, validateCorpForm } from './useCorpFormReducer';
+import { useRetryEventId } from './useRetryEventId';
 import { buildCorporateLeadDraft } from './CorpLeadDraft';
 import { CorpFormFields } from './CorpFormFields';
 import { CorpLgpdConsent } from './CorpLgpdConsent';
@@ -23,6 +24,7 @@ interface CorpContactFormProps {
 export function CorpContactForm({ whatsappUrl }: CorpContactFormProps) {
     const { submitLead, isSubmitting, honeypotProps } = useLeadCapture();
     const { state, dispatch, isSubmittingRef, handleField, toggleLgpd } = useCorpFormReducer();
+    const { getEventId, discardEventId, settleEventId } = useRetryEventId();
     const startedRef = useRef(false);
     const completedFields = useRef<Set<string> | null>(null);
 
@@ -60,16 +62,24 @@ export function CorpContactForm({ whatsappUrl }: CorpContactFormProps) {
         }
     }
 
+    // Durante o envio o reducer ignora edições; o id também precisa ficar, senão
+    // o reenvio dos mesmos dados sairia com outro.
+    function discardEventIdOnEdit() {
+        if (!isSubmittingRef.current) discardEventId();
+    }
+
     const handleTrackedField = (field: Parameters<typeof handleField>[0]) => {
         const baseHandler = handleField(field);
         return (event: React.ChangeEvent<HTMLInputElement>) => {
             baseHandler(event);
+            discardEventIdOnEdit();
             trackField(field, event.target.value);
         };
     };
 
     function handleTrackedLgpd(value: boolean) {
         toggleLgpd(value);
+        discardEventIdOnEdit();
         trackField('lgpd', value);
     }
 
@@ -101,18 +111,17 @@ export function CorpContactForm({ whatsappUrl }: CorpContactFormProps) {
         dispatch({ type: 'submit-start' });
 
         try {
-            const eventId = createLeadEventId();
-
             const result = await submitLead(
                 buildCorporateLeadDraft(state.form),
                 {
-                    eventId,
+                    eventId: getEventId(),
                     pushDataLayerEvent: true,
                     formType: 'corporate_lead',
                     // Mandatory LGPD checkbox → Odoo x_lgpd_consent on the partner.
                     marketingOptIn: state.acceptedLGPD,
                 },
             );
+            settleEventId(result);
 
             if (result.ok) {
                 pushFormAnalyticsEvent({
