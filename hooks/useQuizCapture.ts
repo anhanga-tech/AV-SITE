@@ -76,12 +76,12 @@ export function useQuizCapture() {
                 body: JSON.stringify({ ...payload, ...getAntiBotFields() }),
             });
 
-            const data = await response.json().catch(() => ({})) as Partial<SubmitQuizResponse> & Record<string, unknown>;
+            const data = (await response.json().catch(() => null) ?? {}) as Partial<SubmitQuizResponse> & Record<string, unknown>;
 
-            if (!response.ok) {
+            if (!response.ok || data.ok !== true) {
                 const errMsg = typeof data.error === 'string'
                     ? data.error
-                    : `Falha ao registrar (status ${response.status}).`;
+                    : response.ok ? 'Envio não confirmado.' : `Falha ao registrar (status ${response.status}).`;
                 const errCode = typeof data.code === 'string' ? data.code : 'API_ERROR';
                 setError(errMsg);
                 setIsSubmitting(false);

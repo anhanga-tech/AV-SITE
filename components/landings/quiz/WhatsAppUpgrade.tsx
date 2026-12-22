@@ -8,7 +8,7 @@ interface WhatsAppUpgradeProps {
     mainDestName: string;
     firstName: string;
     baseWaUrl: string;
-    onPhoneSubmit: (phone: string) => void;
+    onPhoneSubmit: (phone: string) => Promise<boolean>;
 }
 
 function maskPhone(v: string): string {
@@ -23,7 +23,9 @@ function maskPhone(v: string): string {
 
 export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUrl, onPhoneSubmit }: WhatsAppUpgradeProps) {
     const [phone, setPhone] = useState('');
-    const [submitted, setSubmitted] = useState(false);
+    const [status, setStatus] = useState<'idle' | 'pending' | 'error' | 'saved'>('idle');
+    const pending = status === 'pending';
+    const submitted = status === 'saved';
     const doneCtaRef = useRef<HTMLAnchorElement | null>(null);
 
     const normalizedPhone = normalizeWhatsappNumber(phone);
@@ -35,8 +37,9 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
         if (submitted) doneCtaRef.current?.focus();
     }, [submitted]);
 
-    function handleSubmit() {
-        if (!normalizedPhone || submitted) return;
+    async function handleSubmit() {
+        if (!normalizedPhone || pending || submitted) return;
+        setStatus('pending');
         pushFormAnalyticsEvent({
             event: 'field_complete',
             formType: 'quiz_lead',
@@ -44,8 +47,12 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
             fieldName: 'whatsapp',
             destination: mainDestName,
         });
-        onPhoneSubmit(normalizedPhone);
-        setSubmitted(true);
+        try {
+            const saved = await onPhoneSubmit(normalizedPhone);
+            setStatus(saved ? 'saved' : 'error');
+        } catch {
+            setStatus('error');
+        }
     }
 
     function trackWhatsAppOpened() {
@@ -99,20 +106,29 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
                     autoComplete="tel-national"
                     placeholder="(11) 99999-9999"
                     value={phone}
-                    onChange={(e) => setPhone(maskPhone(e.target.value))}
+                    disabled={pending}
+                    onChange={(e) => {
+                        setPhone(maskPhone(e.target.value));
+                        setStatus('idle');
+                    }}
                     aria-label="Número de WhatsApp (opcional)"
                     aria-describedby="quiz-wa-hint"
                 />
                 <button
                     type="button"
                     className={`quiz-btn quiz-btn-primary ${isValid ? 'quiz-btn--ready' : ''}`}
-                    onClick={handleSubmit}
-                    disabled={!isValid}
+                    onClick={() => void handleSubmit()}
+                    disabled={!isValid || pending}
                     aria-describedby="quiz-wa-hint"
                 >
-                    Enviar
+                    {pending ? 'Enviando…' : 'Enviar'}
                 </button>
             </div>
+            {status === 'error' && (
+                <p role="alert" className="quiz-result-fineprint quiz-result-fineprint--warn">
+                    Não foi possível confirmar o envio do seu número. Tente novamente ou abra o WhatsApp abaixo.
+                </p>
+            )}
             {/* Botão nasce desabilitado até haver DDD + número; o texto é a instrução, não só o estado desabilitado.
                 Fica sempre visível: sumir aos 10 dígitos zeraria a descrição do campo antes do 11º dígito do celular. */}
             <p id="quiz-wa-hint" className="m-0 text-xs text-slate-500">

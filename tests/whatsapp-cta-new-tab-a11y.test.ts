@@ -3,7 +3,7 @@ import './helpers/dom-setup.ts';
 import React from 'react';
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, fireEvent, cleanup } from '@testing-library/react';
 
 import { ChatLeadFormFeedback } from '../components/chat-lead-form/ChatLeadFormFeedback.tsx';
 import { WhatsAppUpgrade } from '../components/landings/quiz/WhatsAppUpgrade.tsx';
@@ -36,14 +36,14 @@ test('link "Abrir WhatsApp" do chat avisa que abre em nova aba', () => {
     assertNewTabNotice(getByRole('link', { name: /^Abrir WhatsApp\s*\(abre em nova aba\)$/ }));
 });
 
-test('links de WhatsApp do resultado do quiz avisam que abrem em nova aba', () => {
+test('links de WhatsApp do resultado do quiz avisam que abrem em nova aba', async () => {
     const { container, getByText } = render(
         React.createElement(WhatsAppUpgrade, {
             profileName: 'Escapista',
             mainDestName: 'Lisboa',
             firstName: 'Ana',
             baseWaUrl: 'https://wa.me/5511999999999',
-            onPhoneSubmit: () => {},
+            onPhoneSubmit: async () => true,
         }),
     );
 
@@ -52,7 +52,7 @@ test('links de WhatsApp do resultado do quiz avisam que abrem em nova aba', () =
     assertNewTabNotice(skip);
 
     fireEvent.change(container.querySelector('input')!, { target: { value: '11999998888' } });
-    fireEvent.click(getByText('Enviar'));
+    await act(async () => { fireEvent.click(getByText('Enviar')); });
     const done = container.querySelector('a[data-tracking="result-quiz-whatsapp"]')!;
     assert.match(done.textContent ?? '', /Montar minha viagem/);
     assertNewTabNotice(done);

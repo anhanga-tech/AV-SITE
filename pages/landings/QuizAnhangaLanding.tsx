@@ -69,7 +69,7 @@ interface StageContentProps {
     onLeadSubmit: (data: LeadForm, skipped?: boolean) => void;
     onRestart: () => void;
     onGo: (next: Stage, dir?: 'forward' | 'back') => void;
-    onPhoneSubmit: (phone: string) => void;
+    onPhoneSubmit: (phone: string) => Promise<boolean>;
     honeypotProps: HoneypotProps;
 }
 
@@ -284,14 +284,15 @@ export default function QuizAnhangaLanding() {
     }
 
     // Phone is captured only on the result screen, after the lead already exists.
-    // Re-submit to enrich the existing lead (n8n + Salesforce) with the WhatsApp
+    // Re-submit to enrich the existing Odoo contact with the WhatsApp
     // number; suppress the conversion event so it isn't double-counted.
-    const handlePhoneSubmit = useCallback((phone: string) => {
-        if (!leadForm || !profileKey) return;
-        void submitQuiz(
+    const handlePhoneSubmit = useCallback(async (phone: string) => {
+        if (!leadForm || !profileKey) return false;
+        const result = await submitQuiz(
             buildQuizSubmitInput(leadForm, profileKey, answers, { skipped: prefill.skip, whatsapp: phone }),
             { trackConversion: false },
         );
+        return result.ok;
     }, [leadForm, profileKey, answers, prefill.skip, submitQuiz]);
 
     function restart() {
