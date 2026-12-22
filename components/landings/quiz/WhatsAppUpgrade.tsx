@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { normalizeWhatsappNumber } from '../../../lib/lead-logic';
 import { getWhatsAppLink } from '../../../utils/whatsapp';
 import { pushFormAnalyticsEvent } from '../../../utils/formAnalytics';
 
@@ -11,7 +12,9 @@ interface WhatsAppUpgradeProps {
 }
 
 function maskPhone(v: string): string {
-    const d = v.replace(/\D/g, '').slice(0, 11);
+    const d = v.replace(/\D/g, '');
+    // Não truncar o DDI nem os últimos dígitos ao colar um número internacional.
+    if (v.trimStart().startsWith('+') || d.length > 11) return v;
     if (d.length <= 2) return d;
     if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
     if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
@@ -23,8 +26,8 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
     const [submitted, setSubmitted] = useState(false);
     const doneCtaRef = useRef<HTMLAnchorElement | null>(null);
 
-    const digits = phone.replace(/\D/g, '');
-    const isValid = digits.length >= 10;
+    const normalizedPhone = normalizeWhatsappNumber(phone);
+    const isValid = normalizedPhone !== null;
 
     // On success, move focus to the next primary action so keyboard and screen
     // reader users land on it without hunting (autoFocus is unreliable on <a>).
@@ -33,7 +36,7 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
     }, [submitted]);
 
     function handleSubmit() {
-        if (!isValid || submitted) return;
+        if (!normalizedPhone || submitted) return;
         pushFormAnalyticsEvent({
             event: 'field_complete',
             formType: 'quiz_lead',
@@ -41,7 +44,7 @@ export function WhatsAppUpgrade({ profileName, mainDestName, firstName, baseWaUr
             fieldName: 'whatsapp',
             destination: mainDestName,
         });
-        onPhoneSubmit(phone);
+        onPhoneSubmit(normalizedPhone);
         setSubmitted(true);
     }
 

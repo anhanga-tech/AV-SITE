@@ -49,13 +49,15 @@ test.describe('Quiz — captura de WhatsApp no resultado', () => {
         // Tela de resultado — passo de WhatsApp.
         const phoneInput = page.getByLabel(/número de whatsapp/i);
         await expect(phoneInput).toBeVisible();
-        await phoneInput.fill('11999999999');
+        await phoneInput.fill('55999990000');
+        await expect(phoneInput).toHaveValue('(55) 99999-0000');
+        await phoneInput.fill('+55 55 99999-0000');
         await page.getByRole('button', { name: /^Enviar$/ }).click();
 
         // O lead já foi enviado no reveal; o segundo envio carrega o whatsapp.
         await expect
             .poll(() => quizBodies.find((b) => typeof b.whatsapp === 'string' && b.whatsapp.length > 0) ?? null)
-            .toMatchObject({ whatsapp: expect.stringContaining('99999') });
+            .toMatchObject({ whatsapp: '+5555999990000' });
 
         // A11y: anúncio role="status" e foco no CTA seguinte.
         const doneCta = page.getByRole('link', { name: /montar minha viagem/i });

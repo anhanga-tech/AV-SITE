@@ -114,11 +114,22 @@ export function normalizeWhatsappNumber(value: unknown, defaultCountryCode = '+5
     const digits = sanitized.replace(/\D/g, '');
     if (!digits) return null;
 
-    const normalizedDigits = sanitized.startsWith('+')
+    const explicitCountry = sanitized.startsWith('+');
+    // O DDD 55 também é o DDI brasileiro. Sem "+", 10 ou 11 dígitos já
+    // representam o número nacional completo, inclusive quando começa por 55.
+    if (!explicitCountry && countryDigits === '55' && (digits.length === 10 || digits.length === 11)) {
+        return `+55${digits}`;
+    }
+
+    const normalizedDigits = explicitCountry
         ? digits
         : digits.startsWith(countryDigits)
             ? digits
             : `${countryDigits}${digits}`;
+
+    if (normalizedDigits.startsWith('55') && normalizedDigits.length !== 12 && normalizedDigits.length !== 13) {
+        return null;
+    }
 
     if (normalizedDigits.length < MIN_PHONE_DIGITS || normalizedDigits.length > MAX_PHONE_DIGITS) {
         return null;

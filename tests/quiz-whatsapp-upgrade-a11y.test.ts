@@ -13,14 +13,14 @@ import { WhatsAppUpgrade } from '../components/landings/quiz/WhatsAppUpgrade.tsx
   Mesmo padrão do hint de /nps (.Jules/palette.md, 2026-10-21).
 */
 
-function renderUpgrade() {
+function renderUpgrade(onPhoneSubmit: (phone: string) => void = () => {}) {
     return render(
         React.createElement(WhatsAppUpgrade, {
             profileName: 'Escapista',
             mainDestName: 'Lisboa',
             firstName: 'Ana',
             baseWaUrl: 'https://wa.me/5511999999999',
-            onPhoneSubmit: () => {},
+            onPhoneSubmit,
         }),
     );
 }
@@ -52,4 +52,19 @@ test('input de telefone usa teclado numérico e autocomplete nacional', () => {
     assert.equal(input.getAttribute('inputmode'), 'tel');
     assert.equal(input.getAttribute('autocomplete'), 'tel-national');
     cleanup();
+});
+
+test('quiz envia o DDD 55 completo com e sem DDI e bloqueia números incompletos', () => {
+    for (const value of ['55999990000', '5555999990000', '+55 (55) 99999-0000']) {
+        const sent: string[] = [];
+        const { container, getByText } = renderUpgrade(phone => sent.push(phone));
+        const input = container.querySelector('input')!;
+        const button = getByText('Enviar') as HTMLButtonElement;
+        fireEvent.change(input, { target: { value: '+55 99999-0000' } });
+        assert.equal(button.disabled, true);
+        fireEvent.change(input, { target: { value } });
+        fireEvent.click(button);
+        assert.deepEqual(sent, ['+5555999990000'], value);
+        cleanup();
+    }
 });

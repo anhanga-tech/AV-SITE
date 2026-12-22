@@ -83,6 +83,7 @@ test('returns 200 and creates a partner + crm.lead on valid request', async () =
     const res = await handler(buildRequest(validBody({
         source: 'header',
         destination: 'Orlando',
+        whatsapp: '(55) 99999-0000',
         email: 'maria-contato@example.com',
         emailOptIn: true,
     })));
@@ -95,6 +96,8 @@ test('returns 200 and creates a partner + crm.lead on valid request', async () =
 
     const lead = mock.leadFields()!;
     assert.equal(lead.contact_name, 'Maria');
+    assert.equal(partner.phone, '+5555999990000');
+    assert.equal(lead.phone, partner.phone);
     assert.match(String(lead.name), /Orlando/);
 });
 
