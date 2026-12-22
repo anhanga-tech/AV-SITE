@@ -39,12 +39,23 @@ test.describe('/shows-em-sao-paulo', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('vídeo de fundo pode ser pausado pelo teclado', async ({ page }) => {
-    const pause = page.getByRole('button', { name: 'Pausar vídeo de fundo' });
-    await pause.focus();
+  test('vídeo de fundo pode ser iniciado e pausado pelo teclado', async ({ page }) => {
+    // Vídeo local e sem autoplay: falha do servidor de mídia ou bloqueio do navegador não
+    // se confunde com defeito no botão.
+    await page.route('**/crowd-background.mp4', (route) =>
+      route.fulfill({ path: 'tests/e2e/fixtures/background-video.webm', contentType: 'video/webm' }));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+
+    const video = page.locator('video');
+    await page.getByRole('button', { name: 'Reproduzir vídeo de fundo' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
+
+    await expect(page.getByRole('button', { name: 'Pausar vídeo de fundo' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('button', { name: 'Reproduzir vídeo de fundo' })).toBeFocused();
-    expect(await page.locator('video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+    expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
   });
 
   test('vídeo de fundo não começa sozinho para quem pede menos movimento', async ({ page }) => {

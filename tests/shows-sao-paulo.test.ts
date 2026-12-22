@@ -65,8 +65,10 @@ test('foto de terceiros vai ao ar com autor, fonte e licença, e o arquivo exist
   const html = renderApp(SHOWS);
   for (const { id, photo } of SHOWS) {
     if (!photo?.credit) continue;
-    const { sourceUrl, license, licenseUrl } = photo.credit;
-    assert.ok(html.includes(renderToStaticMarkup(React.createElement('a', { href: sourceUrl })).slice(3, -5)), id);
+    const { author, sourceUrl, license, licenseUrl } = photo.credit;
+    // Monta o link como o React, para o escape de HTML bater; a classe não faz parte do contrato.
+    const link = renderToStaticMarkup(React.createElement('a', { href: sourceUrl }, author));
+    assert.ok(html.replace(/ class="[^"]*"/g, '').includes(link), id);
     assert.ok(html.includes(licenseUrl ?? license), id);
     for (const width of [640, 1280]) assert.ok(existsSync(`public/images/shows/${id}-${width}.webp`), id);
   }
@@ -76,18 +78,46 @@ test('foto de show que saiu da agenda não deixa crédito para trás', () => {
   assert.doesNotMatch(renderApp([show('Banda', ['2027-03-10'])]), /Fotos, com recorte/);
 });
 
+/** Posiciona os cards como o CSS Grid (auto-flow: row) e devolve quantas células ficam vazias. */
+function countGridHoles(tiles: { cols: number; rows: number }[], columns: number): number {
+  const taken = new Set<string>();
+  let row = 0;
+  let col = 0;
+  let lastRow = 0;
+  for (const { cols, rows } of tiles) {
+    const cells = () =>
+      Array.from({ length: rows * cols }, (_, i) => `${row + Math.floor(i / cols)}:${col + (i % cols)}`);
+    while (col + cols > columns || cells().some((cell) => taken.has(cell))) {
+      col += 1;
+      if (col + cols > columns) {
+        col = 0;
+        row += 1;
+      }
+    }
+    cells().forEach((cell) => taken.add(cell));
+    lastRow = Math.max(lastRow, row + rows);
+    col += cols;
+  }
+  return lastRow * columns - taken.size;
+}
+
+test('simulador de grade acusa buraco no meio, mesmo com a soma dos spans certa', () => {
+  const tiles = [2, 1, 2, 1].map((cols) => ({ cols, rows: 1 }));
+  assert.equal(countGridHoles(tiles, 2), 2);
+});
+
 test('bento da agenda fecha sem buraco enquanto os shows vão passando', () => {
   for (let total = 1; total <= 9; total += 1) {
     const shows = Array.from({ length: total }, (_, i) => show(`s${i}`, [`2027-03-1${i}`]));
     const cards = [...renderApp(shows).matchAll(/data-testid="show-card" class="([^"]*)"/g)].map((m) => m[1]);
     assert.equal(cards.length, total);
     const span = (cls: string, name: string) => Number(cls.match(new RegExp(`(?:^| )${name}-(\\d)`))?.[1] ?? 0);
-    const tablet = cards.reduce((sum, cls) => sum + (span(cls, 'md:col-span') || 1), 0);
-    const desktop = cards.reduce(
-      (sum, cls) => sum + (span(cls, 'lg:col-span') || span(cls, 'md:col-span') || 1) * (span(cls, 'lg:row-span') || 1),
-      0,
-    );
-    assert.equal(tablet % 2, 0, `tablet com ${total}`);
-    assert.equal(desktop % 3, 0, `desktop com ${total}`);
+    const tablet = cards.map((cls) => ({ cols: span(cls, 'md:col-span') || 1, rows: 1 }));
+    const desktop = cards.map((cls) => ({
+      cols: span(cls, 'lg:col-span') || span(cls, 'md:col-span') || 1,
+      rows: span(cls, 'lg:row-span') || 1,
+    }));
+    assert.equal(countGridHoles(tablet, 2), 0, `tablet com ${total}`);
+    assert.equal(countGridHoles(desktop, 3), 0, `desktop com ${total}`);
   }
 });
