@@ -34,11 +34,12 @@ const CREDIT_LINK_CLASS = 'underline underline-offset-2 hover:text-zinc-800';
 
 const PhotoCredits: React.FC<{ shows: Show[] }> = ({ shows }) => {
   const credited = shows.flatMap(({ id, artist, photo }) => (photo?.credit ? [{ id, artist, ...photo.credit }] : []));
-  if (credited.length === 0) return null;
+  const illustrative = shows.filter(({ photo }) => photo?.illustrative).map(({ artist }) => artist);
+  if (credited.length + illustrative.length === 0) return null;
 
   return (
     <p className="mt-3 text-xs leading-relaxed text-zinc-500">
-      Fotos, com recorte:{' '}
+      {credited.length > 0 ? 'Fotos, com recorte: ' : null}
       {credited.map(({ id, artist, author, sourceUrl, license, licenseUrl }, index) => (
         <React.Fragment key={id}>
           {index > 0 ? '; ' : ''}
@@ -47,7 +48,8 @@ const PhotoCredits: React.FC<{ shows: Show[] }> = ({ shows }) => {
           {licenseUrl ? <a href={licenseUrl} rel="license" className={CREDIT_LINK_CLASS}>{license}</a> : license})
         </React.Fragment>
       ))}
-      .
+      {credited.length > 0 ? '. ' : null}
+      {illustrative.length > 0 ? `Foto ilustrativa: ${illustrative.join(', ')}.` : null}
     </p>
   );
 };

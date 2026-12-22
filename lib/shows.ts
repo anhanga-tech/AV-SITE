@@ -20,6 +20,8 @@ export interface ShowPhoto {
   src: string;
   srcSet?: string;
   alt: string;
+  /** Foto que não é do próprio evento: a página avisa. */
+  illustrative?: boolean;
   /** Ausente só em foto do acervo da casa. */
   credit?: { author: string; sourceUrl: string; license: string; licenseUrl?: string };
 }
@@ -143,6 +145,12 @@ export const SHOWS: Show[] = [
     venue: 'Autódromo de Interlagos',
     dates: ['2027-09-04', '2027-09-05', '2027-09-06', '2027-09-11', '2027-09-12'],
     featured: true,
+    // Sem foto do The Town com licença livre: palco do acervo, sem marca de outro festival.
+    photo: {
+      src: optimizeRemoteImageUrl('images/lollapalooza/hero/crowd-poster.jpg', 1000, 750),
+      alt: 'Público de braços erguidos diante de um palco com fogos',
+      illustrative: true,
+    },
   },
   {
     id: 'andrea-bocelli',

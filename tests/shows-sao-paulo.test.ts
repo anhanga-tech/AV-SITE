@@ -111,6 +111,11 @@ test('foto de terceiros vai ao ar com autor, fonte e licença, e o arquivo exist
   }
 });
 
+test('foto que não é do próprio evento vai ao ar com aviso', () => {
+  assert.match(renderApp(SHOWS), /Foto ilustrativa: The Town\./);
+  assert.doesNotMatch(renderApp(SHOWS.filter(({ id }) => id !== 'the-town')), /Foto ilustrativa/);
+});
+
 test('foto de show que saiu da agenda não deixa crédito para trás', () => {
   assert.doesNotMatch(renderApp([show('Banda', ['2027-03-10'])]), /Fotos, com recorte/);
 });
