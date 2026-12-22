@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface ChatLeadFormFeedbackProps {
   localError: string | null;
   notice: string | null;

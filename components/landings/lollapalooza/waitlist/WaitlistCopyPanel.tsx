@@ -1,4 +1,3 @@
-import React from 'react';
 import { BellRing, TicketX, Zap } from 'lucide-react';
 import { m } from 'framer-motion';
 

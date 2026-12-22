@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { m } from 'framer-motion';
 import { LazyImage } from './ui/LazyImage';
 import { openContactModal } from '../utils/contactForm';

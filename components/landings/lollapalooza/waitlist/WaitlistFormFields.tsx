@@ -1,4 +1,3 @@
-import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import type { WaitlistFormFieldErrors } from '../../../../lib/form-v1-validation';
 

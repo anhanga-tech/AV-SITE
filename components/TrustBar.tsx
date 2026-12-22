@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { BadgeCheck, ClipboardCheck, MessageCircle, Users } from 'lucide-react';
 
 const TRUST_ITEMS = [
