@@ -34,6 +34,7 @@ const POINTS = [
 // Match the hero's lg:block breakpoint. CSS visibility alone does not prevent
 // the WebGL module and its texture from downloading on smaller screens.
 const DESKTOP_QUERY = '(min-width: 1024px)';
+const GLOBE_READY_TIMEOUT_MS = 10_000;
 const subscribeDesktop = (onChange: () => void) => {
     const query = window.matchMedia(DESKTOP_QUERY);
     query.addEventListener('change', onChange);
@@ -91,6 +92,13 @@ function AnimatedGlobe({ onReady }: { onReady: (ready: boolean) => void }) {
     useEffect(() => {
         let cancelled = false;
         let cleanup: (() => void) | null = null;
+        let readyTimeout: number | undefined;
+        const stop = () => {
+            cancelled = true;
+            window.clearTimeout(readyTimeout);
+            cleanup?.();
+            cleanup = null;
+        };
         const el = containerRef.current;
         if (!el) return;
 
@@ -99,8 +107,16 @@ function AnimatedGlobe({ onReady }: { onReady: (ready: boolean) => void }) {
         import('globe.gl').then(({ default: Globe }) => {
             if (cancelled || !el) return;
 
-            const globe = new Globe(el, { animateIn: false })
+            const globe = new Globe(el, { animateIn: false });
+            // Failed textures never trigger onGlobeReady. Keep the SVG and stop WebGL.
+            readyTimeout = window.setTimeout(() => {
+                stop();
+                el.replaceChildren();
+                onReady(false);
+            }, GLOBE_READY_TIMEOUT_MS);
+            globe
                 .onGlobeReady(() => {
+                    window.clearTimeout(readyTimeout);
                     if (!cancelled) onReady(true);
                 })
                 .backgroundColor('rgba(0,0,0,0)')
@@ -173,16 +189,13 @@ function AnimatedGlobe({ onReady }: { onReady: (ready: boolean) => void }) {
         }).catch((err) => {
             console.error('Failed to load globe.gl:', err);
             if (!cancelled) {
+                stop();
                 onReady(true);
                 setLoadFailed(true);
             }
         });
 
-        return () => {
-            cancelled = true;
-            cleanup?.();
-            cleanup = null;
-        };
+        return stop;
     }, [onReady]);
 
     if (loadFailed) {

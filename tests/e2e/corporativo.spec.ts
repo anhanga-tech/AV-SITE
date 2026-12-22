@@ -19,7 +19,8 @@ const GLOBE_STUB_MODULE = `
     const api = new Proxy(function () {}, {
       get(_target, prop) {
         if (prop === 'onGlobeReady') return callback => {
-          callback();
+          if (window.__delayGlobeTexture) window.addEventListener('texture-ready', callback, { once: true });
+          else callback();
           return api;
         };
         if (prop === 'renderer') return () => null;
@@ -55,6 +56,26 @@ async function moveOverGlobe(page: import('@playwright/test').Page) {
 test.describe('Corporativo Landing Page', () => {
   test.beforeEach(async ({ page }) => {
     await stubCorpGlobe(page);
+  });
+
+  test('should stop a stalled globe and ignore late texture readiness', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 823 });
+    await page.clock.install();
+    await page.addInitScript(() => { Object.assign(window, { __delayGlobeTexture: true }); });
+    await new CorporativoPage(page).goto();
+    await moveOverGlobe(page);
+    const lifecycle = () => page.evaluate(() =>
+      (window as Window & { __corpGlobeLifecycle?: string[] }).__corpGlobeLifecycle
+    );
+    await expect.poll(lifecycle).toEqual(['created']);
+    await page.clock.fastForward(10_001);
+    expect(await lifecycle()).toEqual(['created', 'paused']);
+    await page.evaluate(() => window.dispatchEvent(new Event('texture-ready')));
+    await page.clock.fastForward(100);
+    await expect(page.getByTestId('corp-globe-preview')).toBeVisible();
+    await page.setViewportSize({ width: 412, height: 823 });
+    await expect(page.getByTestId('corp-globe-preview')).toHaveCount(0);
+    expect(await lifecycle()).toEqual(['created', 'paused']);
   });
 
   test('should only load the globe on desktop and stop it when the viewport shrinks', async ({ page }) => {
