@@ -6,6 +6,7 @@ import { detectBot } from '../lib/bot-detection';
 import { cleanString, normalizeNullable, normalizeWhatsappNumber } from '../lib/lead-logic';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
+import { describeSubmitFailure, isSubmitConfirmed } from '../lib/submit-confirmation';
 import { pushGenerateLeadConversionEvent } from '../utils/generate-lead-analytics';
 
 export interface LeadDraft {
@@ -371,9 +372,22 @@ export function useLeadCapture() {
 
             // The handler deliberately mirrors success on a silent drop. Check
             // the exact signals sent, not a new elapsed time after the fetch.
-            if (options.formType === 'ai_chatbot_lead' && (parsed.rawData.ok !== true || detectBot(antiBotFields).bot)) {
+            const confirmed = isSubmitConfirmed(response, parsed.rawData);
+            if (options.formType === 'ai_chatbot_lead' && (!confirmed || detectBot(antiBotFields).bot)) {
                 setIsSubmitting(false);
                 return { ok: false, code: 'UNCONFIRMED', error: 'Não foi possível confirmar o atendimento. Tente novamente.' };
+            }
+
+            if (!confirmed) {
+                const failure: SubmitLeadFailureResult = {
+                    ok: false,
+                    requestId: parsed.rawData.requestId || parsed.responseRequestId,
+                    ...describeSubmitFailure(response, parsed.rawData, 'Falha ao enviar lead'),
+                    status: response.status,
+                };
+                setError(failure.error);
+                setIsSubmitting(false);
+                return failure;
             }
 
             if (options.pushDataLayerEvent !== false) {
