@@ -79,7 +79,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Qual é a estação mais próxima de cada local de show?",
-        "answer": "Nubank Parque: Palmeiras-Barra Funda. MorumBIS: São Paulo-Morumbi, da Linha 4-Amarela. Autódromo de Interlagos: Autódromo, da Linha 9-Esmeralda. Arena Pacaembu: Clínicas, da Linha 2-Verde. Em todos, o trecho final é a pé."
+        "answer": "Nubank Parque: Palmeiras-Barra Funda. MorumBIS: São Paulo-Morumbi, da Linha 4-Amarela. Autódromo de Interlagos: Autódromo, da Linha 9-Esmeralda. Arena Pacaembu: Clínicas, da Linha 2-Verde. Memorial da América Latina: Palmeiras-Barra Funda. Parque Villa-Lobos: Villa-Lobos-Jaguaré, da Linha 9-Esmeralda. Parque Ibirapuera: AACD-Servidor, da Linha 5-Lilás. Em todos, o trecho final é a pé."
       },
       {
         "question": "Quanto custa o metrô em São Paulo?",
@@ -91,7 +91,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       }
     ],
     "slug": "como-se-locomover-em-sao-paulo-shows",
-    "readingTime": "13 min de leitura"
+    "readingTime": "14 min de leitura"
   },
   {
     "title": "Criança em voo nacional: quais documentos levar",
