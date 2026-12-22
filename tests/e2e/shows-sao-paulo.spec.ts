@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test.describe('/shows-em-sao-paulo', () => {
   test.beforeEach(async ({ page }) => {
+    // Antes da primeira navegação: nenhum teste depende do servidor de mídia.
+    await page.route('**/crowd-background.mp4', (route) =>
+      route.fulfill({ path: 'tests/e2e/fixtures/background-video.webm', contentType: 'video/webm' }));
     await page.goto('/shows-em-sao-paulo/');
     const decline = page.getByRole('button', { name: 'Recusar' });
     if (await decline.isVisible().catch(() => false)) await decline.click();
@@ -40,10 +43,7 @@ test.describe('/shows-em-sao-paulo', () => {
   });
 
   test('vídeo de fundo pode ser iniciado e pausado pelo teclado', async ({ page }) => {
-    // Vídeo local e sem autoplay: falha do servidor de mídia ou bloqueio do navegador não
-    // se confunde com defeito no botão.
-    await page.route('**/crowd-background.mp4', (route) =>
-      route.fulfill({ path: 'tests/e2e/fixtures/background-video.webm', contentType: 'video/webm' }));
+    // Sem autoplay, bloqueio do navegador não se confunde com defeito no botão.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();
 
