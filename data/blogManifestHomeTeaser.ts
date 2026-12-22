@@ -20,6 +20,21 @@ export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
     "imageAdaptation": "Recorte adaptado à capa · foto de arquivo de 2018"
   },
   {
+    "slug": "como-se-locomover-em-sao-paulo-shows",
+    "title": "Como se locomover em São Paulo com segurança em dia de show",
+    "excerpt": "Metrô, trem, táxi e aplicativo em São Paulo para quem vem de fora ver um show: chegada, estação de cada palco, volta de madrugada e acessibilidade.",
+    "date": "2026-12-21",
+    "category": "Planejamento",
+    "author": "felipe-william",
+    "image": "https://media.anhanga.tur.br/images/blog/como-se-locomover-em-sao-paulo-shows-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_Metro,_Tamanduatei_Station_4.jpg",
+    "imageLicense": "CC0 1.0",
+    "imageLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "imageAdaptation": "Recorte 16:9 e redução · foto de arquivo de 2019, estação Tamanduateí"
+  },
+  {
     "slug": "crianca-voo-nacional-documentos",
     "title": "Criança em voo nacional: quais documentos levar",
     "excerpt": "Documento para criança viajar de avião no Brasil: o que levar com os pais, com um só, com parente, com outro adulto ou em voo sozinha.",
@@ -48,20 +63,5 @@ export const HOME_TEASER_POSTS: HomeTeaserPost[] = [
     "imageLicense": "CC BY 2.0",
     "imageLicenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "imageAdaptation": "Recorte adaptado à capa · foto de arquivo da virada 2012/2013"
-  },
-  {
-    "slug": "primeiro-cruzeiro",
-    "title": "Primeiro cruzeiro: quanto custa, como funciona e o que levar",
-    "excerpt": "Exemplos datados da Costa na temporada 2026/2027, taxas, o que está incluso e o que levar. Um guia para o primeiro cruzeiro no Brasil.",
-    "date": "2026-12-07",
-    "category": "Cruzeiros",
-    "author": "felipe-william",
-    "image": "https://media.anhanga.tur.br/images/blog/primeiro-cruzeiro-capa.jpg",
-    "imageCreditStatus": "confirmed",
-    "imageCredit": "Alberto-g-rovi / Wikimedia Commons",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Costa_Diadema-Exterior_(3).jpg",
-    "imageLicense": "CC BY 4.0",
-    "imageLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-    "imageAdaptation": "Redimensionada para 1600 px de largura"
   }
 ];

@@ -45,6 +45,55 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "readingTime": "4 min de leitura"
   },
   {
+    "title": "Como se locomover em São Paulo com segurança em dia de show",
+    "excerpt": "Metrô, trem, táxi e aplicativo em São Paulo para quem vem de fora ver um show: chegada, estação de cada palco, volta de madrugada e acessibilidade.",
+    "date": "2026-12-21",
+    "dateModified": "2026-12-22",
+    "author": "felipe-william",
+    "category": "Planejamento",
+    "image": "https://media.anhanga.tur.br/images/blog/como-se-locomover-em-sao-paulo-shows-capa.jpg",
+    "imageCreditStatus": "confirmed",
+    "imageCredit": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons",
+    "imageSource": "https://commons.wikimedia.org/wiki/File:S%C3%A3o_Paulo_Metro,_Tamanduatei_Station_4.jpg",
+    "imageLicense": "CC0 1.0",
+    "imageLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "imageAdaptation": "Recorte 16:9 e redução · foto de arquivo de 2019, estação Tamanduateí",
+    "featured": false,
+    "showChatCTA": true,
+    "chatCTADestination": "São Paulo",
+    "tags": [
+      "sao-paulo",
+      "shows",
+      "metro",
+      "transporte-publico",
+      "seguranca",
+      "acessibilidade",
+      "viagem-nacional"
+    ],
+    "seoTitle": "Como se locomover em São Paulo em shows",
+    "seoDescription": "Como ir e voltar de shows em São Paulo: aeroportos, estação de metrô ou trem de cada palco, volta de madrugada, táxi, aplicativo e acessibilidade.",
+    "faq": [
+      {
+        "question": "O metrô de São Paulo funciona 24 horas?",
+        "answer": "Só na madrugada de sábado para domingo, nas linhas 1-Azul, 2-Verde, 3-Vermelha e 15-Prata, em caráter experimental até 31 de janeiro de 2027. Pode haver interrupção para obras. Nos outros dias, essas linhas funcionam das 4h40 à 0h. Consulta feita em 21 de dezembro de 2026."
+      },
+      {
+        "question": "Qual é a estação mais próxima de cada local de show?",
+        "answer": "Nubank Parque: Palmeiras-Barra Funda. MorumBIS: São Paulo-Morumbi, da Linha 4-Amarela. Autódromo de Interlagos: Autódromo, da Linha 9-Esmeralda. Arena Pacaembu: Clínicas, da Linha 2-Verde. Memorial da América Latina: Palmeiras-Barra Funda. Parque Villa-Lobos: Villa-Lobos-Jaguaré, da Linha 9-Esmeralda. Parque Ibirapuera: AACD-Servidor, da Linha 5-Lilás. Em todos, o trecho final é a pé."
+      },
+      {
+        "question": "Quanto custa o metrô em São Paulo?",
+        "answer": "A tarifa comum do metrô e do trem é de R$ 5,40, e a do ônibus municipal, de R$ 5,30, nos valores publicados em 21 de dezembro de 2026. Aos domingos e em 25 de dezembro, 1º de janeiro e 25 de janeiro, o ônibus municipal é gratuito. Confira antes de viajar, porque o último reajuste foi em janeiro."
+      },
+      {
+        "question": "Dá para ir de metrô até o Aeroporto de Congonhas?",
+        "answer": "Sim. A estação Aeroporto de Congonhas, da Linha 17-Ouro, funciona de segunda a sábado, das 6h às 22h. Aos domingos ou fora desse horário, use ônibus, táxi ou aplicativo."
+      }
+    ],
+    "slug": "como-se-locomover-em-sao-paulo-shows",
+    "readingTime": "13 min de leitura"
+  },
+  {
     "title": "Criança em voo nacional: quais documentos levar",
     "excerpt": "Documento para criança viajar de avião no Brasil: o que levar com os pais, com um só, com parente, com outro adulto ou em voo sozinha.",
     "date": "2026-12-21",

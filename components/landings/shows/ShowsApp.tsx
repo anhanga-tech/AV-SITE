@@ -10,6 +10,7 @@ import { getShowsReferenceDate, getUpcomingShows, SHOWS, SHOWS_CONTACT_SOURCE, t
 import ShowsAgenda from './ShowsAgenda';
 import ShowsHero from './ShowsHero';
 import ShowsPlanner from './ShowsPlanner';
+import TransitGuideLink from './TransitGuideLink';
 import {
   getVenueStyle,
   PLANNER_CTA_LABEL,
@@ -68,6 +69,7 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
             <VenueMap pois={VENUES} mainPin={null} poiStyle={getVenueStyle} copy={VENUES_MAP_COPY} />
           </Suspense>
         </ClientOnly>
+        <TransitGuideLink />
         <PackageFeatures
           features={SHOWS_FEATURES}
           badge="Hospedagem para shows"
