@@ -21,6 +21,11 @@ test('página do Lolla não promete transporte nem ingresso e avisa que não est
   assert.doesNotMatch(read('pages/landings/LollapaloozaLanding.tsx'), PROMISE);
 });
 
+test('página do Lolla não promete atendimento fora do horário do WhatsApp', () => {
+  const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(LollapaloozaApp)));
+  assert.doesNotMatch(html, /aberto durante o festival|durante os três dias|resolve o resto|24 ?h/i);
+});
+
 test('guia de festivais não promete traslado', () => {
   assert.doesNotMatch(read('content/blog/guia-definitivo-sobrevivencia-festivais.mdx'), PROMISE);
 });

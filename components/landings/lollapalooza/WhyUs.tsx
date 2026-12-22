@@ -13,7 +13,7 @@ export interface WhyUsItem {
 const LOLLA_ITEMS: WhyUsItem[] = [
   { Icon: UserCheck, title: "Gente de verdade, não robô", text: "Você fala com quem já organizou centenas de pacotes para o Lolla. Especialistas que sabem o que faz diferença no evento.", color: "yellow" },
   { Icon: ShieldCheck, title: "Hotel no lugar certo", text: "Hospedagem escolhida pela distância do autódromo e pelo acesso à Linha 9-Esmeralda, não só pela diária.", color: "blue" },
-  { Icon: HeartHandshake, title: "WhatsApp aberto durante o festival", text: "Se surgir qualquer problema durante os três dias, estamos disponíveis. Você curte os shows, a gente resolve o resto.", color: "green" }
+  { Icon: HeartHandshake, title: "Suporte humano pelo WhatsApp", text: "Dúvidas e ajustes na hospedagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).", color: "green" }
 ];
 
 interface WhyUsProps {
