@@ -48,6 +48,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Como se locomover em São Paulo com segurança em dia de show",
     "excerpt": "Metrô, trem, táxi e aplicativo em São Paulo para quem vem de fora ver um show: chegada, estação de cada palco, volta de madrugada e acessibilidade.",
     "date": "2026-12-21",
+    "dateModified": "2026-12-22",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/como-se-locomover-em-sao-paulo-shows-capa.jpg",
@@ -82,7 +83,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Quanto custa o metrô em São Paulo?",
-        "answer": "A tarifa comum do metrô e do trem é de R$ 5,40, e a do ônibus municipal, de R$ 5,30, nos valores publicados em 21 de dezembro de 2026. Confira antes de viajar, porque o último reajuste foi em janeiro."
+        "answer": "A tarifa comum do metrô e do trem é de R$ 5,40, e a do ônibus municipal, de R$ 5,30, nos valores publicados em 21 de dezembro de 2026. Aos domingos e em 25 de dezembro, 1º de janeiro e 25 de janeiro, o ônibus municipal é gratuito. Confira antes de viajar, porque o último reajuste foi em janeiro."
       },
       {
         "question": "Dá para ir de metrô até o Aeroporto de Congonhas?",
