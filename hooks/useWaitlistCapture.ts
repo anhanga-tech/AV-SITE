@@ -5,8 +5,9 @@ import { getTrackingDataObject } from '../utils/whatsapp';
 import { currentPageLocation } from '../utils/formAnalytics';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
+import { describeSubmitFailure, isSubmitConfirmed, readSubmitResponse } from '../lib/submit-confirmation';
 import type { LeadTracking, LeadUtms } from '../types/leadCapture';
-import type { SubmitWaitlistRequest, SubmitWaitlistResponse } from '../types/waitlist';
+import type { SubmitWaitlistRequest } from '../types/waitlist';
 
 type SubmitWaitlistResult =
     | {
@@ -32,13 +33,12 @@ function captureTrackingState(): { tracking: LeadTracking; utms: LeadUtms } {
 
 function buildSubmitWaitlistError(
     response: Response,
-    payload: Partial<SubmitWaitlistResponse> & Record<string, unknown>,
+    payload: Record<string, unknown>,
 ): SubmitWaitlistFailure {
     return {
         ok: false,
         requestId: typeof payload.requestId === 'string' ? payload.requestId : response.headers.get('X-Request-Id') || undefined,
-        error: typeof payload.error === 'string' ? payload.error : `Falha ao enviar cadastro (status ${response.status}).`,
-        code: typeof payload.code === 'string' ? payload.code : 'API_ERROR',
+        ...describeSubmitFailure(response, payload, 'Falha ao enviar cadastro'),
         status: response.status,
     };
 }
@@ -135,9 +135,9 @@ export function useWaitlistCapture(labels: WaitlistAnalyticsLabels = DEFAULT_ANA
                 body: JSON.stringify({ ...payload, ...getAntiBotFields() }),
             });
 
-            const responsePayload = await response.json().catch(() => ({})) as Partial<SubmitWaitlistResponse> & Record<string, unknown>;
+            const responsePayload = await readSubmitResponse(response);
 
-            if (!response.ok) {
+            if (!isSubmitConfirmed(response, responsePayload)) {
                 const failure = buildSubmitWaitlistError(response, responsePayload);
                 setError(failure.error);
                 return failure;

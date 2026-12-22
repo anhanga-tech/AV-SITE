@@ -3,8 +3,9 @@ import { useAntiBot } from './useAntiBot';
 import { getTrackingDataObject } from '../utils/whatsapp';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
+import { describeSubmitFailure, isSubmitConfirmed, readSubmitResponse } from '../lib/submit-confirmation';
 import type { LeadTracking, LeadUtms } from '../types/leadCapture';
-import type { SubmitQuizRequest, SubmitQuizResponse } from '../types/quiz';
+import type { SubmitQuizRequest } from '../types/quiz';
 
 export type SubmitQuizResult =
     | { ok: true; requestId: string; warning?: string }
@@ -76,16 +77,13 @@ export function useQuizCapture() {
                 body: JSON.stringify({ ...payload, ...getAntiBotFields() }),
             });
 
-            const data = await response.json().catch(() => ({})) as Partial<SubmitQuizResponse> & Record<string, unknown>;
+            const data = await readSubmitResponse(response);
 
-            if (!response.ok) {
-                const errMsg = typeof data.error === 'string'
-                    ? data.error
-                    : `Falha ao registrar (status ${response.status}).`;
-                const errCode = typeof data.code === 'string' ? data.code : 'API_ERROR';
-                setError(errMsg);
+            if (!isSubmitConfirmed(response, data)) {
+                const failure = describeSubmitFailure(response, data, 'Falha ao registrar');
+                setError(failure.error);
                 setIsSubmitting(false);
-                return { ok: false, error: errMsg, code: errCode, status: response.status };
+                return { ok: false, ...failure, status: response.status };
             }
 
             // Enrichment calls (e.g. WhatsApp added on the result screen) reuse the

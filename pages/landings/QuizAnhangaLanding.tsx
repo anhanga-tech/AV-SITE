@@ -144,6 +144,7 @@ type QuizAction =
     | { type: 'ANSWER'; qId: string; value: string[] }
     | { type: 'SUBMIT_RESULT'; leadForm: LeadForm; profileKey: ProfileKey; baseWaUrl: string }
     | { type: 'SUBMIT_FAILED' }
+    | { type: 'SUBMIT_RECOVERED' }
     | { type: 'RESTART' };
 
 const QUIZ_INITIAL_STATE: QuizState = {
@@ -162,6 +163,7 @@ function quizReducer(state: QuizState, action: QuizAction): QuizState {
         case 'ANSWER': return { ...state, answers: { ...state.answers, [action.qId]: action.value } };
         case 'SUBMIT_RESULT': return { ...state, leadForm: action.leadForm, profileKey: action.profileKey, baseWaUrl: action.baseWaUrl, submitFailed: false };
         case 'SUBMIT_FAILED': return { ...state, submitFailed: true };
+        case 'SUBMIT_RECOVERED': return { ...state, submitFailed: false };
         case 'RESTART': return { ...QUIZ_INITIAL_STATE };
     }
 }
@@ -286,13 +288,24 @@ export default function QuizAnhangaLanding() {
     // Phone is captured only on the result screen, after the lead already exists.
     // Re-submit to enrich the existing lead (n8n + Salesforce) with the WhatsApp
     // number; suppress the conversion event so it isn't double-counted.
-    const handlePhoneSubmit = useCallback((phone: string) => {
+    // When the first submit failed, this one is the retry that creates the lead:
+    // the conversion has not fired yet, so it fires here once confirmed.
+    const handlePhoneSubmit = useCallback(async (phone: string) => {
         if (!leadForm || !profileKey) return;
-        void submitQuiz(
+        const result = await submitQuiz(
             buildQuizSubmitInput(leadForm, profileKey, answers, { skipped: prefill.skip, whatsapp: phone }),
-            { trackConversion: false },
+            { trackConversion: submitFailed },
         );
-    }, [leadForm, profileKey, answers, prefill.skip, submitQuiz]);
+        if (!submitFailed || !result.ok) return;
+
+        dispatch({ type: 'SUBMIT_RECOVERED' });
+        pushFormAnalyticsEvent({
+            event: 'submit_success',
+            formType: 'quiz_lead',
+            formId: 'quiz-anhanga',
+            destination: selectMainDestination(profileKey, answers.destino ?? []).name,
+        });
+    }, [leadForm, profileKey, answers, prefill.skip, submitFailed, submitQuiz]);
 
     function restart() {
         dispatch({ type: 'RESTART' });
@@ -336,7 +349,7 @@ export default function QuizAnhangaLanding() {
                                 onLeadSubmit={(data, skipped) => void handleLeadSubmit(data, skipped)}
                                 onRestart={restart}
                                 onGo={go}
-                                onPhoneSubmit={handlePhoneSubmit}
+                                onPhoneSubmit={(phone) => void handlePhoneSubmit(phone)}
                                 honeypotProps={honeypotProps}
                             />
                         </div>
