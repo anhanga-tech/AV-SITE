@@ -34,6 +34,7 @@ const POINTS = [
 // Match the hero's lg:block breakpoint. CSS visibility alone does not prevent
 // the WebGL module and its texture from downloading on smaller screens.
 const DESKTOP_QUERY = '(min-width: 1024px)';
+const GLOBE_READY_TIMEOUT_MS = 10_000;
 const subscribeDesktop = (onChange: () => void) => {
     const query = window.matchMedia(DESKTOP_QUERY);
     query.addEventListener('change', onChange);
@@ -48,12 +49,56 @@ export function CorpGlobe() {
 }
 
 function DesktopGlobe() {
+    const previewRef = useRef<HTMLDivElement>(null);
+    const [requested, setRequested] = useState(false);
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        // The decorative layer ignores pointer events so it never covers the CTA.
+        const hero = previewRef.current?.closest('section');
+        if (!hero) return;
+
+        const requestGlobe = (event: PointerEvent) => {
+            const { left, width } = hero.getBoundingClientRect();
+            if (event.clientX < left + width * 2 / 3 || prefersReducedMotion()) return;
+
+            const { connection } = navigator as Navigator & {
+                connection?: { saveData?: boolean; effectiveType?: string };
+            };
+            if (connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')) return;
+
+            hero.removeEventListener('pointermove', requestGlobe);
+            setRequested(true);
+        };
+        hero.addEventListener('pointermove', requestGlobe);
+        return () => hero.removeEventListener('pointermove', requestGlobe);
+    }, []);
+
+    return (
+        <div ref={previewRef} className="relative w-full h-full">
+            {!ready && (
+                <img src="/images/corp-globe.svg" alt="" width="1200" height="1200"
+                    className="absolute inset-0" data-testid="corp-globe-preview" />
+            )}
+            {requested && <AnimatedGlobe onReady={setReady} />}
+        </div>
+    );
+}
+
+function AnimatedGlobe({ onReady }: { onReady: (ready: boolean) => void }) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [loadFailed, setLoadFailed] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         let cleanup: (() => void) | null = null;
+        let readyTimeout: number | undefined;
+        const stop = () => {
+            cancelled = true;
+            window.clearTimeout(readyTimeout);
+            cleanup?.();
+            cleanup = null;
+        };
         const el = containerRef.current;
         if (!el) return;
 
@@ -62,7 +107,18 @@ function DesktopGlobe() {
         import('globe.gl').then(({ default: Globe }) => {
             if (cancelled || !el) return;
 
-            const globe = new Globe(el)
+            const globe = new Globe(el, { animateIn: false });
+            // Failed textures never trigger onGlobeReady. Keep the SVG and stop WebGL.
+            readyTimeout = window.setTimeout(() => {
+                stop();
+                el.replaceChildren();
+                onReady(false);
+            }, GLOBE_READY_TIMEOUT_MS);
+            globe
+                .onGlobeReady(() => {
+                    window.clearTimeout(readyTimeout);
+                    if (!cancelled) onReady(true);
+                })
                 .backgroundColor('rgba(0,0,0,0)')
                 .width(el.clientWidth)
                 .height(el.clientHeight)
@@ -132,15 +188,15 @@ function DesktopGlobe() {
             };
         }).catch((err) => {
             console.error('Failed to load globe.gl:', err);
-            if (!cancelled) setLoadFailed(true);
+            if (!cancelled) {
+                stop();
+                onReady(true);
+                setLoadFailed(true);
+            }
         });
 
-        return () => {
-            cancelled = true;
-            cleanup?.();
-            cleanup = null;
-        };
-    }, []);
+        return stop;
+    }, [onReady]);
 
     if (loadFailed) {
         return (
