@@ -19,10 +19,10 @@ const POPULAR_DESTINATIONS = [
     link: "/beto-carrero/"
   },
   {
-    title: "Lollapalooza",
-    image: optimizeRemoteImageUrl('images/categories/lollapalooza-2026.webp', 600, 600),
+    title: "Shows em São Paulo",
+    image: optimizeRemoteImageUrl('images/lollapalooza/hero/crowd-poster.jpg', 600, 600),
     rotate: "-rotate-1",
-    link: "/lollapalooza/"
+    link: "/shows-em-sao-paulo/"
   }
 ];
 

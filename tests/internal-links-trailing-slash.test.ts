@@ -30,6 +30,12 @@ test('cards de destinos da home apontam para a URL canônica com barra', () => {
   for (const link of links) assert.match(link, /\/$/, link);
 });
 
+test('cards de destinos da home levam à landing de shows em São Paulo', () => {
+  const source = fs.readFileSync(path.join(root, 'components/Categories.tsx'), 'utf8');
+
+  assert.match(source, /title:\s*"Shows em São Paulo"[^}]*link:\s*"\/shows-em-sao-paulo\/"/);
+});
+
 test('links internos da página /links terminam em barra', () => {
   const internal = linksPageConfig.links.filter((link) => link.type === 'internal' && link.href);
 
