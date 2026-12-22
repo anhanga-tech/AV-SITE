@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -72,6 +72,14 @@ test('foto de terceiros vai ao ar com autor, fonte e licença, e o arquivo exist
     assert.ok(html.includes(licenseUrl ?? license), id);
     for (const width of [640, 1280]) assert.ok(existsSync(`public/images/shows/${id}-${width}.webp`), id);
   }
+});
+
+test('landing e guia de deslocamento apontam um para o outro', () => {
+  const guidePath = '/blog/como-se-locomover-em-sao-paulo-shows/';
+  assert.ok(renderApp([]).includes(`href="${guidePath}"`));
+  const guide = readFileSync(`content${guidePath.slice(0, -1)}.mdx`, 'utf8');
+  assert.ok(guide.includes('](/shows-em-sao-paulo/)'));
+  assert.match(guide, /Transporte e ingresso não estão inclusos/);
 });
 
 test('foto de show que saiu da agenda não deixa crédito para trás', () => {
