@@ -19,6 +19,8 @@ const LOLLA_ITEMS: WhyUsItem[] = [
 interface WhyUsProps {
   items?: WhyUsItem[];
   image?: { path: string; alt: string };
+  caption?: string;
+  titleHighlight?: string;
 }
 
 const LOLLA_IMAGE = {
@@ -26,7 +28,12 @@ const LOLLA_IMAGE = {
   alt: 'Multidão feliz em um festival de música com confetes e luzes',
 };
 
-const WhyUs: React.FC<WhyUsProps> = ({ items = LOLLA_ITEMS, image = LOLLA_IMAGE }) => {
+const WhyUs: React.FC<WhyUsProps> = ({
+  items = LOLLA_ITEMS,
+  image = LOLLA_IMAGE,
+  caption = 'A logística é nossa.',
+  titleHighlight = 'A gente cuida do resto.',
+}) => {
   const { elementRef, isVisible } = useIntersectionObserver(0.2);
 
   return (
@@ -52,7 +59,7 @@ const WhyUs: React.FC<WhyUsProps> = ({ items = LOLLA_ITEMS, image = LOLLA_IMAGE 
                   
                   <div className="absolute bottom-6 left-6 text-white max-w-xs">
                      <p className="font-bold text-lg mb-1">A vibe é sua.</p>
-                     <p className="text-sm text-zinc-200">A logística é nossa.</p>
+                     <p className="text-sm text-zinc-200">{caption}</p>
                   </div>
               </div>
               
@@ -63,7 +70,7 @@ const WhyUs: React.FC<WhyUsProps> = ({ items = LOLLA_ITEMS, image = LOLLA_IMAGE 
           
           <div className={`w-full lg:w-1/2 animate-on-scroll ${isVisible ? 'is-visible' : ''}`} style={{ transitionDelay: '200ms' }}>
             <h2 id="why-us-heading" className="text-3xl md:text-5xl font-black text-zinc-900 mb-8 leading-tight">
-              Você cuida da setlist.<br /><span className="text-anhanga-blue">A gente cuida do resto.</span>
+              Você cuida da setlist.<br /><span className="text-anhanga-blue">{titleHighlight}</span>
             </h2>
 
             <div className="space-y-8">

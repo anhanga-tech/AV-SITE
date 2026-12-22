@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, BedDouble, BusFront } from 'lucide-react';
+import { ArrowRight, BedDouble, TrainFront } from 'lucide-react';
 import { buildShowContact, formatShowDates, type Show } from '../../../lib/shows';
 import { openContactModal } from '../../../utils/contactForm';
 import { PLANNER_SECTION_ID } from './content';
@@ -35,10 +35,10 @@ const ShowsPlanner: React.FC<{ shows: Show[] }> = ({ shows }) => {
               id="planner-heading"
               className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-[0.9] uppercase italic tracking-tighter mb-8"
             >
-              Você com o ingresso. <span className="text-anhanga-yellow">A gente com o resto.</span>
+              Você com o ingresso. <span className="text-anhanga-yellow">A gente com o hotel.</span>
             </h2>
             <p className="text-lg md:text-xl text-zinc-400 font-medium leading-relaxed max-w-xl mb-10">
-              Conte qual é o show e de onde você sai. Um consultor responde com opções de hotel e transporte.
+              Conte qual é o show e de onde você sai. Um consultor responde com opções de hospedagem.
             </p>
             <ul className="grid gap-6 w-full max-w-lg">
               <li className="flex gap-4 p-6 bg-white/[0.03] border border-white/10">
@@ -52,11 +52,11 @@ const ShowsPlanner: React.FC<{ shows: Show[] }> = ({ shows }) => {
               </li>
               <li className="flex gap-4 p-6 bg-white/[0.03] border border-white/10">
                 <span className="bg-anhanga-blue text-white p-3 h-fit">
-                  <BusFront size={20} strokeWidth={3} aria-hidden="true" />
+                  <TrainFront size={20} strokeWidth={3} aria-hidden="true" />
                 </span>
                 <div>
-                  <h3 className="font-black text-white uppercase tracking-wider mb-2">Transporte</h3>
-                  <p className="text-sm text-zinc-400 leading-relaxed font-medium">Ida e volta combinadas antes da viagem.</p>
+                  <h3 className="font-black text-white uppercase tracking-wider mb-2">Localização</h3>
+                  <p className="text-sm text-zinc-400 leading-relaxed font-medium">Sugestões de bairro de acordo com o palco e a estação mais próxima.</p>
                 </div>
               </li>
             </ul>
@@ -124,7 +124,7 @@ const ShowsPlanner: React.FC<{ shows: Show[] }> = ({ shows }) => {
                 <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-2" aria-hidden="true" />
               </button>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                No próximo passo a gente pede seu nome e WhatsApp. Ingresso não incluso.
+                No próximo passo a gente pede seu nome e WhatsApp. Ingresso e transporte não inclusos.
               </p>
             </form>
           </div>

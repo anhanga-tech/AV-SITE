@@ -161,7 +161,7 @@ export function buildShowContact(show: { artist: string; venue?: string } | null
     source: SHOWS_CONTACT_SOURCE,
     destination: label ? `Show em São Paulo: ${label}` : 'Show em São Paulo',
     originCity: origin || undefined,
-    message: `Olá! Quero hospedagem e transporte para ${label ? `o show: ${label}` : 'um show em São Paulo'}.${
+    message: `Olá! Quero hospedagem para ${label ? `o show: ${label}` : 'um show em São Paulo'}.${
       origin ? ` Saio de ${origin}.` : ''
     }`,
   };

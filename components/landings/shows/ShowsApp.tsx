@@ -70,12 +70,17 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
         </ClientOnly>
         <PackageFeatures
           features={SHOWS_FEATURES}
-          badge="Hospedagem + transporte"
+          badge="Hospedagem para shows"
           titleLead="Você escolhe o show."
-          titleHighlight="A gente monta a viagem."
+          titleHighlight="A gente encontra o hotel."
           cta={{ text: PLANNER_CTA_LABEL, href: PLANNER_HREF, id: 'btn-shows-planner-mid', dataTracking: 'mid-shows-planner' }}
         />
-        <WhyUs items={SHOWS_WHY_US} image={SHOWS_WHY_US_IMAGE} />
+        <WhyUs
+          items={SHOWS_WHY_US}
+          image={SHOWS_WHY_US_IMAGE}
+          caption="O hotel é com a gente."
+          titleHighlight="A gente cuida do hotel."
+        />
         {children}
         <section className="py-24 bg-anhanga-blue relative overflow-hidden" aria-labelledby="shows-cta-heading">
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '30px 30px' }} aria-hidden="true" />
@@ -84,7 +89,7 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
               Já sabe qual é o show?
             </h2>
             <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-              Fale com a gente e saia com hotel e transporte combinados.
+              Fale com a gente e receba opções de hotel para a data.
             </p>
             <Button
               text={PLANNER_CTA_LABEL}
@@ -98,7 +103,7 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
       </main>
       <Footer
         source={SHOWS_CONTACT_SOURCE}
-        note="Nota: a Anhangá vende hospedagem e transporte. Ingressos não estão inclusos nem são vendidos aqui. Nomes de artistas, eventos e locais pertencem aos seus titulares."
+        note="Nota: nesta página a Anhangá oferece hospedagem. Ingressos e transporte não estão inclusos. Nomes de artistas, eventos e locais pertencem aos seus titulares."
       />
       <a
         href={PLANNER_HREF}
