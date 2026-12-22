@@ -10,7 +10,6 @@
  * o primeiro envio pode ter chegado sem a resposta ser lida: com o mesmo id o
  * servidor responde replay em vez de duplicar o evento.
  */
-import { getConsent } from './consent';
 import { ADS_NOTICE_VERSION } from './consent-notices';
 import { createAdsEventId, registerAdsConsent } from './consent-registration';
 
@@ -65,13 +64,7 @@ export function revokeAdsConsent(act: { subjectKey: string; occurredAt: string }
   void send(pending);
 }
 
-/**
- * Não reenvia por cima de um aceite em andamento: o servidor troca um
- * `occurredAt` no futuro (relógio do visitante adiantado) pela hora de
- * chegada, e a recusa antiga passaria à frente do aceite mais novo.
- */
 export function resendPendingRevocation(): void {
-  if (getConsent() === 'marketing') return;
   const pending = readPending();
   if (pending) void send(pending);
 }

@@ -14,7 +14,7 @@ import {
   setConsent,
 } from './consent';
 import { registerAdsConsent } from './consent-registration';
-import { clearPendingRevocation, revokeAdsConsent } from './pending-revocation';
+import { clearPendingRevocation, resendPendingRevocation, revokeAdsConsent } from './pending-revocation';
 
 declare global {
   interface Window {
@@ -88,6 +88,9 @@ export const getManualBannerVisibility = (): boolean => resetRequested;
 export const getServerBannerVisibility = (): boolean => true;
 
 let consentEpoch = 0;
+// Aceite desta aba ainda sem resposta. Não dá para usar a escolha do localStorage: ela
+// sobrevive a um aceite abandonado no meio e bloquearia o reenvio da recusa para sempre.
+let grantInFlight = false;
 
 const handleChoice = (choice: ConsentChoice): void => {
   const epoch = ++consentEpoch;
@@ -99,9 +102,11 @@ const handleChoice = (choice: ConsentChoice): void => {
   resetRequested = false;
   notifyStore();
 
+  grantInFlight = choice === 'marketing';
   if (choice === 'marketing') {
     void registerAdsConsent({ action: 'grant', subjectKey, occurredAt }).then((receipt) => {
       if (epoch !== consentEpoch) return;
+      grantInFlight = false;
       if (!receipt) {
         // Storage gravou "marketing" mas o ledger não confirmou: reabre.
         // Se o storage nem aceitou a escrita, getConsent() segue null e o
@@ -114,6 +119,9 @@ const handleChoice = (choice: ConsentChoice): void => {
         }
         return;
       }
+      // Outra aba recusou enquanto este aceite corria: a escolha mais nova vale, e a
+      // pendência dela precisa continuar guardada.
+      if (getConsent() !== 'marketing') return;
       markConsentRegistered(receipt);
       clearPendingRevocation();
     });
@@ -126,6 +134,15 @@ const handleChoice = (choice: ConsentChoice): void => {
 export const acceptConsent = (): void => handleChoice('marketing');
 
 export const declineConsent = (): void => handleChoice('essential');
+
+/**
+ * Não reenvia por cima de um aceite em andamento: o servidor troca um `occurredAt` no
+ * futuro (relógio do visitante adiantado) pela hora de chegada, e a recusa antiga passaria
+ * à frente do aceite mais novo.
+ */
+export const resendUnconfirmedRefusal = (): void => {
+  if (!grantInFlight) resendPendingRevocation();
+};
 
 // Drena o clique que a ponte pré-hidratação de index.html anotou. O banner fica visível a
 // partir do primeiro paint, muito antes dos onClick do React existirem; a ponte anota a
@@ -142,6 +159,7 @@ export const drainPreHydrationChoice = (): void => {
 export function _resetBannerVisibilityStateForTests(): void {
   resetRequested = false;
   dismissed = false;
+  grantInFlight = false;
   consentEpoch += 1;
 }
 

@@ -55,7 +55,11 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
   cleanup();
   _resetBannerVisibilityStateForTests();
-  localStorage.clear();
+  try {
+    localStorage.clear();
+  } catch {
+    // teste com storage bloqueado
+  }
 });
 
 test('a refusal the server did not record is resent unchanged on the next visit, until it is recorded', async () => {
@@ -124,6 +128,61 @@ test('an acceptance that fails keeps the older refusal pending', async () => {
 
   assert.deepEqual(sent.map((body) => body.action), ['revoke', 'grant', 'revoke']);
   assert.equal(sent[2].eventId, sent[0].eventId);
+});
+
+test('an acceptance abandoned before the reply does not block the older refusal', async () => {
+  await visitPage();
+  respond = unavailable;
+  await choose(declineConsent);
+  respond = () => new Promise(() => {});
+  await choose(acceptConsent);
+  await choose(() => { window.dispatchEvent(new Event('online')); });
+  assert.deepEqual(sent.map((body) => body.action), ['revoke', 'grant'], 'aceite em andamento segura o reenvio');
+
+  respond = recorded;
+  await visitPage();
+  assert.equal(getConsent(), 'marketing');
+  assert.equal(sent[2]?.eventId, sent[0].eventId);
+});
+
+test('a refusal made in another tab survives the late reply to an older acceptance', async () => {
+  await visitPage();
+  let finish: (response: Response) => void = () => {};
+  respond = () => new Promise((resolve) => { finish = resolve; });
+  await choose(acceptConsent);
+
+  // O que a outra aba deixa no localStorage compartilhado quando o POST dela falha.
+  const refusal = {
+    eventId: 'ads_other_tab_refusal',
+    subjectKey: sent[0].subjectKey,
+    occurredAt: new Date().toISOString(),
+    noticeVersion: sent[0].noticeVersion,
+  };
+  localStorage.setItem('anhanga_cookie_consent', 'essential');
+  localStorage.setItem('anhanga_consent_pending_revoke', JSON.stringify(refusal));
+  finish(recorded(sent[0]));
+  await settle();
+  assert.equal(getConsent(), 'essential');
+  assert.equal(hasRegisteredAdsConsent(), false);
+
+  respond = recorded;
+  await visitPage();
+  assert.equal(sent[1]?.eventId, refusal.eventId);
+});
+
+test('without localStorage the refusal is still sent, once', async (t) => {
+  await visitPage();
+  respond = unavailable;
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!;
+  t.after(() => Object.defineProperty(globalThis, 'localStorage', original));
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get: () => { throw new Error('SecurityError'); },
+  });
+  await choose(declineConsent);
+  await choose(() => { window.dispatchEvent(new Event('online')); });
+
+  assert.deepEqual(sent.map((body) => body.action), ['revoke']);
 });
 
 test('a corrupted pending refusal is ignored', async () => {

@@ -102,6 +102,13 @@ test('upstash append replay completes an event whose subject list write was lost
     );
 });
 
+test('a subject list with the same event twice keeps the effective action', () => {
+    // Um reenvio pode completar a lista enquanto a primeira tentativa ainda grava.
+    const grant = { ...draft, recordedAt: '2026-10-13T12:00:01.000Z' };
+    const revoke = { ...grant, id: 'evt-upstash-revoke', action: 'revoke' as const, occurredAt: '2026-10-13T12:05:00.000Z' };
+    assert.equal(effectiveAction([grant, revoke, revoke, grant], 'email_marketing'), 'revoke');
+});
+
 test('upstash append replay reflects a revocation that is already in the list', async () => {
     const stored = JSON.stringify({ ...draft, recordedAt: '2026-10-13T12:00:01.000Z' });
     const revoke = JSON.stringify({
