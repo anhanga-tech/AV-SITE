@@ -387,6 +387,34 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     await expect(manage).toBeFocused();
   });
 
+  test('recusa que o servidor não gravou é reenviada na próxima visita', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Aceitar' }).click();
+    await waitForRegisteredAdsConsent(page);
+
+    const revokes: Array<{ eventId: string; occurredAt: string }> = [];
+    let ledgerDown = true;
+    await page.route('**/api/consent', async (route) => {
+      const body = route.request().postDataJSON() as { action: string; eventId: string; occurredAt: string };
+      if (body.action === 'revoke') revokes.push({ eventId: body.eventId, occurredAt: body.occurredAt });
+      if (ledgerDown) await route.fulfill({ status: 503 });
+      else await route.fallback();
+    });
+    const pending = () => page.evaluate(() => localStorage.getItem('anhanga_consent_pending_revoke'));
+
+    await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
+    await page.getByRole('button', { name: 'Recusar' }).click();
+    await expect.poll(() => revokes.length).toBeGreaterThan(0);
+    await expect(page.locator('#cookie-consent-banner')).toHaveCount(0);
+
+    ledgerDown = false;
+    // Outra rota: revogar já recarrega a página atual, e um reload() disputaria com esse.
+    await page.goto('/sobre/');
+    await expect.poll(pending).toBeNull();
+    expect(new Set(revokes.map((body) => JSON.stringify(body))).size).toBe(1);
+    await expect(page.locator('#cookie-consent-banner')).toHaveCount(0);
+  });
+
   test('banner precede o conteúdo das rotas na ordem do DOM (acessibilidade de teclado)', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('dialog', { name: 'Preferências de cookies' })).toBeVisible();

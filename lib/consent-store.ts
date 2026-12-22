@@ -153,6 +153,11 @@ export async function hasActiveAdsReceipt(id: string): Promise<boolean> {
     return adsGrantIsActive(await getConsentStore().readSubject(event.subjectKey), id);
 }
 
+async function pushToSubject(subjectKey: string, payload: string): Promise<void> {
+    await upstash(['RPUSH', subjectListKey(subjectKey), payload]);
+    await upstash(['EXPIRE', subjectListKey(subjectKey), RETENTION_SECONDS]);
+}
+
 function upstashStore(): ConsentStore {
     return {
         async readSubject(subjectKey) {
@@ -173,10 +178,11 @@ function upstashStore(): ConsentStore {
             const existingEvent = parseEvent(existingRaw);
             const current = parseEvents(subjectRows);
             if (existingEvent) {
-                const events = current.some((event) => event.id === draft.id)
-                    ? current
-                    : [...current, existingEvent];
-                return { status: 'replay', events };
+                if (current.some((event) => event.id === draft.id)) return { status: 'replay', events: current };
+                // A tentativa anterior gravou o evento e caiu antes da lista do
+                // sujeito, que é o que decide o estado efetivo: completa agora.
+                await pushToSubject(existingEvent.subjectKey, JSON.stringify(existingEvent));
+                return { status: 'replay', events: [...current, existingEvent] };
             }
             const recordedAt = new Date().toISOString();
             const planned = planAppend(current, draft, recordedAt);
@@ -188,8 +194,7 @@ function upstashStore(): ConsentStore {
                 const raced = await this.readSubject(draft.subjectKey);
                 return { status: 'replay', events: raced };
             }
-            await upstash(['RPUSH', subjectListKey(draft.subjectKey), payload]);
-            await upstash(['EXPIRE', subjectListKey(draft.subjectKey), RETENTION_SECONDS]);
+            await pushToSubject(draft.subjectKey, payload);
             return planned;
         },
         async readAnonEmail(anonKey) {

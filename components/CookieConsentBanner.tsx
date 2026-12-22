@@ -9,6 +9,7 @@ import {
   getManualBannerVisibility,
   getServerBannerVisibility,
   releasePrepaintGate,
+  resendUnconfirmedRefusal,
   subscribeToBannerVisibility,
 } from '@/lib/cookie-banner-visibility';
 
@@ -33,6 +34,13 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
     // assinatura de `useSyncExternalStore` é declarada acima deste efeito, então já está
     // ativa quando o drain dispara o evento — sem isso o banner não reabriria.
     registerConsentBannerListener();
+  }, []);
+
+  // Depois do drain acima: um aceite recém-drenado impede o reenvio da recusa antiga.
+  useEffect(() => {
+    resendUnconfirmedRefusal();
+    window.addEventListener('online', resendUnconfirmedRefusal);
+    return () => window.removeEventListener('online', resendUnconfirmedRefusal);
   }, []);
 
   // Devolve o controle da visibilidade ao React assim que o banner sai da tela: enquanto
