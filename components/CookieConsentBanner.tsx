@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ADS_NOTICE_TEXT } from '@/lib/consent-notices';
 import { registerConsentBannerListener } from '@/lib/consent';
+import { resendPendingRevocation } from '@/lib/pending-revocation';
 import {
   acceptConsent,
   declineConsent,
@@ -33,6 +34,13 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
     // assinatura de `useSyncExternalStore` é declarada acima deste efeito, então já está
     // ativa quando o drain dispara o evento — sem isso o banner não reabriria.
     registerConsentBannerListener();
+  }, []);
+
+  // Depois do drain acima: um aceite recém-drenado impede o reenvio da recusa antiga.
+  useEffect(() => {
+    resendPendingRevocation();
+    window.addEventListener('online', resendPendingRevocation);
+    return () => window.removeEventListener('online', resendPendingRevocation);
   }, []);
 
   // Devolve o controle da visibilidade ao React assim que o banner sai da tela: enquanto

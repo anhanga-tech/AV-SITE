@@ -86,6 +86,22 @@ test('upstash append still reports a replay when the event already exists, with 
     );
 });
 
+test('upstash append replay completes an event whose subject list write was lost', async () => {
+    const revoke = { ...draft, action: 'revoke' as const };
+    const stored = JSON.stringify({ ...revoke, recordedAt: '2026-10-13T12:00:01.000Z' });
+    await withUpstashMock(
+        (command) => (command[0] === 'GET' ? stored : command[0] === 'LRANGE' ? [] : 1),
+        async (requests) => {
+            const outcome = await getConsentStore().append(revoke);
+            assert.equal(outcome.status, 'replay');
+            assert.equal(effectiveAction(outcome.events, 'email_marketing'), 'revoke');
+            const writes = requests.slice(1).map((request) => request.commands[0]);
+            assert.deepEqual(writes.map((command) => command?.[0]), ['RPUSH', 'EXPIRE']);
+            assert.deepEqual(writes[0]?.slice(1), ['lgpd:consent:subject:email:abc', stored]);
+        },
+    );
+});
+
 test('upstash append replay reflects a revocation that is already in the list', async () => {
     const stored = JSON.stringify({ ...draft, recordedAt: '2026-10-13T12:00:01.000Z' });
     const revoke = JSON.stringify({

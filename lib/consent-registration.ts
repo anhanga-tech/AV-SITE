@@ -5,14 +5,21 @@
 import { ADS_NOTICE_VERSION } from './consent-notices';
 import type { AdsConsentReceipt } from './consent';
 
+export function createAdsEventId(): string {
+    return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `ads_${crypto.randomUUID()}`
+        : `ads_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export async function registerAdsConsent(input: {
     action: 'grant' | 'revoke';
     subjectKey: string;
     occurredAt: string;
+    /** Reenvio do mesmo ato: repete o id e a versão do aviso originais. */
+    eventId?: string;
+    noticeVersion?: string;
 }): Promise<AdsConsentReceipt | null> {
-    const eventId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? `ads_${crypto.randomUUID()}`
-        : `ads_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const eventId = input.eventId ?? createAdsEventId();
 
     try {
         const response = await fetch('/api/consent', {
@@ -22,7 +29,7 @@ export async function registerAdsConsent(input: {
                 purpose: 'ads_measurement',
                 action: input.action,
                 origin: 'cookie_banner',
-                noticeVersion: ADS_NOTICE_VERSION,
+                noticeVersion: input.noticeVersion ?? ADS_NOTICE_VERSION,
                 eventId,
                 subjectKey: input.subjectKey,
                 occurredAt: input.occurredAt,

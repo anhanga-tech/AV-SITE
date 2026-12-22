@@ -14,6 +14,7 @@ import {
   setConsent,
 } from './consent';
 import { registerAdsConsent } from './consent-registration';
+import { clearPendingRevocation, revokeAdsConsent } from './pending-revocation';
 
 declare global {
   interface Window {
@@ -114,11 +115,12 @@ const handleChoice = (choice: ConsentChoice): void => {
         return;
       }
       markConsentRegistered(receipt);
+      clearPendingRevocation();
     });
     return;
   }
 
-  void registerAdsConsent({ action: 'revoke', subjectKey, occurredAt });
+  revokeAdsConsent({ subjectKey, occurredAt });
 };
 
 export const acceptConsent = (): void => handleChoice('marketing');
