@@ -26,6 +26,10 @@ const LOLLAPALOOZA_FAQ_ITEMS = [
     answer: 'As regiões com acesso facilitado à Linha 9 - Esmeralda, além de bairros como Pinheiros e Vila Olímpia, seguem sendo as mais estratégicas para quem quer logística inteligente nos dias de evento.'
   },
   {
+    question: 'O pacote inclui transporte até o autódromo?',
+    answer: 'Não. O transporte não está incluso. A gente considera o acesso à Linha 9-Esmeralda na hora de sugerir o hotel.'
+  },
+  {
     question: 'Posso montar um pacote personalizado para 2027?',
     answer: 'Sim. A lista de espera serve justamente para identificar quem quer prioridade quando retomarmos orçamento, hospedagem e operação para a próxima edição do Lollapalooza.'
   }
@@ -80,7 +84,7 @@ const LollapaloozaLanding: React.FC = () => {
             <h3 className="text-xl md:text-2xl font-extrabold text-brand-dark mb-3">O que segue valendo para quem quer ir ao festival</h3>
             <ul className="list-disc list-inside text-zinc-700 space-y-1 mb-6">
               <li>Hospedagem próxima a rotas de acesso ao festival</li>
-              <li>Transporte com melhor custo-benefício (Linha 9 – Esmeralda ou Lolla Express)</li>
+              <li>Orientação sobre como chegar pela Linha 9 – Esmeralda (transporte não incluso)</li>
               <li>Planejamento diário para os três dias de evento</li>
               <li>Suporte por WhatsApp para ajustes durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília)</li>
               <li>Curadoria de restaurantes e experiências em São Paulo ao redor do festival</li>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BedDouble, BusFront, Headset, Map, Wand2, type LucideIcon } from 'lucide-react';
+import { BedDouble, Headset, Map, TrainFront, Wand2, type LucideIcon } from 'lucide-react';
 import useIntersectionObserver from './hooks/useIntersectionObserver';
 import Button from './Button';
 import { WAITLIST_CTA_LABEL, WAITLIST_SECTION_ID } from './constants';
@@ -20,7 +20,7 @@ const FEATURES: FeatureItem[] = [
   {
     id: 'experience',
     title: 'O QUE FEZ 2026 ESGOTAR',
-    subtitle: 'A campanha combinou hotel estratégico, mobilidade planejada e suporte humano para quem queria viver o festival sem caos.',
+    subtitle: 'A campanha combinou hotel estratégico e suporte humano para quem queria viver o festival sem caos.',
     icon: Wand2,
     image: 'images/lollapalooza/package/esgotou-2026.webp',
     className: 'col-span-1 md:col-span-2 md:row-span-2 min-h-[400px] sm:min-h-[500px]'
@@ -43,9 +43,9 @@ const FEATURES: FeatureItem[] = [
   },
   {
     id: 'transport',
-    title: 'LOGÍSTICA INTELIGENTE',
-    subtitle: 'Rotas e deslocamentos desenhados para evitar perrengue no entorno de Interlagos.',
-    icon: BusFront,
+    title: 'TRANSPORTE É À PARTE',
+    subtitle: 'A gente não vende transporte. A Linha 9-Esmeralda atende o autódromo, e isso entra na escolha do hotel.',
+    icon: TrainFront,
     bgColor: 'bg-anhanga-yellow',
     className: 'col-span-1 md:col-span-1 md:row-span-1 min-h-[250px] sm:min-h-[300px]'
   },

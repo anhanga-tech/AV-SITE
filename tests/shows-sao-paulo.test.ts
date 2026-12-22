@@ -5,6 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import ShowsApp from '../components/landings/shows/ShowsApp.tsx';
+import { SHOWS_FAQ } from '../components/landings/shows/content.ts';
 import { isValidIsoDate } from '../lib/achados.ts';
 import { buildShowContact, formatShowDates, getUpcomingShows, SHOWS, type Show } from '../lib/shows.ts';
 
@@ -50,7 +51,7 @@ test('contato leva show e cidade de origem', () => {
 
 test('landing deixa claro que o ingresso não está incluso', () => {
   const html = renderApp([show('Banda', ['2027-03-10'])]);
-  assert.match(html, /Ingresso não incluso/);
+  assert.match(html, /Ingresso e transporte não inclusos/);
   assert.match(html, /data-testid="show-card"/);
   assert.doesNotMatch(html, /lista de espera|Lolla 2027|ingresso em mãos/i);
 });
@@ -120,4 +121,12 @@ test('bento da agenda fecha sem buraco enquanto os shows vão passando', () => {
     assert.equal(countGridHoles(tablet, 2), 0, `tablet com ${total}`);
     assert.equal(countGridHoles(desktop, 3), 0, `desktop com ${total}`);
   }
+});
+
+test('landing não promete transporte e avisa que ele não está incluso', () => {
+  const html = renderApp(SHOWS);
+  const copy = [html, JSON.stringify(SHOWS_FAQ), buildShowContact({ artist: 'U2' }).message].join(' ');
+  assert.match(html, /Ingresso e transporte não inclusos/);
+  assert.match(copy, /O transporte não está incluso/);
+  assert.doesNotMatch(copy, /(hotel|hospedagem) (e|\+) (o )?transporte|cuida .{0,40}transporte|ida e volta|transfer|a logística é nossa|cuida do resto/i);
 });

@@ -54,7 +54,7 @@ export const POIS: Poi[] = [
     type: 'airport',
     distance: '55 km',
     time: '1h 30min',
-    description: "Principal porta de entrada internacional. Recomendamos nosso transfer exclusivo que busca grupos acima de 10 pessoas mediante agendamento.",
+    description: "Principal porta de entrada internacional, com ligação por trem e metrô até Interlagos.",
     transitInfo: "Expresso Aeroporto até Luz ➔ Linha 4-Amarela até Pinheiros ➔ Linha 9-Esmeralda até Estação Autódromo. (~2h)",
     image: "images/lollapalooza/venue/gru.jpg"
   },

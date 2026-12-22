@@ -1,4 +1,4 @@
-import { BedDouble, BusFront, Headset, HeartHandshake, Map, Music2, ShieldCheck, Ticket, UserCheck } from 'lucide-react';
+import { BedDouble, Headset, HeartHandshake, Map, Music2, ShieldCheck, Ticket, TrainFront, UserCheck } from 'lucide-react';
 import type { FAQItem } from '../../LandingFAQ';
 import type { FeatureItem } from '../lollapalooza/PackageFeatures';
 import type { Poi, PoiStyle, VenueMapCopy } from '../lollapalooza/venueMapData';
@@ -25,8 +25,8 @@ export const SHOWS_NAV_CTA = {
 export const SHOWS_FEATURES: FeatureItem[] = [
   {
     id: 'city',
-    title: 'Você no show, sem perrengue',
-    subtitle: 'Você compra o ingresso no canal oficial. A gente monta a hospedagem e o transporte em volta da data.',
+    title: 'São Paulo a partir do palco',
+    subtitle: 'Você compra o ingresso no canal oficial. A gente encontra a hospedagem para a data e o local do show.',
     icon: Map,
     image: 'images/lollapalooza/package/sp-noite.jpg',
     className: 'col-span-1 md:col-span-2 md:row-span-2 min-h-[400px] sm:min-h-[500px]',
@@ -34,16 +34,16 @@ export const SHOWS_FEATURES: FeatureItem[] = [
   {
     id: 'hotel',
     title: 'Hotel na medida',
-    subtitle: 'Escolhido pelo local do show e pelo caminho de volta, não só pela diária.',
+    subtitle: 'Escolhido pelo local do show e pelo acesso ao metrô ou trem, não só pela diária.',
     icon: BedDouble,
     image: 'images/lollapalooza/package/hotel-medida.jpg',
     className: 'col-span-1 md:col-span-1 md:row-span-2 min-h-[300px] sm:min-h-[400px] md:min-h-full',
   },
   {
     id: 'transport',
-    title: 'Ida e volta combinadas',
-    subtitle: 'O transporte fica definido antes da viagem, inclusive como voltar quando o show acaba tarde.',
-    icon: BusFront,
+    title: 'Transporte é à parte',
+    subtitle: 'A gente não vende transporte. O mapa mostra a estação de cada local, e isso entra na escolha do hotel.',
+    icon: TrainFront,
     bgColor: 'bg-anhanga-yellow',
     className: 'col-span-1 md:col-span-1 md:row-span-1 min-h-[250px] sm:min-h-[300px]',
   },
@@ -69,7 +69,7 @@ export const SHOWS_WHY_US: WhyUsItem[] = [
   {
     Icon: UserCheck,
     title: 'Gente de verdade, não robô',
-    text: 'Você conta qual é o show e de onde sai. Um consultor monta a viagem com você.',
+    text: 'Você conta qual é o show e de onde sai. Um consultor procura o hotel com você.',
     color: 'yellow',
   },
   {
@@ -80,8 +80,8 @@ export const SHOWS_WHY_US: WhyUsItem[] = [
   },
   {
     Icon: HeartHandshake,
-    title: 'Tudo combinado antes',
-    text: 'Hotel, horários e caminho de volta ficam acertados antes de você sair de casa.',
+    title: 'Regras claras antes de fechar',
+    text: 'Diária, localização e condições de cancelamento explicadas antes de você confirmar o hotel.',
     color: 'green',
   },
 ];
@@ -144,15 +144,19 @@ export const getVenueStyle = (): PoiStyle => VENUE_STYLE;
 export const SHOWS_FAQ: FAQItem[] = [
   {
     question: 'O ingresso do show está incluso?',
-    answer: 'Não. A gente cuida da hospedagem e do transporte. O ingresso você compra direto na bilheteria oficial do evento.',
+    answer: 'Não. A gente cuida da hospedagem. O ingresso você compra direto na bilheteria oficial do evento.',
+  },
+  {
+    question: 'Vocês oferecem transporte até o show?',
+    answer: 'Não. O transporte não está incluso. O mapa desta página mostra a estação de metrô ou trem de cada local, e o consultor leva isso em conta na hora de sugerir o hotel.',
   },
   {
     question: 'Preciso ter o ingresso antes de falar com vocês?',
-    answer: 'Não precisa, mas a gente recomenda garantir o ingresso antes de fechar hotel e transporte, porque as regras de cancelamento são diferentes.',
+    answer: 'Não precisa, mas a gente recomenda garantir o ingresso antes de fechar o hotel, porque as regras de cancelamento são diferentes.',
   },
   {
     question: 'E se o show for adiado ou cancelado?',
-    answer: 'As condições de alteração e reembolso dependem do hotel e do transporte escolhidos. O consultor explica essas regras antes de você fechar.',
+    answer: 'As condições de alteração e reembolso dependem do hotel escolhido. O consultor explica essas regras antes de você fechar.',
   },
   {
     question: 'O show que eu quero não está na agenda. Vocês atendem?',

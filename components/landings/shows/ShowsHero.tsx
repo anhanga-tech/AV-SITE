@@ -50,7 +50,7 @@ const ShowsHero: React.FC = () => {
       <div className="relative z-10 container mx-auto px-4 text-center text-white pt-28 pb-16">
         <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 mb-6 md:mb-8 animate-fade-in">
           <span className="py-1.5 px-4 rounded-full bg-anhanga-yellow text-anhanga-darkBlue font-black text-xs md:text-sm uppercase tracking-widest flex items-center gap-2 shadow-[0_0_15px_rgba(255,214,0,0.5)]">
-            <BedDouble size={14} strokeWidth={3} aria-hidden="true" /> Hospedagem + transporte
+            <BedDouble size={14} strokeWidth={3} aria-hidden="true" /> Hospedagem para shows
           </span>
           <span className="py-1.5 px-4 rounded-full bg-white/10 backdrop-blur-md text-white font-bold text-xs md:text-sm uppercase tracking-widest flex items-center gap-2 border border-white/20">
             <MapPin size={14} aria-hidden="true" /> São Paulo - SP
@@ -62,12 +62,12 @@ const ShowsHero: React.FC = () => {
             Shows em São Paulo
           </span>{' '}
           <span className="inline text-xl sm:text-3xl md:text-5xl font-bold leading-snug md:leading-snug bg-white text-anhanga-darkBlue px-2 sm:px-4 py-1 rounded-sm shadow-xl box-decoration-clone">
-            com hotel e transporte resolvidos
+            com o hotel no lugar certo
           </span>
         </h1>
 
         <p className="text-base sm:text-lg md:text-xl mb-8 md:mb-10 max-w-2xl mx-auto text-zinc-200 font-medium drop-shadow-md leading-relaxed px-2">
-          Você garante o ingresso e curte o show. A gente cuida de onde ficar, de como chegar e de como voltar.
+          Você garante o ingresso e curte o show. A gente encontra onde ficar, de acordo com o local do palco.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -89,7 +89,7 @@ const ShowsHero: React.FC = () => {
 
         <p className="mt-6 md:mt-8 flex items-center justify-center gap-2 text-xs md:text-sm text-zinc-300 font-medium">
           <Ticket size={14} className="text-anhanga-yellow shrink-0" aria-hidden="true" />
-          Ingresso não incluso: compre na bilheteria oficial do evento.
+          Ingresso e transporte não inclusos.
         </p>
       </div>
 
