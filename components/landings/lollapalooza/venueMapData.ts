@@ -9,8 +9,36 @@ export interface Poi {
   time: string;
   description: string;
   transitInfo: string;
-  image: string;
+  /** Fundo do card na lista; sem imagem, o card fica branco. */
+  image?: string;
 }
+
+export interface VenueMainPin {
+  name: string;
+  coords: [number, number];
+  caption: string;
+}
+
+export interface VenueMapCopy {
+  titleLead: string;
+  titleHighlight: string;
+  transitLabel: string;
+  /** false quando `distance`/`time` não são medidas de carro (ex.: região e linha de metrô). */
+  showDriveTimes: boolean;
+}
+
+export const LOLLA_MAIN_PIN: VenueMainPin = {
+  name: 'Autódromo de Interlagos',
+  coords: [-23.701186, -46.697076],
+  caption: 'O Palco do Lolla',
+};
+
+export const LOLLA_MAP_COPY: VenueMapCopy = {
+  titleLead: 'Explore os arredores de',
+  titleHighlight: 'Interlagos',
+  transitLabel: 'Rota até o Autódromo (Transporte Público):',
+  showDriveTimes: true,
+};
 
 export interface PoiStyle {
   Icon: LucideIcon;

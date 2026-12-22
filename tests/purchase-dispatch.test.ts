@@ -36,6 +36,12 @@ function restoreEnv() {
   restoreEnvValue('PURCHASE_DISPATCH_ENABLED', originalEnv.PURCHASE_DISPATCH_ENABLED);
 }
 
+// O limitador em memória é compartilhado pelo arquivo todo. IPs fixos e distintos: com sorteio,
+// um teste podia cair no IP que o teste de rate limit esgota e receber 429 no lugar de 413.
+const RATE_LIMITED_CLIENT_IP = '203.0.113.1';
+const OVERSIZED_BODY_CLIENT_IP = '203.0.113.2';
+const STREAMED_BODY_CLIENT_IP = '203.0.113.3';
+
 function buildRequest(
   body: unknown,
   secret: string,
@@ -608,7 +614,7 @@ test('purchase-dispatch should return partial mode when GA4 succeeds and Meta fa
 
 test('purchase-dispatch should rate limit repeated requests from the same client', async (t) => {
   const calls: Array<{ url: string }> = [];
-  const clientIp = `203.0.113.${Math.floor(Math.random() * 200) + 1}`;
+  const clientIp = RATE_LIMITED_CLIENT_IP;
 
   t.after(() => {
     global.fetch = originalFetch;
@@ -824,7 +830,7 @@ test('purchase-dispatch should reject oversized bodies with 413 before dispatchi
 
   const oversized = { eventType: 'purchase', dealId: 'deal-1', padding: 'x'.repeat(64 * 1024) };
   const response = await handler(
-    buildRequest(oversized, 'expected-secret', { 'x-real-ip': `203.0.113.${Math.floor(Math.random() * 200) + 1}` }),
+    buildRequest(oversized, 'expected-secret', { 'x-real-ip': OVERSIZED_BODY_CLIENT_IP }),
   );
 
   assert.equal(response.status, 413);
@@ -854,7 +860,7 @@ test('purchase-dispatch should enforce the body cap while streaming even when Co
       'Content-Type': 'application/json',
       'X-Webhook-Secret': 'expected-secret',
       'Content-Length': '10',
-      'x-real-ip': `203.0.113.${Math.floor(Math.random() * 200) + 1}`,
+      'x-real-ip': STREAMED_BODY_CLIENT_IP,
     },
     body: stream,
     duplex: 'half',

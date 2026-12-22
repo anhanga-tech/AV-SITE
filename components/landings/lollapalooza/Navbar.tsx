@@ -9,7 +9,29 @@ import { useScrolled } from '../../Header/useScrolled';
  * Navbar com links de WhatsApp incluindo parâmetros de tracking.
  * Usa getWhatsAppLink() para capturar automaticamente UTMs, gclid, fbclid, ttclid, cid.
  */
-const Navbar: React.FC = () => {
+interface NavbarCta {
+  href: string;
+  label: string;
+  mobileLabel: string;
+  ariaLabel: string;
+  /** Sufixo dos ids e do data-tracking (ex.: `lolla-waitlist`). */
+  trackingId: string;
+}
+
+interface NavbarProps {
+  links?: { name: string; href: string }[];
+  cta?: NavbarCta;
+}
+
+const WAITLIST_CTA: NavbarCta = {
+  href: `#${WAITLIST_SECTION_ID}`,
+  label: 'Lista de Espera',
+  mobileLabel: 'Entrar na Lista',
+  ariaLabel: 'Ir para a lista de espera',
+  trackingId: 'lolla-waitlist',
+};
+
+const Navbar: React.FC<NavbarProps> = ({ links = NAVIGATION_LINKS, cta = WAITLIST_CTA }) => {
   const [isOpen, setIsOpen] = useState(false);
   // rAF-throttled scroll hook (shared with Header/BackToTop) instead of an
   // unthrottled listener that called setState on every native scroll event.
@@ -33,7 +55,7 @@ const Navbar: React.FC = () => {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">
-          {NAVIGATION_LINKS.map((link) => (
+          {links.map((link) => (
             <a
               key={link.name}
               href={link.href}
@@ -43,14 +65,14 @@ const Navbar: React.FC = () => {
             </a>
           ))}
           <a
-            href={`#${WAITLIST_SECTION_ID}`}
+            href={cta.href}
             className="bg-anhanga-yellow text-anhanga-darkBlue px-5 py-2 rounded-full font-bold text-sm flex items-center gap-2 hover:bg-anhanga-yellowHover transition-colors shadow-md focus:outline-none focus:ring-4 focus:ring-anhanga-yellow/50"
-            aria-label="Ir para a lista de espera"
-            id="btn-lolla-waitlist-header"
-            data-tracking="navbar-desktop-lolla-waitlist"
+            aria-label={cta.ariaLabel}
+            id={`btn-${cta.trackingId}-header`}
+            data-tracking={`navbar-desktop-${cta.trackingId}`}
           >
             <MessageCircle size={16} aria-hidden="true" />
-            Lista de Espera
+            {cta.label}
           </a>
         </div>
 
@@ -69,7 +91,7 @@ const Navbar: React.FC = () => {
       {/* Mobile Menu */}
       {isOpen && (
         <div className="absolute top-full left-0 w-full bg-white shadow-xl py-6 flex flex-col items-center gap-6 md:hidden">
-          {NAVIGATION_LINKS.map((link) => (
+          {links.map((link) => (
             <a
               key={link.name}
               href={link.href}
@@ -80,13 +102,13 @@ const Navbar: React.FC = () => {
             </a>
           ))}
           <a
-            href={`#${WAITLIST_SECTION_ID}`}
+            href={cta.href}
             onClick={() => setIsOpen(false)}
             className="bg-anhanga-yellow text-anhanga-darkBlue px-8 py-3 rounded-full font-bold focus:outline-none focus:ring-4 focus:ring-anhanga-yellow/50"
-            id="btn-lolla-waitlist-mobile"
-            data-tracking="navbar-mobile-lolla-waitlist"
+            id={`btn-${cta.trackingId}-mobile`}
+            data-tracking={`navbar-mobile-${cta.trackingId}`}
           >
-            Entrar na Lista
+            {cta.mobileLabel}
           </a>
         </div>
       )}

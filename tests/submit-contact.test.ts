@@ -115,6 +115,21 @@ test('chatbot contact modal saves trip context with the same key used for the pr
     }
 });
 
+test('landing de shows grava o show e a cidade de origem; outras origens não', async () => {
+    for (const [source, saved] of [['shows-sao-paulo', true], ['orlando', false]] as const) {
+        setOdooEnv();
+        const mock = createOdooMock();
+        global.fetch = mock.fetch;
+        const res = await handler(buildRequest(validBody({
+            source, destination: 'Show em São Paulo: U2, MorumBIS', originCity: 'Recife <PE>',
+        })));
+        assert.equal(res.status, 200);
+        const lead = mock.leadFields()!;
+        assert.equal(lead.x_destino, 'Show em São Paulo: U2, MorumBIS');
+        assert.equal(String(lead.description).includes('Origem: Recife &lt;PE&gt;'), saved, source);
+    }
+});
+
 test('writes children ages and trip days to the crm.lead description, sanitized and capped', async () => {
     setOdooEnv();
     const mock = createOdooMock();

@@ -43,6 +43,7 @@ test.describe('Smoke Suite', () => {
     const landingPages = [
       { path: '/orlando', title: /Orlando/i },
       { path: '/beto-carrero', title: /Beto Carrero/i },
+      { path: '/shows-em-sao-paulo', title: /Shows em São Paulo/i },
       { path: '/lollapalooza', title: /Lollapalooza/i },
     ];
 

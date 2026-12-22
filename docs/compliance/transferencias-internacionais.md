@@ -156,7 +156,7 @@ Requisições feitas direto pelo navegador do visitante, fora do consentimento d
 
 | Destinatário | Onde | Código | País — fonte | Alternativa |
 |---|---|---|---|---|
-| OpenStreetMap Foundation | Mapas das páginas de destinos e da landing Lollapalooza (tiles) | `components/destinations/useDestinationMap.ts`, `components/landings/lollapalooza/VenueMap.tsx` | Reino Unido — `política do fornecedor` | Carregar o mapa só após interação, ou servir tiles por proxy próprio |
+| OpenStreetMap Foundation | Mapas das páginas de destinos e das landings Lollapalooza e Shows em São Paulo (tiles) | `components/destinations/useDestinationMap.ts`, `components/landings/lollapalooza/VenueMap.tsx` | Reino Unido — `política do fornecedor` | Carregar o mapa só após interação, ou servir tiles por proxy próprio |
 | Iconify | 5 logos da barra de pesquisa com IA na página inicial | `components/AIResearchBar.tsx` | `a confirmar` | Versionar os SVGs no repositório |
 | Spotify AB | Player de playlist na landing Lollapalooza | `components/landings/lollapalooza/LineupSection.tsx` | Suécia — `política do fornecedor` | Carregar o iframe só após clique (facade) |
 | media.infotravel.com.br | Fotos de hotéis na página de proposta `/proposta/<id>` (URLs vindas da cotação da operadora; permitido no CSP `img-src`) | `lib/proposal-template.ts`, `lib/proposal-page.ts` | `a confirmar` — domínio da Infotravel (sistema de cotação da operadora) | Copiar as fotos para o R2 próprio ao criar a proposta |
@@ -180,7 +180,7 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 |---|---|
 | **Importador** | WhatsApp Ireland Ltd. / Meta Platforms, Inc. (EUA) |
 | **Serviços em uso** | Links `wa.me` nos CTAs de WhatsApp e no handoff do chatbot (`utils/whatsapp.ts`, `hooks/useLeadCapture.ts`, `components/ChatLeadForm.tsx`) |
-| **Dados** | A Meta recebe IP, dados do navegador e o texto pré-preenchido ao abrir o link. No chatbot, o link de orçamento identifica o canal. Após o envio do formulário, o chatbot acrescenta um protocolo pseudônimo à mensagem. O atendente pode buscar na descrição da oportunidade do Odoo o sufixo aleatório de `idempotency_key` (12 caracteres do UUID ou 6 no modo de compatibilidade). O protocolo não autentica o cliente. E-mail e roteiro permanecem fora da URL. O gerador compartilhado não anexa identificadores de campanha. Outros formulários podem incluir primeiro nome, duração da viagem ou idades das crianças na mensagem (`hooks/useContactForm.ts`). |
+| **Dados** | A Meta recebe IP, dados do navegador e o texto pré-preenchido ao abrir o link. No chatbot, o link de orçamento identifica o canal. Após o envio do formulário, o chatbot acrescenta um protocolo pseudônimo à mensagem. O atendente pode buscar na descrição da oportunidade do Odoo o sufixo aleatório de `idempotency_key` (12 caracteres do UUID ou 6 no modo de compatibilidade). O protocolo não autentica o cliente. E-mail e roteiro permanecem fora da URL. O gerador compartilhado não anexa identificadores de campanha. Outros formulários podem incluir primeiro nome, duração da viagem ou idades das crianças na mensagem (`hooks/useContactForm.ts`). A landing Shows em São Paulo inclui o show escolhido ou digitado e, se informada, a cidade de origem (`lib/shows.ts`). |
 | **Finalidade** | Continuidade do atendimento humano |
 | **Duração** | Retenção da conta WhatsApp Business da agência e da Meta — `a confirmar`; definir na tabela de retenção (#1544) |
 | **País/região** | Irlanda / EUA e infraestrutura global — `política do fornecedor` |

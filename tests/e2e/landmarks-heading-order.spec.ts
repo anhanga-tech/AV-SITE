@@ -15,6 +15,7 @@ const ROUTES = [
   '/beto-carrero/',
   '/orlando/',
   '/hopi-hari/',
+  '/shows-em-sao-paulo/',
   '/lollapalooza/',
   '/consultoria-de-viagem/',
   '/cruzeiros/',
