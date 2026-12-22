@@ -36,6 +36,13 @@ test.describe('/shows-em-sao-paulo', () => {
     });
   });
 
+  test('botão do calendário abre o contato com o show escolhido', async ({ page }) => {
+    const row = page.getByTestId('calendar-show').filter({ has: page.getByRole('button') }).last();
+    const artist = await row.locator('p').first().innerText();
+    await row.getByRole('button').click();
+    await expect(page.getByRole('dialog', { name: 'Fale com um consultor' })).toContainText(`Show em São Paulo: ${artist}`);
+  });
+
   test('não rola na horizontal no celular', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
