@@ -91,7 +91,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       }
     ],
     "slug": "como-se-locomover-em-sao-paulo-shows",
-    "readingTime": "14 min de leitura"
+    "readingTime": "13 min de leitura"
   },
   {
     "title": "Criança em voo nacional: quais documentos levar",
