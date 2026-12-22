@@ -38,7 +38,7 @@ export function WaitlistCopyPanel() {
       </m.h2>
 
       <m.p variants={ITEM_VARIANTS} className="text-lg md:text-xl text-zinc-400 font-medium leading-relaxed max-w-xl mb-12">
-        A jornada de 2026 lotou em tempo recorde. Garanta seu lugar na lista de prioridade para a edição 2027 e receba avisos antecipados sobre pacotes, logística e condições exclusivas Anhangá.
+        A jornada de 2026 lotou em tempo recorde. Garanta seu lugar na lista de prioridade para a edição 2027 e receba avisos antecipados sobre pacotes, hospedagem e condições exclusivas Anhangá.
       </m.p>
 
       <div className="grid gap-6 w-full max-w-lg">
@@ -57,8 +57,8 @@ export function WaitlistCopyPanel() {
             <Zap size={20} strokeWidth={3} aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-black text-white uppercase tracking-wider mb-2">Logística Hardcore</h3>
-            <p className="text-sm text-zinc-400 leading-relaxed font-medium">Saiba primeiro os hotéis mais próximos e as rotas mais eficientes.</p>
+            <h3 className="font-black text-white uppercase tracking-wider mb-2">Hotel bem localizado</h3>
+            <p className="text-sm text-zinc-400 leading-relaxed font-medium">Saiba primeiro quais hotéis ficam mais perto ou têm melhor acesso ao autódromo.</p>
           </div>
         </m.div>
       </div>

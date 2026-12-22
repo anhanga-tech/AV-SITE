@@ -2398,7 +2398,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "seoTitle": "Guia de Sobrevivência em Festivais",
     "excerpt": "Estratégias práticas, dicas de alimentação e o kit essencial para aproveitar seu festival de música sem se esgotar no meio do dia.",
     "date": "2026-01-24",
-    "dateModified": "2026-09-14",
+    "dateModified": "2026-12-21",
     "author": "felipe-william",
     "category": "Festivais",
     "image": "https://media.anhanga.tur.br/images/blog/guia-festivais.jpg",

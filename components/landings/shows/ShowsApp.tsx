@@ -75,12 +75,7 @@ function ShowsApp({ shows = getUpcomingShows(SHOWS, getShowsReferenceDate()), ch
           titleHighlight="A gente encontra o hotel."
           cta={{ text: PLANNER_CTA_LABEL, href: PLANNER_HREF, id: 'btn-shows-planner-mid', dataTracking: 'mid-shows-planner' }}
         />
-        <WhyUs
-          items={SHOWS_WHY_US}
-          image={SHOWS_WHY_US_IMAGE}
-          caption="O hotel é com a gente."
-          titleHighlight="A gente cuida do hotel."
-        />
+        <WhyUs items={SHOWS_WHY_US} image={SHOWS_WHY_US_IMAGE} />
         {children}
         <section className="py-24 bg-anhanga-blue relative overflow-hidden" aria-labelledby="shows-cta-heading">
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', backgroundSize: '30px 30px' }} aria-hidden="true" />

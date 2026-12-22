@@ -10,7 +10,7 @@ interface FooterProps {
   note?: string;
 }
 
-const DEFAULT_NOTE = 'Nota: Este site comercializa pacotes de viagem (hospedagem, transporte e turismo). Ingressos para o evento não estão inclusos no pacote base.';
+const DEFAULT_NOTE = 'Nota: a Anhangá oferece hospedagem para o festival. Ingressos e transporte não estão inclusos.';
 
 const Footer: React.FC<FooterProps> = ({ source = 'lollapalooza', note = DEFAULT_NOTE }) => {
   const logoUrl = BRAND_LOGO_WHITE_URL;

@@ -87,7 +87,7 @@ const Hero: React.FC = () => {
         </div>
         
         <p className="text-sm sm:text-lg md:text-xl mb-8 md:mb-10 max-w-2xl mx-auto text-zinc-200 font-medium drop-shadow-md leading-relaxed px-2">
-          Hospedagem selecionada, transporte exclusivo e suporte dedicado para você só se preocupar em curtir os shows.
+          Hospedagem selecionada e suporte dedicado para você curtir os shows. Ingresso e transporte não inclusos.
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
