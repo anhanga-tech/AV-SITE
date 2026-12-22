@@ -18,6 +18,10 @@ const GLOBE_STUB_MODULE = `
     window.__corpGlobeLifecycle.push('created');
     const api = new Proxy(function () {}, {
       get(_target, prop) {
+        if (prop === 'onGlobeReady') return callback => {
+          callback();
+          return api;
+        };
         if (prop === 'renderer') return () => null;
         if (prop === 'controls') return () => ({});
         if (prop === 'pauseAnimation') return () => {
@@ -43,6 +47,11 @@ async function stubCorpGlobe(page: import('@playwright/test').Page) {
   );
 }
 
+async function moveOverGlobe(page: import('@playwright/test').Page) {
+  await expect(page.getByTestId('corp-globe-preview')).toBeVisible();
+  await page.mouse.move(page.viewportSize()!.width - 100, 350);
+}
+
 test.describe('Corporativo Landing Page', () => {
   test.beforeEach(async ({ page }) => {
     await stubCorpGlobe(page);
@@ -51,7 +60,7 @@ test.describe('Corporativo Landing Page', () => {
   test('should only load the globe on desktop and stop it when the viewport shrinks', async ({ page }) => {
     const globeRequests: string[] = [];
     page.on('request', request => {
-      if (GLOBE_MODULE_ROUTE.test(request.url()) || request.url().includes('earth-night')) {
+      if (GLOBE_MODULE_ROUTE.test(request.url()) || request.url().includes('earth-night') || request.url().includes('corp-globe.svg')) {
         globeRequests.push(request.url());
       }
     });
@@ -74,6 +83,11 @@ test.describe('Corporativo Landing Page', () => {
     expect(await lifecycle()).toEqual([]);
 
     await page.setViewportSize({ width: 1024, height: 823 });
+    await expect(page.getByTestId('corp-globe-preview')).toBeVisible();
+    await page.mouse.move(100, 350);
+    expect(globeRequests.every(url => url.includes('corp-globe.svg'))).toBe(true);
+    await moveOverGlobe(page);
+    await expect(page.getByTestId('corp-globe-preview')).toHaveCount(0);
     await expect.poll(async () => (await lifecycle()).includes('created')).toBe(true);
     expect(globeRequests.some(url => GLOBE_MODULE_ROUTE.test(url))).toBe(true);
     const beforeShrink = await lifecycle();
@@ -84,6 +98,7 @@ test.describe('Corporativo Landing Page', () => {
 
     const beforeExpand = await lifecycle();
     await page.setViewportSize({ width: 1280, height: 823 });
+    await moveOverGlobe(page);
     await expect.poll(async () => (await lifecycle()).filter(event => event === 'created').length)
       .toBeGreaterThan(beforeExpand.filter(event => event === 'created').length);
   });
@@ -272,6 +287,30 @@ test.describe('Corporativo Landing Page', () => {
     expect(hubspotRequests).toEqual([]);
   });
 
+  for (const mode of ['saveData', '3g', 'reduced motion']) {
+    test(`should keep the static globe under ${mode}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 823 });
+      await page.addInitScript(mode => {
+        Object.defineProperty(navigator, 'connection', {
+          value: { saveData: mode === 'saveData', effectiveType: mode === '3g' ? '3g' : '4g' },
+        });
+      }, mode);
+      if (mode === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
+
+      const downloads: string[] = [];
+      page.on('request', request => {
+        if (GLOBE_MODULE_ROUTE.test(request.url()) || request.url().includes('earth-night')) {
+          downloads.push(request.url());
+        }
+      });
+      await new CorporativoPage(page).goto();
+      await moveOverGlobe(page);
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => page.getByTestId('corp-globe-preview').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      expect(downloads).toEqual([]);
+    });
+  }
+
   test('should show fallback when globe.gl fails to load', async ({ page, isMobile }) => {
     // O globo (e seu fallback) só é montado em telas lg+ — o wrapper em
     // CorpHero usa `hidden lg:block`. Em viewports mobile fica display:none
@@ -285,6 +324,7 @@ test.describe('Corporativo Landing Page', () => {
     const landing = new CorporativoPage(page);
     await landing.goto();
 
+    await moveOverGlobe(page);
     await expect(page.getByTestId('corp-globe-fallback')).toBeVisible();
   });
 

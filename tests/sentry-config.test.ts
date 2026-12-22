@@ -255,6 +255,20 @@ function restoreWindow(): void {
     delete (globalThis as { window?: unknown }).window;
 }
 
+test('optional globe failures reach the local fallback without reloading the form', async () => {
+    const { handleStaleChunkPreloadError, resetStaleChunkRecoveryForTests } = await import('../lib/stale-chunk-recovery');
+    resetStaleChunkRecoveryForTests();
+    const state = stubWindow();
+    try {
+        handleStaleChunkPreloadError({
+            payload: new Error('Failed to fetch dynamically imported module: https://example.org/assets/globe.gl-DAEvJgVk.js'),
+        });
+        assert.equal(state.reloadCalls, 0);
+    } finally {
+        restoreWindow();
+    }
+});
+
 test('handleStaleChunkPreloadError reloads once for a failing asset, then reports (without reloading again) if it recurs', async () => {
     const { handleStaleChunkPreloadError, resetStaleChunkRecoveryForTests } = await import('../lib/stale-chunk-recovery');
     resetStaleChunkRecoveryForTests();

@@ -216,6 +216,9 @@ function attemptBoundedReload(message: string | null | undefined): boolean {
 // comes from for keying the budget.
 export function handleStaleChunkPreloadError(event: { payload?: unknown }): void {
     const message = event.payload instanceof Error ? event.payload.message : undefined;
+    // CorpGlobe handles this optional import locally. Reloading on hover
+    // would discard form input and require a second interaction to retry.
+    if (message && /\/assets\/globe\.gl-[\w-]+\.js\b/.test(message)) return;
     attemptBoundedReload(message);
 }
 

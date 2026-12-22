@@ -1,6 +1,11 @@
 {
   "files": [
     {
+      "path": "dist/assets/globe.gl-*.js",
+      "maxSize": "570 kB",
+      "compression": "gzip"
+    },
+    {
       "path": "dist/assets/react-vendor-*.js",
       "maxSize": "75 kB"
     },
