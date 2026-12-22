@@ -141,11 +141,12 @@ test('submit-quiz upserts a partner with x_perfil_do_viajante and creates NO crm
     const mock = createOdooMock();
     global.fetch = mock.fetch;
 
-    const res = await quizHandler(buildRequest({ ...BASE_PAYLOAD, newsletterOptIn: true, destinos: ['europa'] }));
+    const res = await quizHandler(buildRequest({ ...BASE_PAYLOAD, newsletterOptIn: true, whatsapp: '(55) 99999-0000', destinos: ['europa'] }));
     assert.equal(res.status, 200);
 
     assert.equal(mock.createdLead(), false);
     const partner = mock.partnerFields()!;
+    assert.equal(partner.phone, '+5555999990000');
     assert.equal(partner.email, 'maria@example.com');
     assert.equal(partner.x_perfil_do_viajante, 'escapista');
     assert.equal(partner.x_lgpd_consent, true);

@@ -56,6 +56,12 @@ const validLeadValues = {
   defaultBantSummary: 'Need: Disney',
 };
 
+test('validateLeadForm preserva o DDD 55 com o Brasil selecionado', () => {
+  const result = validateLeadForm({ ...validLeadValues, whatsapp: '(55) 99999-0000', acceptedLGPD: true });
+  assert.ok(result.ok);
+  assert.equal(result.payload.whatsapp, '+5555999990000');
+});
+
 test('validateLeadForm — lead válido carrega o consentimento de marketing (→ x_lgpd_consent)', () => {
   const result = validateLeadForm({ ...validLeadValues, acceptedLGPD: true });
 

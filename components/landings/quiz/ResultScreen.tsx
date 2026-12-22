@@ -14,7 +14,7 @@ interface ResultScreenProps {
     onRestart: () => void;
     baseWaUrl: string;
     submitFailed: boolean;
-    onPhoneSubmit: (phone: string) => void;
+    onPhoneSubmit: (phone: string) => Promise<boolean>;
 }
 
 export function ResultScreen({ profile, mainDest, inspirations, lead, onRestart, baseWaUrl, submitFailed, onPhoneSubmit }: ResultScreenProps) {
