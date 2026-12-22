@@ -35,6 +35,9 @@ dist-ssr
 .gemini/
 .deepsec/
 
+# Estado local do emulador Wrangler/Miniflare (caches, SQLite, objetos R2)
+.wrangler/
+
 # Playwright
 test-results/
 playwright-report/

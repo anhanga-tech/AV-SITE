@@ -464,7 +464,7 @@ test('submit-lead sends sanitized values into the Odoo records', async (t) => {
         firstName: "<script>alert('xss')</script>John",
         lastName: 'Doe >',
         email: 'john@example.com',
-        whatsapp: ' (11) 98831-4487 ',
+        whatsapp: ' (55) 98831-4487 ',
         bantSummary: 'Need: <img src=x onerror=alert(1)>',
         destination: 'Mars <script>',
         originCity: '  Recife, PE  ',
@@ -476,6 +476,7 @@ test('submit-lead sends sanitized values into the Odoo records', async (t) => {
 
     assert.equal(response.status, 201);
     const lead = mock.leadFields()!;
+    assert.equal(lead.phone, '+5555988314487');
     assert.match(String(lead.contact_name), /&lt;script&gt;/);
     assert.match(String(lead.description), /&lt;img src=x onerror=alert\(1\)&gt;/);
     assert.doesNotMatch(String(lead.description), /<img src=x/);

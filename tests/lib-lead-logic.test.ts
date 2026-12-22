@@ -96,6 +96,27 @@ test('normalizeWhatsappNumber accepts a number starting with country code digits
     assert.equal(normalizeWhatsappNumber('5511988314487'), '+5511988314487');
 });
 
+test('normalizeWhatsappNumber distingue DDD 55 de DDI 55 e preserva o número já normalizado', () => {
+    for (const [input, expected] of [
+        ['(55) 99999-0000', '+5555999990000'],
+        ['(55) 3333-0000', '+555533330000'],
+        ['55 55 99999-0000', '+5555999990000'],
+        ['55 55 3333-0000', '+555533330000'],
+        ['(11) 3333-0000', '+551133330000'],
+    ]) {
+        assert.equal(normalizeWhatsappNumber(input), expected, input);
+        assert.equal(normalizeWhatsappNumber(expected), expected);
+    }
+});
+
+test('normalizeWhatsappNumber rejeita comprimentos brasileiros inválidos com e sem DDI', () => {
+    for (const input of ['11999999', '119999999', '+55 99999-0000', '+55 11 999999-0000', '119999999999']) {
+        assert.equal(normalizeWhatsappNumber(input), null, input);
+    }
+    assert.equal(normalizeWhatsappNumber('+55 99999-0000', '+1'), null);
+    assert.equal(normalizeWhatsappNumber('2025551234', '+1'), '+12025551234');
+});
+
 test('normalizeWhatsappNumber accepts a non-Brazilian international number', () => {
     // Starts with '+', digits used as-is: 11 digits → valid
     assert.equal(normalizeWhatsappNumber('+12025551234'), '+12025551234');

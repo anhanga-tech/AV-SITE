@@ -69,7 +69,7 @@ interface StageContentProps {
     onLeadSubmit: (data: LeadForm, skipped?: boolean) => void;
     onRestart: () => void;
     onGo: (next: Stage, dir?: 'forward' | 'back') => void;
-    onPhoneSubmit: (phone: string) => void;
+    onPhoneSubmit: (phone: string) => Promise<boolean>;
     honeypotProps: HoneypotProps;
 }
 
@@ -286,17 +286,17 @@ export default function QuizAnhangaLanding() {
     }
 
     // Phone is captured only on the result screen, after the lead already exists.
-    // Re-submit to enrich the existing lead (n8n + Salesforce) with the WhatsApp
+    // Re-submit to enrich the existing Odoo contact with the WhatsApp
     // number; suppress the conversion event so it isn't double-counted.
     // When the first submit failed, this one is the retry that creates the lead:
     // the conversion has not fired yet, so it fires here once confirmed.
     const handlePhoneSubmit = useCallback(async (phone: string) => {
-        if (!leadForm || !profileKey) return;
+        if (!leadForm || !profileKey) return false;
         const result = await submitQuiz(
             buildQuizSubmitInput(leadForm, profileKey, answers, { skipped: prefill.skip, whatsapp: phone }),
             { trackConversion: submitFailed },
         );
-        if (!submitFailed || !result.ok) return;
+        if (!submitFailed || !result.ok) return result.ok;
 
         dispatch({ type: 'SUBMIT_RECOVERED' });
         pushFormAnalyticsEvent({
@@ -305,6 +305,7 @@ export default function QuizAnhangaLanding() {
             formId: 'quiz-anhanga',
             destination: selectMainDestination(profileKey, answers.destino ?? []).name,
         });
+        return true;
     }, [leadForm, profileKey, answers, prefill.skip, submitFailed, submitQuiz]);
 
     function restart() {
@@ -349,7 +350,7 @@ export default function QuizAnhangaLanding() {
                                 onLeadSubmit={(data, skipped) => void handleLeadSubmit(data, skipped)}
                                 onRestart={restart}
                                 onGo={go}
-                                onPhoneSubmit={(phone) => void handlePhoneSubmit(phone)}
+                                onPhoneSubmit={handlePhoneSubmit}
                                 honeypotProps={honeypotProps}
                             />
                         </div>

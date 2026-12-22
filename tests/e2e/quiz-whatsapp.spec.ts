@@ -41,6 +41,11 @@ test.describe('Quiz — captura de WhatsApp no resultado', () => {
 
         await page.route('**/api/submit-quiz', async route => {
             quizBodies.push(JSON.parse(route.request().postData() || '{}') as Record<string, unknown>);
+            // Um 200 sem confirmação não deve ocultar o campo nem anunciar sucesso.
+            if (quizBodies.filter(body => body.whatsapp).length === 1) {
+                await route.fulfill({ status: 200, json: { ok: false } });
+                return;
+            }
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -53,13 +58,19 @@ test.describe('Quiz — captura de WhatsApp no resultado', () => {
         // Tela de resultado — passo de WhatsApp.
         const phoneInput = page.getByLabel(/número de whatsapp/i);
         await expect(phoneInput).toBeVisible();
-        await phoneInput.fill('11999999999');
+        await phoneInput.fill('55999990000');
+        await expect(phoneInput).toHaveValue('(55) 99999-0000');
+        await phoneInput.fill('+55 55 99999-0000');
+        await page.getByRole('button', { name: /^Enviar$/ }).click();
+
+        await expect(page.getByRole('alert').filter({ hasText: 'confirmar o envio' })).toBeVisible();
+        await expect(phoneInput).toHaveValue('+55 55 99999-0000');
         await page.getByRole('button', { name: /^Enviar$/ }).click();
 
         // O lead já foi enviado no reveal; o segundo envio carrega o whatsapp.
         await expect
-            .poll(() => quizBodies.find((b) => typeof b.whatsapp === 'string' && b.whatsapp.length > 0) ?? null)
-            .toMatchObject({ whatsapp: expect.stringContaining('99999') });
+            .poll(() => quizBodies.filter(b => b.whatsapp).map(b => b.whatsapp))
+            .toEqual(['+5555999990000', '+5555999990000']);
 
         // A11y: anúncio role="status" e foco no CTA seguinte.
         const doneCta = page.getByRole('link', { name: /montar minha viagem/i });
