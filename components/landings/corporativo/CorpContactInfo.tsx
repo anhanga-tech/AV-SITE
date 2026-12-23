@@ -70,7 +70,7 @@ export function CorpContactInfo({ whatsappUrl }: CorpContactInfoProps) {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="size-11 rounded-xl bg-white border-2 border-zinc-200 flex items-center justify-center text-zinc-500 hover:border-brand-cyan hover:text-brand-cyan shadow-[2px_2px_0px_rgba(0,0,0,0.05)] hover:shadow-hard-yellow hover:-translate-y-1 transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
-                            aria-label={label}
+                            aria-label={`${label} (abre em nova aba)`}
                             {...(contact ? { 'data-contact-intent': true, 'data-tracking': 'social-whatsapp-corporativo' } : {})}
                         >
                             <Icon className="size-5" weight="fill" />

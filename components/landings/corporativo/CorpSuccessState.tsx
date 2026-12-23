@@ -31,6 +31,7 @@ export function CorpSuccessState({ whatsappUrl }: CorpSuccessStateProps) {
             >
                 <WhatsappLogo className="size-4" weight="fill" />
                 Ou fale agora no WhatsApp
+                <span className="sr-only"> (abre em nova aba)</span>
             </a>
         </output>
     );

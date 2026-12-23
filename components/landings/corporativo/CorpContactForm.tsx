@@ -211,6 +211,7 @@ export function CorpContactForm({ whatsappUrl }: CorpContactFormProps) {
                                     >
                                         <WhatsappLogo className="size-4" weight="fill" />
                                         Falar com a gente no WhatsApp
+                                        <span className="sr-only"> (abre em nova aba)</span>
                                     </a>
                                 )}
                             </div>
