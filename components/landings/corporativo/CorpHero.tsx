@@ -6,10 +6,10 @@ import { CorpGlobe } from './CorpGlobe';
 import { fadeUp } from './constants';
 
 const BADGES = [
-    { Icon: AirplaneTilt, text: 'Roteiro do Zero'  },
-    { Icon: UserCircle,   text: 'Consultor Só Seu' },
-    { Icon: Buildings,    text: 'Faturamento PJ'   },
-    { Icon: UsersThree,   text: 'Grupos e Eventos' },
+    { Icon: AirplaneTilt, text: 'Roteiro do zero'     },
+    { Icon: UserCircle,   text: 'Consultor só seu'    },
+    { Icon: Buildings,    text: 'Faturamento no CNPJ' },
+    { Icon: UsersThree,   text: 'Grupos e eventos'    },
 ] as const;
 
 export function CorpHero() {
@@ -74,10 +74,10 @@ export function CorpHero() {
                         initial="hidden"
                         animate="visible"
                         custom={1}
-                        className="font-sans font-extrabold text-white leading-[0.95] tracking-tight drop-shadow-lg text-5xl sm:text-6xl xl:text-7xl mb-5 text-balance"
+                        className="font-sans font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-lg text-4xl sm:text-5xl xl:text-6xl mb-5 text-balance"
                     >
-                        A viagem da sua equipe <br />
-                        <span className="text-yellow-300">começa aqui.</span>
+                        Sua agência de viagens corporativas{' '}
+                        <span className="text-yellow-300">em São Paulo.</span>
                     </m.h1>
 
                     <m.p
@@ -87,8 +87,8 @@ export function CorpHero() {
                         custom={2}
                         className="text-white/90 text-lg md:text-xl max-w-lg mb-8 font-medium leading-relaxed drop-shadow-md"
                     >
-                        Incentivo, confraternização, evento ou viagem a trabalho.
-                        A gente monta o roteiro do zero, você só embarca.
+                        Viagem a trabalho, incentivo, confraternização ou evento. Você conta o que
+                        precisa, a gente monta o roteiro.
                     </m.p>
 
                     <m.div
@@ -112,7 +112,7 @@ export function CorpHero() {
                             href="#contato"
                             className="btn-specialist flex items-center justify-center gap-2 border-2 border-white/40 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:border-white hover:bg-white/10 transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
                         >
-                            Prefiro ser contatado
+                            Deixar meu contato
                             <ArrowRight className="size-5" />
                         </a>
                     </m.div>

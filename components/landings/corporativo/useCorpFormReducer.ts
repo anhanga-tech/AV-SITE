@@ -102,7 +102,7 @@ export function validateCorpForm(form: FormFields, acceptedLGPD: boolean): Valid
         return { ok: false, message: 'Insira um número de WhatsApp válido', field: 'whatsapp' };
     }
     if (!acceptedLGPD) {
-        return { ok: false, message: 'Você deve aceitar os termos para continuar.', field: 'lgpd' };
+        return { ok: false, message: 'Para enviar, marque a autorização de uso dos seus dados.', field: 'lgpd' };
     }
     return { ok: true };
 }

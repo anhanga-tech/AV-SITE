@@ -59,7 +59,7 @@ describe('validateCorpForm', () => {
         assert.equal(result.ok, false);
         if (!result.ok) {
             assert.equal(result.field, 'lgpd');
-            assert.equal(result.message, 'Você deve aceitar os termos para continuar.');
+            assert.equal(result.message, 'Para enviar, marque a autorização de uso dos seus dados.');
         }
     });
 
