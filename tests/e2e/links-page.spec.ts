@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { seedRegisteredAdsConsent } from './helpers/seedAdsConsent';
 
 test.use({ viewport: { width: 390, height: 844 } }); // mobile-first
 
@@ -307,4 +308,34 @@ test('item AirHelp aparece uma vez, em 3º em "Prepare sua viagem", abrindo /air
     );
     expect(preparoIds).toEqual(['link-seguro-viagem', 'link-chip-esim', 'link-airhelp']);
     await expect(page.locator('#preparar p').first()).toHaveText('Resolva detalhes importantes antes de embarcar.');
+});
+
+async function mensagemDoWhatsApp(page: import('@playwright/test').Page): Promise<string> {
+    const href = await page.getByTestId('link-whatsapp').getAttribute('href');
+    return new URL(href ?? '').searchParams.get('text') ?? '';
+}
+
+test('sem aceite de cookies, a mensagem não atribui ao Instagram quem veio de outra origem', async ({ page }) => {
+    await page.goto('/links/?utm_source=tiktok');
+    // A página já hidratou quando registra a visita; antes disso a origem é sempre omitida.
+    const aguardarHidratacao = () => page.waitForFunction(() =>
+        (window as unknown as { dataLayer?: Array<{ event?: string }> }).dataLayer
+            ?.some((e) => e.event === 'links_page_view'),
+    );
+    await aguardarHidratacao();
+    await expect(page).not.toHaveURL(/utm_source/);
+    expect(await mensagemDoWhatsApp(page)).not.toContain('Vim pel');
+
+    await page.reload();
+    await aguardarHidratacao();
+    expect(await mensagemDoWhatsApp(page)).not.toContain('Vim pel');
+});
+
+test('visita direta mantém a origem padrão e o aceite registrado preserva a origem real', async ({ page }) => {
+    await page.goto('/links/');
+    await expect.poll(() => mensagemDoWhatsApp(page)).toContain('Vim pelo Instagram.');
+
+    await seedRegisteredAdsConsent(page);
+    await page.goto('/links/?utm_source=tiktok');
+    await expect.poll(() => mensagemDoWhatsApp(page)).toContain('Vim pelo TikTok.');
 });

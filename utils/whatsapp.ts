@@ -45,7 +45,7 @@ function dropUnconsentedMarketing(trackingData: TrackingData): void {
 // per page load, on the landing.
 let landingChannelResolved = false;
 
-function getNavigationType(): string {
+export function getNavigationType(): string {
     try {
         const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
         return entry?.type ?? 'navigate';

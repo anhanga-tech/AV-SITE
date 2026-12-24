@@ -12,13 +12,17 @@ interface LinkButtonProps {
     item: LinkItem;
     /**
      * Query de rastreio já resolvida pelo LinksPage, ou `null` enquanto ela é desconhecida
-     * (HTML prerenderizado, antes da hidratação). `null` faz a mensagem do WhatsApp omitir
-     * a origem em vez de cravar o padrão — ver `resolveOriginClause`. Os UTMs dos links
+     * (HTML prerenderizado, antes da hidratação). Os UTMs dos links
      * internos entram na hidratação; um clique antes disso perde a query, mas
      * `utils/whatsapp.ts` já persistiu os UTMs em sessionStorage e cookie no import, então
      * a página de destino recupera a atribuição.
      */
     search: string | null;
+    /**
+     * Query usada na frase de origem da mensagem do WhatsApp (ver `getOriginSearch`). `null`
+     * omite a origem em vez de cravar o padrão — ver `resolveOriginClause`.
+     */
+    originSearch: string | null;
     /** classes extra (ex.: margem de ritmo na fronteira entre tiers) */
     className?: string;
     /**
@@ -83,7 +87,7 @@ function warnMissingHref(item: LinkItem, fallback: string): void {
     }
 }
 
-export const LinkButton: React.FC<LinkButtonProps> = ({ item, search, className: extraClassName, iconBadge }) => {
+export const LinkButton: React.FC<LinkButtonProps> = ({ item, search, originSearch, className: extraClassName, iconBadge }) => {
     const className = `${baseClasses} ${tierClasses(item)}${extraClassName ? ` ${extraClassName}` : ''}`;
     const IconComponent = item.icon ? ICON_MAP[item.icon] : undefined;
 
@@ -151,7 +155,7 @@ export const LinkButton: React.FC<LinkButtonProps> = ({ item, search, className:
         // public/utm-tracking.js casaria em `a[href*="wa.me"]` e contaria "abriu o formulário"
         // como "chegou no WhatsApp" — o handoff real só acontece depois do envio bem-sucedido
         // (hooks/useContactForm.ts). Review chatgpt-codex-connector[bot] na PR #1536.
-        const message = applyOriginToMessage(item.whatsappMessage ?? '', search);
+        const message = applyOriginToMessage(item.whatsappMessage ?? '', originSearch);
         const href = getWhatsAppLink(message);
         return (
             <a href={href} target="_blank" rel="noopener noreferrer" className={className}

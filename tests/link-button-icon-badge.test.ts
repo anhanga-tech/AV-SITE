@@ -21,7 +21,7 @@ afterEach(cleanup);
 
 function renderLinkButton(item: LinkItem, iconBadge?: boolean) {
     return render(
-        React.createElement(MemoryRouter, null, React.createElement(LinkButton, { item, search: null, iconBadge }))
+        React.createElement(MemoryRouter, null, React.createElement(LinkButton, { item, search: null, originSearch: null, iconBadge }))
     );
 }
 
