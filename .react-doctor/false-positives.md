@@ -95,3 +95,11 @@ React 18 já faz batching; refatorar forms críticos de conversão é risco > be
 ## react-doctor/no-gray-on-colored-background
 
 - `components/blog/BlogPostContent.tsx` — `text-zinc-600` (prose-p/li) e `bg-yellow-50` (prose-blockquote) estão em elementos diferentes via prefixos `prose-*`; nunca se combinam (texto da blockquote é `text-brand-dark`).
+
+## react-doctor/no-array-index-as-key
+
+Validado em 2026-12-22 (`react-doctor` 0.9.23). Suprimir só se a lista não puder ser
+reordenada nem filtrada, com a posição sendo a identidade do item.
+
+- `components/search/DateField.tsx` — `WEEK_DAYS`: cabeçalho constante do calendário, sem estado nos itens.
+- `components/search/GuestsField.tsx` — `childAges`: cada campo é "Criança N"; a lista só cresce ou encolhe no fim e o valor é controlado por posição.

@@ -1,4 +1,4 @@
-import React, { useState, useRef, memo, useMemo } from 'react';
+import React, { useState, memo, useMemo } from 'react';
 import { getInitials } from '../../data/reviewsAdapter';
 
 interface ReviewAvatarProps {
@@ -20,18 +20,17 @@ export const ReviewAvatar: React.FC<ReviewAvatarProps> = memo(({
   size = 88,
   className = '',
 }) => {
-  const [hasImageError, setHasImageError] = useState(false);
-  const prevPhotoUrl = useRef(photoUrl);
+  // A falha vale só enquanto a mesma URL está em uso: qualquer troca de foto tenta de novo,
+  // inclusive ao voltar para uma URL que já falhou.
+  const [photo, setPhoto] = useState({ url: photoUrl, failed: false });
+  if (photo.url !== photoUrl) {
+    setPhoto({ url: photoUrl, failed: false });
+  }
 
   // Memoize initials to avoid re-calculating during carousel transitions
   const initials = useMemo(() => getInitials(name), [name]);
 
-  if (prevPhotoUrl.current !== photoUrl) {
-    prevPhotoUrl.current = photoUrl;
-    setHasImageError(false);
-  }
-
-  if (!photoUrl || hasImageError) {
+  if (!photoUrl || photo.failed) {
     return (
       <div
         className={`rounded-full flex items-center justify-center text-white font-bold shrink-0 ${className}`}
@@ -59,7 +58,7 @@ export const ReviewAvatar: React.FC<ReviewAvatarProps> = memo(({
       loading="lazy"
       decoding="async"
       className={`rounded-full object-cover shrink-0 ${className}`}
-      onError={() => setHasImageError(true)}
+      onError={() => setPhoto({ url: photoUrl, failed: true })}
     />
   );
 });
