@@ -27,7 +27,7 @@ const STEPS = [
         number: '03',
         Icon: AirplaneTilt,
         title: 'Você só embarca',
-        description: 'Toda a burocracia fica com a gente. Faturamento no CNPJ, condições para grupo e atendimento durante a viagem. Você cuida da empresa, a gente cuida de tudo mais.',
+        description: 'Toda a burocracia fica com a gente. Faturamento no CNPJ, condições para grupo e atendimento durante a viagem, de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).',
         iconBg: 'bg-cyan-100',
         iconColor: 'text-cyan-700',
         numberColor: 'text-cyan-200',

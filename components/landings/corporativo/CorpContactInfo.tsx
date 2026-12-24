@@ -30,7 +30,7 @@ export function CorpContactInfo({ whatsappUrl }: CorpContactInfoProps) {
             </h2>
 
             <p className="text-zinc-500 font-medium text-lg leading-relaxed mb-10 max-w-sm">
-                Preencha o formulário e um consultor entra em contato pelo canal que você preferir, sem enrolação.
+                Preencha o formulário e um consultor fala com você por WhatsApp ou e-mail.
             </p>
 
             <ul className="space-y-5 mb-10">

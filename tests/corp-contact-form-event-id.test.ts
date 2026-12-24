@@ -58,7 +58,7 @@ function renderFilledForm() {
 }
 
 function clickSubmit() {
-    fireEvent.click(screen.getByRole('button', { name: /Quero ser contatado/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pedir contato/ }));
 }
 
 async function submitExpectingFailure() {

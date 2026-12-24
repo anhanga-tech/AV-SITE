@@ -7,6 +7,7 @@ import { CorpNav } from '@/components/landings/corporativo/CorpNav';
 import { CorpHero } from '@/components/landings/corporativo/CorpHero';
 import { CorpPillars } from '@/components/landings/corporativo/CorpPillars';
 import { CorpProcess } from '@/components/landings/corporativo/CorpProcess';
+import { CorpIncentive } from '@/components/landings/corporativo/CorpIncentive';
 import { CorpWhatsAppBand } from '@/components/landings/corporativo/CorpWhatsAppBand';
 import { CorpContactSection } from '@/components/landings/corporativo/CorpContactSection';
 import { CorpFooter } from '@/components/landings/corporativo/CorpFooter';
@@ -25,8 +26,8 @@ const CorporativoLanding: React.FC = () => {
     return (
         <>
             <Seo
-                title="Viagens Corporativas | Anhangá Viagens"
-                description="Viagens corporativas sob medida para micro e pequenas empresas. Incentivo, confraternização, eventos e viagens a trabalho com atendimento dedicado."
+                title="Agência de viagens corporativas em São Paulo | Anhangá"
+                description="Viagens corporativas para micro e pequenas empresas: viagem a trabalho, incentivo, confraternização e evento, com consultor dedicado e faturamento no CNPJ."
                 canonical="https://www.anhanga.tur.br/corporativo/"
             />
             <BreadcrumbSchema
@@ -52,6 +53,7 @@ const CorporativoLanding: React.FC = () => {
                     <CorpHero />
                     <CorpPillars />
                     <CorpProcess />
+                    <CorpIncentive />
                     <CorpWhatsAppBand />
                     <CorpContactSection />
                     <nav aria-label="Outros serviços" className="bg-brand-surface py-12 border-t border-zinc-100">

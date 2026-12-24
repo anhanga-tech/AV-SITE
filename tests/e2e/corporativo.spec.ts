@@ -183,7 +183,7 @@ test.describe('Corporativo Landing Page', () => {
 
     await landing.submit();
 
-    await landing.expectError('Você deve aceitar os termos para continuar.');
+    await landing.expectError('Para enviar, marque a autorização de uso dos seus dados.');
     // Erro de validação é do cliente: o fallback de WhatsApp é só para falha de envio.
     await expect(landing.errorAlert.getByRole('link', { name: /WhatsApp/ })).toHaveCount(0);
 

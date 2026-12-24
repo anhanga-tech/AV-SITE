@@ -230,7 +230,7 @@ export function CorpContactForm({ whatsappUrl }: CorpContactFormProps) {
                             ) : (
                                 <>
                                     <PaperPlaneTilt className="size-5" weight="fill" />
-                                    Quero ser contatado
+                                    Pedir contato
                                 </>
                             )}
                         </button>

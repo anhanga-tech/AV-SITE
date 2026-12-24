@@ -51,7 +51,7 @@ export function LandingWhatsAppBand({ source, subtitle, headline }: LandingWhats
                         data-tracking={`whatsapp-band-${source}`}
                     >
                         <WhatsappLogo className="size-6" weight="fill" />
-                        Abrir WhatsApp
+                        Falar no WhatsApp
                     </a>
                 </div>
             </div>

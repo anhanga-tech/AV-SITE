@@ -19,7 +19,7 @@ export function CorpSuccessState({ whatsappUrl }: CorpSuccessStateProps) {
                 Mensagem recebida!
             </h3>
             <p className="text-zinc-500 max-w-xs leading-relaxed mb-8">
-                Um consultor da Anhangá vai entrar em contato em breve. Fique de olho no WhatsApp ou e-mail.
+                Um consultor vai falar com você por WhatsApp ou e-mail, em horário de atendimento.
             </p>
             <a
                 href={whatsappUrl}
