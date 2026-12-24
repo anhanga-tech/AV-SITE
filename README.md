@@ -1,4 +1,4 @@
-[![React Doctor](https://www.react.doctor/share/badge?p=anhanga-viagens&s=92&e=1&w=33&f=23)](https://www.react.doctor/share?p=anhanga-viagens&s=92&e=1&w=33&f=23)
+[![React Doctor: relatórios da main](https://img.shields.io/badge/React%20Doctor-relat%C3%B3rios%20da%20main-0056D2)](https://github.com/anhanga-tech/AV-SITE/actions/workflows/react-doctor.yml?query=branch%3Amain+event%3Apush+is%3Asuccess)
 ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/anhanga-tech/AV-SITE)
 
 

@@ -12,29 +12,22 @@ const useIntersectionObserver = (threshold = 0.1) => {
 
   useEffect(() => {
     const element = elementRef.current;
+    if (!element) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
           // Stop observing once visible to run animation only once
-          if (element) {
-            observer.unobserve(element);
-          }
+          observer.disconnect();
         }
       },
       { threshold }
     );
 
-    if (element) {
-      observer.observe(element);
-    }
+    observer.observe(element);
 
-    return () => {
-      if (element) {
-        observer.unobserve(element);
-      }
-    };
+    return () => observer.disconnect();
   }, [threshold]);
 
   return { elementRef, isVisible };
