@@ -54,7 +54,7 @@ test('fallback de WhatsApp após falha no envio do corporativo avisa que abre em
     fireEvent.change(screen.getByLabelText(/^E-mail/), { target: { value: 'maria@empresa.com.br' } });
     fireEvent.change(screen.getByLabelText(/^WhatsApp/), { target: { value: '11988314487' } });
     fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByRole('button', { name: /Quero ser contatado/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pedir contato/ }));
 
     await waitFor(() => {
         const link = screen.getByRole('link', { name: /^Falar com a gente no WhatsApp\s*\(abre em nova aba\)$/ });
