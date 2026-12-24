@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withTrackingParams, applyOriginToMessage, resolveOriginClause } from '../utils/linksTracking.ts';
+import { getOriginSearch, withTrackingParams, applyOriginToMessage, resolveOriginClause } from '../utils/linksTracking.ts';
 
 test('anexa UTMs da query atual a um path sem query', () => {
     const out = withTrackingParams('/quiz', '?utm_source=instagram&utm_medium=bio');
@@ -97,4 +97,42 @@ test('chaves de Object.prototype não furam o allowlist de origem', () => {
         assert.equal(out, 'Olá! Quero um orçamento.', `${chave} furou o allowlist`);
         assert.doesNotMatch(out, /\[object|native code|function/, `${chave} vazou objeto na mensagem`);
     }
+});
+
+// Regressão: sem recibo de medição, index.html tira a utm_source da URL. A query limpa caía no
+// padrão e quem vinha do TikTok (ou de /indica) mandava "Vim pelo Instagram.".
+function comJanela<T>(janela: object, navigationType: string, run: () => T): T {
+    const janelaOriginal = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const getEntriesOriginal = performance.getEntriesByType;
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: janela });
+    performance.getEntriesByType = (() => [{ type: navigationType }]) as unknown as typeof performance.getEntriesByType;
+    try {
+        return run();
+    } finally {
+        performance.getEntriesByType = getEntriesOriginal;
+        if (janelaOriginal) Object.defineProperty(globalThis, 'window', janelaOriginal);
+        else Reflect.deleteProperty(globalThis, 'window');
+    }
+}
+
+test('utm_source retida por falta de consentimento deixa a origem desconhecida', () => {
+    const janela = { location: { search: '' }, __anhangaPendingAttribution: { utm_source: 'tiktok' } };
+    assert.equal(comJanela(janela, 'navigate', getOriginSearch), null);
+});
+
+test('reload ou volta de histórico sem utm_source deixa a origem desconhecida', () => {
+    for (const tipo of ['reload', 'back_forward']) {
+        assert.equal(comJanela({ location: { search: '' } }, tipo, getOriginSearch), null, tipo);
+    }
+});
+
+test('visita nova sem utm_source mantém o padrão, mesmo com outro parâmetro retido', () => {
+    assert.equal(comJanela({ location: { search: '' } }, 'navigate', getOriginSearch), '');
+    const comFbclid = { location: { search: '' }, __anhangaPendingAttribution: { fbclid: 'abc' } };
+    assert.equal(comJanela(comFbclid, 'navigate', getOriginSearch), '');
+});
+
+test('utm_source presente na URL continua definindo a origem, inclusive em reload', () => {
+    const janela = { location: { search: '?utm_source=tiktok' } };
+    assert.equal(comJanela(janela, 'reload', getOriginSearch), '?utm_source=tiktok');
 });

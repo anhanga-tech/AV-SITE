@@ -20,7 +20,7 @@ afterEach(cleanup);
 
 function renderLinkButton(item: LinkItem) {
     return render(
-        React.createElement(MemoryRouter, null, React.createElement(LinkButton, { item, search: null }))
+        React.createElement(MemoryRouter, null, React.createElement(LinkButton, { item, search: null, originSearch: null }))
     );
 }
 

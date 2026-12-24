@@ -4,7 +4,7 @@ import { Compass, ShieldCheck } from '@phosphor-icons/react';
 import { Seo } from '../components/Seo';
 import { BRAND_LOGO_WHITE_URL } from '../lib/media-assets';
 import { linksPageConfig } from '../data/linksPage';
-import { withTrackingParams, pushLinksPageView, pushLinksPageClick } from '../utils/linksTracking';
+import { getOriginSearch, withTrackingParams, pushLinksPageView, pushLinksPageClick } from '../utils/linksTracking';
 import {
     FEATURED_DESTINATION_IDS,
     MORE_DESTINATION_IDS,
@@ -70,6 +70,8 @@ const sectionHeadingClass = (deemphasized: boolean) =>
 
 const LinksPage: React.FC = () => {
     const search = useSyncExternalStore(subscribeToLocation, getSearchSnapshot, getServerSearchSnapshot);
+    // Separada de `search`: a origem pode ser desconhecida mesmo com a URL já lida.
+    const originSearch = useSyncExternalStore(subscribeToLocation, getOriginSearch, getServerSearchSnapshot);
     const hash = useSyncExternalStore(subscribeToHash, getHashSnapshot, getServerHashSnapshot);
 
     useEffect(() => {
@@ -107,7 +109,7 @@ const LinksPage: React.FC = () => {
         : 'Resolva detalhes importantes antes de embarcar.';
     const renderLink = (id: string, className?: string) => {
         const item = linkById.get(id);
-        return item ? <LinkButton key={id} item={item} search={search} className={className} /> : null;
+        return item ? <LinkButton key={id} item={item} search={search} originSearch={originSearch} className={className} /> : null;
     };
 
     return (
@@ -229,7 +231,7 @@ const LinksPage: React.FC = () => {
                                     className={`flex w-full flex-col gap-3${hasQuiz || hasAchados ? ' mt-6' : ' mt-4'}`}
                                 >
                                     {visibleFeaturedDestinationLinks.map((item) => (
-                                        <LinkButton key={item.id} item={item} search={search} iconBadge />
+                                        <LinkButton key={item.id} item={item} search={search} originSearch={originSearch} iconBadge />
                                     ))}
                                 </nav>
                             ) : null}
@@ -240,7 +242,7 @@ const LinksPage: React.FC = () => {
                                     </summary>
                                     <nav aria-label="Mais páginas de viagem" className="flex flex-col gap-3 px-3 pb-3">
                                         {visibleMoreDestinationLinks.map((item) => (
-                                            <LinkButton key={item.id} item={item} search={search} />
+                                            <LinkButton key={item.id} item={item} search={search} originSearch={originSearch} />
                                         ))}
                                     </nav>
                                 </details>
@@ -254,7 +256,7 @@ const LinksPage: React.FC = () => {
                             <p className="mt-1 text-sm leading-6 text-white/70">{productSectionDescription}</p>
                             <nav aria-label="Produtos para preparar a viagem" className="mt-4 flex w-full flex-col gap-3">
                                 {visibleProductLinks.map((item) => (
-                                    <LinkButton key={item.id} item={item} search={search} />
+                                    <LinkButton key={item.id} item={item} search={search} originSearch={originSearch} />
                                 ))}
                             </nav>
                         </section>
@@ -266,7 +268,7 @@ const LinksPage: React.FC = () => {
                             <nav aria-label="Outros acessos" className="mt-4 flex flex-col gap-3">
                                 {renderLink('site')}
                                 {unassignedVisibleLinks.map((item) => (
-                                    <LinkButton key={item.id} item={item} search={search} />
+                                    <LinkButton key={item.id} item={item} search={search} originSearch={originSearch} />
                                 ))}
                             </nav>
                         </section>

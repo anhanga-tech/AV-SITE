@@ -1,4 +1,5 @@
 import type { LinkItem } from '../data/linksPage';
+import { getNavigationType } from './whatsapp';
 
 const TRACKED_PARAM_PREFIXES = ['utm_', 'hsa_'];
 const TRACKED_PARAMS = ['gclid', 'fbclid', 'ttclid', 'wbraid', 'gbraid', 'msclkid'];
@@ -96,6 +97,24 @@ export function resolveOriginClause(search: string | null): string {
     // [native code] }." na mensagem. Mesmo idioma de `isSupportedIcon` em linkIcons.ts.
     const key = source.trim().toLowerCase();
     return Object.hasOwn(ORIGIN_LABELS, key) ? ` Vim ${ORIGIN_LABELS[key]}.` : '';
+}
+
+/**
+ * Query usada só para a frase de origem, ou `null` quando a origem não pode ser afirmada.
+ *
+ * Sem recibo de medição, o script do <head> em index.html tira `utm_source` da URL e a deixa
+ * em `__anhangaPendingAttribution`. A query limpa não significa "visitante sem UTM", então
+ * cair no padrão Instagram seria falso. O valor retido não é usado: sem consentimento, só
+ * importa saber que ele existia. Num reload ou volta de histórico essa memória já se perdeu
+ * e a URL continua limpa, por isso a origem também fica desconhecida.
+ */
+export function getOriginSearch(): string | null {
+    const { search } = window.location;
+    if (new URLSearchParams(search).get('utm_source')) return search;
+    if (window.__anhangaPendingAttribution?.utm_source) return null;
+
+    const navigationType = getNavigationType();
+    return navigationType === 'reload' || navigationType === 'back_forward' ? null : search;
 }
 
 /**
