@@ -31,3 +31,13 @@ test('volta a exibir a imagem quando a foto muda depois de uma falha', () => {
 
   assert.equal(container.querySelector('img')?.getAttribute('src'), 'https://example.com/b.jpg');
 });
+
+test('tenta de novo uma foto que já falhou quando ela volta', () => {
+  const { container, getByRole, rerender } = render(avatar('https://example.com/a.jpg'));
+  fireEvent.error(getByRole('img', { name: 'Ana Maria' }));
+
+  rerender(avatar('https://example.com/b.jpg'));
+  rerender(avatar('https://example.com/a.jpg'));
+
+  assert.equal(container.querySelector('img')?.getAttribute('src'), 'https://example.com/a.jpg');
+});

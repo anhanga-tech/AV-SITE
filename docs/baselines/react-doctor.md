@@ -14,7 +14,7 @@ Relatórios atuais: [execuções na `main`](https://github.com/anhanga-tech/AV-S
 | Regra | Ocorrências | Conclusão | Mudança |
 | --- | ---: | --- | --- |
 | `no-layout-property-animation` | 9 em `WaitlistFormMessages.tsx` | Confirmado: `height` recalcula o layout a cada quadro | Entrada e saída com opacidade e `y` |
-| `no-ref-current-in-render` | 1 em `ReviewAvatar.tsx` | Confirmado: escrita em ref durante o render | O estado guarda a URL que falhou |
+| `no-ref-current-in-render` | 1 em `ReviewAvatar.tsx` | Confirmado: escrita em ref durante o render | A falha fica em estado, ligada à URL em uso |
 | `effect-needs-cleanup` | 1 em `useIntersectionObserver.ts` | Falso positivo: o cleanup já chamava `unobserve` no único elemento | Trocado por `disconnect()`, mais simples e reconhecido pela regra |
 
 Nenhuma regra foi desligada ou suprimida. Falsos positivos entre os alertas ficam em [`.react-doctor/false-positives.md`](../../.react-doctor/false-positives.md).

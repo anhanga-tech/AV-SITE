@@ -10,6 +10,8 @@ test('React Doctor bloqueia só erros novos em PRs, com a versão do package.jso
   assert.match(workflow, /^ {10}blocking: error$/m);
   assert.match(workflow, /^ {10}scope: changed$/m);
   assert.match(workflow, /^ {10}version: \$\{\{ steps\.version\.outputs\.version \}\}$/m);
+  // O package.json vem da PR: ler como dado, sem resolução de módulos.
+  assert.doesNotMatch(workflow, /require\('\.\/package\.json'\)/);
   // Sem o histórico, a action não acha a base e passa a cobrar o legado dos arquivos tocados.
   assert.match(workflow, /^ {10}fetch-depth: 0$/m);
 });
