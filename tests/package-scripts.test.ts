@@ -11,6 +11,17 @@ test('validation scripts regenerate the blog manifest before running checks', as
   assert.match(packageJson.scripts?.['test:regression'] ?? '', /generate:blog-manifest/);
 });
 
+test('every script that compiles the site first provides the untracked Google reviews file', async () => {
+  const { scripts = {} } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
+    scripts?: Record<string, string>;
+  };
+
+  for (const name of ['dev', 'build']) assert.match(scripts[name], /pnpm reviews:sync && vite/);
+  for (const name of ['typecheck', 'test:regression']) assert.match(scripts[name], /pnpm reviews:sync --offline &&/);
+  // `playwright test`, eslint e afins rodam sem passar por esses scripts.
+  assert.match(scripts.prepare, /sync-google-reviews\.ts --offline/);
+});
+
 test('package engines should accept the deploy Node.js line (24) and newer local runtimes', async () => {
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as {
     engines?: Record<string, string>;

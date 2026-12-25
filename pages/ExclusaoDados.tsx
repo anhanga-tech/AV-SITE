@@ -4,7 +4,7 @@ import { WebPageSchema } from "@/components/schemas/WebPageSchema";
 
 const CANONICAL = "https://www.anhanga.tur.br/exclusao-de-dados/";
 const DESCRIPTION = "Instruções para solicitar a exclusão de dados pessoais junto à Anhangá Turismo, conforme a LGPD (Lei nº 13.709/2018).";
-const UPDATED = "23 de outubro de 2026";
+const UPDATED = "25 de dezembro de 2026";
 const UPDATED_ISO = "2026-10-23";
 
 const ExclusaoDados = () => (
@@ -85,7 +85,7 @@ const ExclusaoDados = () => (
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Depoimento publicado por você no nosso perfil do Google (nome, nota, data, texto e foto de perfil), quando exibido no nosso website</td>
-                                        <td className="py-2">Cópia no código do website, hospedado no GitHub, e a foto no nosso armazenamento de mídia (Cloudflare R2) — ver a ressalva abaixo</td>
+                                        <td className="py-2">Nosso armazenamento de mídia (Cloudflare R2) e, para depoimentos coletados até dezembro de 2026, o histórico do código do website no GitHub (ver a ressalva abaixo)</td>
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Registros de erro do website que eventualmente contenham o que você digitou em um formulário (por exemplo, o destino pesquisado) e o endereço IP da requisição</td>
@@ -109,16 +109,15 @@ const ExclusaoDados = () => (
                             citado acima — trata os registros já enviados.
                         </p>
                         <p>
-                            Outra ressalva, sobre depoimentos: retiramos o seu depoimento do website e da versão atual
-                            do código, mas duas cópias exigem tratamento manual e podem levar mais tempo — o texto e o
-                            nome permanecem no histórico de versões do repositório, que é público, e apagar esse
-                            histórico não é possível sem reescrever todo o projeto; a foto de perfil fica no nosso
-                            armazenamento de mídia até ser removida a pedido, porque ainda não temos rotina automática
-                            para isso. Estamos
-                            mudando a forma como esses depoimentos são armazenados justamente para remover essa
-                            limitação. Se esse ponto for decisivo para você, escreva ao nosso Encarregado: avaliamos
-                            caso a caso o que é tecnicamente possível e informamos o resultado. Lembramos ainda que o
-                            depoimento original continua publicado no Google enquanto você não o remover por lá.
+                            Outra ressalva, sobre depoimentos: quando você pede a exclusão, retiramos o seu
+                            depoimento do website e apagamos o texto, o nome e a foto do nosso armazenamento de
+                            mídia. Os depoimentos coletados até dezembro de 2026, porém, também eram gravados no
+                            código do website, e o nome e o texto deles permanecem no histórico de versões do
+                            repositório, que é público. Apagar esse histórico não é possível sem reescrever todo o
+                            projeto. Depoimentos coletados depois disso não entram nesse histórico. Se esse ponto for
+                            decisivo para você, escreva ao nosso Encarregado: avaliamos caso a caso o que é
+                            tecnicamente possível e informamos o resultado. Lembramos ainda que o depoimento original
+                            continua publicado no Google enquanto você não o remover por lá.
                         </p>
                     </div>
                 </section>

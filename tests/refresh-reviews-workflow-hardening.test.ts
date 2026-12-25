@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 // Regression coverage for issue #1018: the scheduled/manual refresh-reviews
-// workflow runs with contents/pull-requests write scopes and exposes Outscraper,
-// Cloudflare, and GitHub tokens to job steps. A compromised mutable action ref or
+// workflow exposes Outscraper and Cloudflare tokens to job steps. A compromised mutable action ref or
 // dependency lifecycle script executed earlier could tamper with the workspace and
-// exfiltrate those secrets or abuse the write-scoped token. Guards:
+// exfiltrate those secrets. Guards:
 //   1. every GitHub Action pinned by full 40-char commit SHA;
 //   2. checkout keeps persist-credentials:false;
-//   3. least privilege — the secret-bearing fetch job (which runs pnpm install and
-//      third-party API secrets) never holds write scope, and the PR job (which holds
-//      the write token) never installs dependencies nor sees the third-party secrets.
-//      The two capabilities live in separate jobs.
+//   3. least privilege — the job runs pnpm install next to third-party API secrets, so
+//      the workflow never holds write scope nor receives the GitHub token.
 //
 // Parsed via plain text (no YAML dependency) to stay deterministic in CI.
 
@@ -22,37 +21,10 @@ async function readWorkflow(): Promise<string> {
   return readFile(new URL('../.github/workflows/refresh-reviews.yml', import.meta.url), 'utf8');
 }
 
-// Split the `jobs:` mapping into per-job text blocks keyed by job id. Job ids are
-// the 2-space-indented keys under `jobs:`; a block runs until the next such key.
-function splitJobs(workflow: string): Map<string, string> {
-  const lines = workflow.split(/\r?\n/);
-  const jobsStart = lines.findIndex((line) => /^jobs:\s*$/.test(line));
-  assert.ok(jobsStart !== -1, 'workflow must declare a jobs: section');
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
-  const blocks = new Map<string, string>();
-  let currentId: string | null = null;
-  let buffer: string[] = [];
-  const flush = () => {
-    if (currentId) blocks.set(currentId, buffer.join('\n'));
-    buffer = [];
-  };
-
-  for (const line of lines.slice(jobsStart + 1)) {
-    // Stop at the next top-level key (e.g. a `concurrency:` block after `jobs:`)
-    // so unindented content never leaks into the last job's buffer. Comments and
-    // blank lines are ignored.
-    if (line.trim() !== '' && !line.trim().startsWith('#') && /^\S/.test(line)) break;
-    const jobHeader = line.match(/^ {2}([A-Za-z0-9_-]+):\s*$/);
-    if (jobHeader) {
-      flush();
-      currentId = jobHeader[1];
-      continue;
-    }
-    if (currentId) buffer.push(line);
-  }
-  flush();
-  return blocks;
-}
+// Prose that explains why a scope or secret is absent must not trip the checks.
+const stripComments = (text: string) => text.replace(/#.*$/gm, '');
 
 test('refresh-reviews workflow pins every GitHub Action to a full commit SHA', async () => {
   const workflow = await readWorkflow();
@@ -75,45 +47,30 @@ test('refresh-reviews checkout does not persist git credentials', async () => {
   assert.match(
     workflow,
     /persist-credentials:\s*false/,
-    'checkout must set persist-credentials:false so the write-scoped token is not left as a git credential',
+    'checkout must set persist-credentials:false so the token is not left as a git credential',
   );
 });
 
-test('refresh-reviews confines secrets and write scope to separate jobs', async () => {
-  const workflow = await readWorkflow();
+test('refresh-reviews never holds write scope: it runs third-party install scripts next to secrets', async () => {
+  const workflow = stripComments(await readWorkflow());
 
-  // Workflow-level default grants no scope; each job opts in explicitly.
   assert.match(workflow, /^permissions:\s*\{\}\s*$/m, 'workflow-level permissions must default to no scope');
+  assert.doesNotMatch(workflow, /:\s*write\b/, 'no job may request write scope');
+  assert.doesNotMatch(workflow, /GITHUB_TOKEN|github\.token/, 'the workflow must not expose the GitHub token');
+});
 
-  // Strip comments up front so prose mentions (e.g. explaining why a scope or
-  // secret is absent) never cause a false-positive job match or trip the
-  // scope/install checks below.
-  const stripComments = (block: string) =>
-    block
-      .split(/\r?\n/)
-      .map((line) => line.split('#')[0])
-      .join('\n');
+// #1664: o repositório é público. Commit, PR ou artefato com o JSON devolveria nome e texto
+// dos autores a um lugar de onde não dá para apagá-los.
+test('refresh-reviews keeps the reviews out of Git and out of public artifacts', async () => {
+  const workflow = stripComments(await readWorkflow());
 
-  const jobs = new Map(
-    [...splitJobs(workflow).entries()].map(([id, block]) => [id, stripComments(block)]),
-  );
-  const fetchEntry = [...jobs.entries()].find(([, block]) => block.includes('OUTSCRAPER_API_KEY'));
-  const prEntry = [...jobs.entries()].find(([, block]) => block.includes('GH_TOKEN'));
+  assert.match(workflow, /pnpm run reviews:fetch/);
+  assert.doesNotMatch(workflow, /git (add|commit|push)|gh pr|upload-artifact/);
+});
 
-  assert.ok(fetchEntry, 'expected a job that reads the third-party API secrets');
-  assert.ok(prEntry, 'expected a job that opens the PR with the GITHUB_TOKEN');
-  assert.notEqual(fetchEntry![0], prEntry![0], 'secret-bearing fetch and PR-opening work must be separate jobs');
+test('the generated reviews file is ignored by Git and not tracked', () => {
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim();
 
-  const fetchBlock = fetchEntry![1];
-  const prBlock = prEntry![1];
-
-  // The fetch job runs untrusted dependency lifecycle scripts, so it must not hold
-  // any write scope that a compromised install could abuse.
-  assert.doesNotMatch(fetchBlock, /pull-requests:\s*write/, 'fetch job must not have pull-requests:write');
-  assert.doesNotMatch(fetchBlock, /contents:\s*write/, 'fetch job must not have contents:write');
-
-  // The PR job holds the write token, so it must not install dependencies (no
-  // third-party lifecycle code) nor receive the third-party API secrets.
-  assert.doesNotMatch(prBlock, /pnpm\s+install/, 'PR job must not run pnpm install');
-  assert.doesNotMatch(prBlock, /OUTSCRAPER_API_KEY/, 'PR job must not receive third-party API secrets');
+  assert.equal(git('ls-files', 'data/googleReviews.json'), '');
+  assert.equal(git('check-ignore', 'data/googleReviews.json'), 'data/googleReviews.json');
 });

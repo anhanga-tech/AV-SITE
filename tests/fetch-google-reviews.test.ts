@@ -1,4 +1,4 @@
-import test, { describe } from 'node:test';
+import test, { afterEach, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -6,6 +6,9 @@ import {
   applyBlocklist,
   mergeAnnotations,
   sanitizeReviewText,
+  deleteBlockedPhotos,
+  loadConfig,
+  publishReviews,
 } from '../scripts/fetch-google-reviews.ts';
 
 describe('fetch-google-reviews logic', () => {
@@ -58,5 +61,62 @@ describe('fetch-google-reviews logic', () => {
 
   test('sanitizeReviewText handles empty input', () => {
     assert.equal(sanitizeReviewText(''), '');
+  });
+});
+
+describe('R2 publishing', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const env = {
+    OUTSCRAPER_API_KEY: 'k',
+    GOOGLE_PLACE_ID: 'p',
+    R2_BUCKET_NAME: 'bucket',
+    R2_CDN_BASE_URL: 'https://cdn.example.com',
+    CLOUDFLARE_ACCOUNT_ID: 'acc',
+    CLOUDFLARE_API_TOKEN: 't',
+  };
+  const objectsUrl = 'https://api.cloudflare.com/client/v4/accounts/acc/r2/buckets/bucket/objects';
+
+  function mockFetch(status: number) {
+    const calls: { method?: string; url: string; body?: unknown }[] = [];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method, url, body: init?.body });
+      return new Response('', { status });
+    }) as unknown as typeof fetch;
+    return calls;
+  }
+
+  const output = { placeId: 'p', averageRating: 5, totalReviews: 0, lastFetched: '', reviews: [] };
+
+  test('loadConfig requires the R2 settings, the only place reviews are stored', () => {
+    assert.throws(() => loadConfig({ ...env, R2_BUCKET_NAME: '' }), /Missing R2_BUCKET_NAME/);
+  });
+
+  test('publishReviews writes the JSON object to R2', async () => {
+    const calls = mockFetch(200);
+    await publishReviews(loadConfig(env), output);
+    assert.equal(calls[0].method, 'PUT');
+    assert.equal(calls[0].url, `${objectsUrl}/reviews/google-reviews.json`);
+    assert.deepEqual(JSON.parse(String(calls[0].body)), output);
+  });
+
+  test('publishReviews fails when R2 refuses the upload', async () => {
+    mockFetch(403);
+    await assert.rejects(publishReviews(loadConfig(env), output), /R2 upload failed \(403\)/);
+  });
+
+  test('deleteBlockedPhotos deletes only blocked photos and accepts one already gone', async () => {
+    const calls = mockFetch(404);
+    await deleteBlockedPhotos(loadConfig(env), ['abc']);
+    assert.deepEqual(calls.map((c) => [c.method, c.url]), [['DELETE', `${objectsUrl}/reviews/abc.jpg`]]);
+  });
+
+  test('deleteBlockedPhotos rejects an unsafe id before calling R2', async () => {
+    const calls = mockFetch(200);
+    await assert.rejects(deleteBlockedPhotos(loadConfig(env), ['../images/logo']), /Invalid review ID/);
+    assert.equal(calls.length, 0);
   });
 });
