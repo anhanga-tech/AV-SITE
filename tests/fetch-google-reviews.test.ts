@@ -1,4 +1,4 @@
-import test, { describe } from 'node:test';
+import test, { afterEach, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
@@ -6,6 +6,9 @@ import {
   applyBlocklist,
   mergeAnnotations,
   sanitizeReviewText,
+  eraseBlockedReviews,
+  loadConfig,
+  publishReviews,
 } from '../scripts/fetch-google-reviews.ts';
 
 describe('fetch-google-reviews logic', () => {
@@ -58,5 +61,89 @@ describe('fetch-google-reviews logic', () => {
 
   test('sanitizeReviewText handles empty input', () => {
     assert.equal(sanitizeReviewText(''), '');
+  });
+});
+
+describe('R2 publishing', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const env = {
+    OUTSCRAPER_API_KEY: 'k',
+    GOOGLE_PLACE_ID: 'p',
+    R2_BUCKET_NAME: 'bucket',
+    R2_CDN_BASE_URL: 'https://cdn.example.com',
+    CLOUDFLARE_ACCOUNT_ID: 'acc',
+    CLOUDFLARE_API_TOKEN: 't',
+  };
+  const objectsUrl = 'https://api.cloudflare.com/client/v4/accounts/acc/r2/buckets/bucket/objects';
+
+  function mockFetch(status: number) {
+    const calls: { method?: string; url: string; body?: unknown }[] = [];
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method, url, body: init?.body });
+      return new Response('', { status });
+    }) as unknown as typeof fetch;
+    return calls;
+  }
+
+  const output = { placeId: 'p', averageRating: 5, totalReviews: 0, lastFetched: '', reviews: [] };
+
+  test('loadConfig requires the R2 settings, the only place reviews are stored', () => {
+    assert.throws(() => loadConfig({ ...env, R2_BUCKET_NAME: '' }), /Missing R2_BUCKET_NAME/);
+  });
+
+  test('publishReviews writes the JSON object to R2', async () => {
+    const calls = mockFetch(200);
+    await publishReviews(loadConfig(env), output);
+    assert.equal(calls[0].method, 'PUT');
+    assert.equal(calls[0].url, `${objectsUrl}/reviews/google-reviews.json`);
+    assert.deepEqual(JSON.parse(String(calls[0].body)), output);
+  });
+
+  test('publishReviews fails when R2 refuses the upload', async () => {
+    mockFetch(403);
+    await assert.rejects(publishReviews(loadConfig(env), output), /R2 upload failed \(403\)/);
+  });
+
+  const review = (id: string) => ({ id, authorName: 'Pessoa Fictícia', rating: 5, text: 'Ótimo.', date: '2026-01-01', photoUrl: '' });
+
+  function mockBucket(published: unknown) {
+    const calls: string[] = [];
+    let stored: unknown = published;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method} ${url.replace(`${objectsUrl}/`, '')}`);
+      if (init?.method === 'PUT') stored = JSON.parse(String(init.body));
+      if (init?.method === 'GET') return stored ? Response.json(stored) : new Response('', { status: 404 });
+      return new Response('', { status: init?.method === 'DELETE' ? 404 : 200 });
+    }) as unknown as typeof fetch;
+    return { calls, stored: () => stored as { reviews: { id: string }[] } };
+  }
+
+  test('eraseBlockedReviews removes the blocked review and photo and keeps the others', async () => {
+    const bucket = mockBucket({ ...output, reviews: [review('abc'), review('def')] });
+    await eraseBlockedReviews(loadConfig(env), ['abc']);
+    assert.deepEqual(bucket.stored().reviews.map((r) => r.id), ['def']);
+    assert.deepEqual(bucket.calls, [
+      'GET reviews/google-reviews.json',
+      'PUT reviews/google-reviews.json',
+      'DELETE reviews/abc.jpg',
+    ]);
+  });
+
+  test('eraseBlockedReviews works before the first collection and does nothing without blocked ids', async () => {
+    const bucket = mockBucket(null);
+    await eraseBlockedReviews(loadConfig(env), []);
+    assert.deepEqual(bucket.calls, []);
+    await eraseBlockedReviews(loadConfig(env), ['abc']);
+    assert.deepEqual(bucket.calls, ['GET reviews/google-reviews.json', 'DELETE reviews/abc.jpg']);
+  });
+
+  test('eraseBlockedReviews never deletes outside the reviews photos', async () => {
+    const bucket = mockBucket(null);
+    await assert.rejects(eraseBlockedReviews(loadConfig(env), ['../images/logo']), /Invalid review ID/);
+    assert.ok(bucket.calls.every((call) => !call.startsWith('DELETE')));
   });
 });

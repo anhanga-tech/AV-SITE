@@ -165,7 +165,7 @@ A matriz de operadores em [`transferencias-internacionais.md`](./transferencias-
 | n8n `purchase-dispatch` (webhook atual, condicional) | C | C | C | C | C | S | S | C | C | N | Webhook e logs do fluxo Odoo → conversão; confirmar se o workflow está ativo e registrar `não aplicável` com evidência quando não estiver. |
 | ONER Travel (reservas, condicional fora do site) | C | C | C | C | C | S | S | C | C | N | Buscar reserva/simulação e contrato aplicável; se não houver fluxo para o titular, registrar `não aplicável` e a evidência da busca. |
 | WhatsApp/Meta e handoff | I/C | C | C | C | N | S | S | S | S/C | N | Identificar campos encaminhados e orientar ação na conta; registrar limite de controle sobre mensagens já recebidas. |
-| GitHub e histórico público de reviews | S | C | C/P | C/P | N | S | S | C | N | N | Review/commit/artefato e limitação de remoção do histórico; escalar decisão ao Encarregado. |
+| GitHub e histórico público de reviews | S | C | C/P | C/P | N | S | S | C | N | N | Só depoimentos commitados antes da #1664; limitação de remoção do histórico; escalar decisão ao Encarregado. |
 | Outscraper | C | N | C | C | N | S | S | C | N | N | Solicitação ao fornecedor e confirmação da retenção da coleta. |
 | OpenStreetMap, Iconify, Spotify e unpkg | I | N | I | I | N | S | I | C | N | N | Registrar que são destinatários independentes e indicar mitigação; não prometer ação em conta da Anhangá. |
 | Stape, GTM, Mautic, Salesforce e HubSpot aposentados | C/P | N | P | P | N | S | S | C | C | P | Acionar somente para localizar histórico e confirmar exclusão/retention após cut-over. Se houver histórico de decisão, escalar ao Encarregado. |
@@ -195,8 +195,8 @@ Copiar esta lista para cada caso e marcar `feito`, `não localizado`, `não apli
 - [ ] Cloudflare Pages/Functions: dados transitórios, filas, logs de acesso e logs de erro.
 - [ ] R2: mídia, especialmente fotos de reviews e objetos derivados.
 - [ ] Cookies/identificadores first-party, apenas quando o pedido fornecer o identificador ou houver vínculo documentado.
-- [ ] GitHub: arquivo atual, artefatos de workflow e histórico público quando o pedido envolver review publicado.
-- [ ] Para remoção de review: adicionar o ID em `data/reviewsBlocklist.json` antes de encerrar, remover cópias atuais no Git/R2 quando aplicável e verificar que o próximo refresh não repõe o conteúdo.
+- [ ] GitHub: histórico público, quando o pedido envolver review commitado antes da #1664 (novas coletas não passam pelo Git).
+- [ ] Para remoção de review: adicionar o ID em `data/reviewsBlocklist.json` (o merge publica o site sem o depoimento) e rodar o workflow `Refresh Google Reviews`, que tira o depoimento do JSON no R2 e apaga a foto antes de coletar, mesmo que a coleta falhe depois. Conferir que o ID não está mais em `reviews/google-reviews.json` e que `reviews/<id>.jpg` não existe no R2, e limpar o cache da URL da foto no Cloudflare. Antes de encerrar, confirmar no Cloudflare Pages que o deploy de produção com a lista atualizada terminou com sucesso e que o depoimento não aparece na home: se a leitura do R2 falhar, o build falha e o site anterior continua no ar, então é preciso refazê-lo. O rebuild diário não serve de prova. Apagar também os deployments antigos e as prévias que ainda mostrem o depoimento, porque cada um mantém a própria URL pública.
 - [ ] Exports, planilhas, downloads locais, caixas compartilhadas e cópias manuais autorizadas.
 
 ### 6.2 Operadores ativos

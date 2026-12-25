@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const googleReviews = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, '../../data/googleReviews.json'), 'utf8')
+  readFileSync(resolve(import.meta.dirname, 'fixtures/google-reviews.json'), 'utf8')
 ) as { averageRating: number; totalReviews: number };
 
 function parseStructuredData(rawJson: string): Record<string, unknown> {
@@ -56,7 +56,6 @@ test.describe('Home structured data', () => {
     const rating = orgSchema.aggregateRating as Record<string, unknown>;
     expect(rating).toBeDefined();
     expect(rating['@type']).toBe('AggregateRating');
-    // Derivado do dado para não quebrar a cada refresh semanal de reviews.
     expect(rating['ratingValue']).toBe(googleReviews.averageRating);
     expect(rating['reviewCount']).toBe(googleReviews.totalReviews);
   });

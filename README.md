@@ -117,7 +117,7 @@ os nomes ausentes. Um monitor HTTP pode alertar quando esse endpoint não retorn
 conectividade Redis ou disponibilidade do Odoo. Desenvolvimento local continua
 permitindo o fallback em memória.
 
-`pnpm deploy` publica uma versão **estática (sem API)** no GitHub Pages, usado apenas para previews/mirror.
+`pnpm deploy` publica uma versão **estática (sem API)** no GitHub Pages, usado apenas para previews/mirror. O mirror sai sem os depoimentos do Google, porque o `gh-pages` commita o build num repositório público (#1664).
 
 
 ## 📁 Estrutura

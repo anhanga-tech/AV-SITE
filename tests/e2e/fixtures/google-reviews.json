@@ -1,0 +1,40 @@
+{
+  "placeId": "fixture",
+  "averageRating": 5,
+  "totalReviews": 4,
+  "lastFetched": "2026-10-12T00:00:00.000Z",
+  "reviews": [
+    {
+      "id": "fixture-1",
+      "authorName": "Pessoa Fictícia",
+      "rating": 5,
+      "text": "Viajei para a Serra Gaúcha com a família e voltei muito satisfeita com a organização! A equipe respondeu rápido, ajustou o roteiro quando o tempo mudou e indicou restaurantes ótimos. Foi muito bom contar com pessoas em quem dava para confiar durante toda a viagem. Fica o meu agradecimento e a recomendação!",
+      "date": "2026-10-02",
+      "photoUrl": "https://media.anhanga.tur.br/images/testimonials/daryw-m.svg"
+    },
+    {
+      "id": "fixture-2",
+      "authorName": "Cliente de Teste",
+      "rating": 5,
+      "text": "Atendimento excelente do começo ao fim.",
+      "date": "2026-09-10",
+      "photoUrl": "https://media.anhanga.tur.br/images/testimonials/daryw-m.svg"
+    },
+    {
+      "id": "fixture-3",
+      "authorName": "Viajante Exemplo",
+      "rating": 5,
+      "text": "Fizemos uma viagem longa pelo Nordeste com crianças pequenas e tudo saiu como combinado. Os horários dos passeios respeitaram o ritmo da família, os hotéis ficavam ao lado da praia e os traslados chegaram sempre na hora. Quando precisamos trocar um dia do roteiro, a resposta veio em menos de dez minutos. Voltamos descansados, com boas histórias para contar, e já pensando no próximo destino com a mesma equipe. Recomendo muito às famílias!",
+      "date": "2026-08-05",
+      "photoUrl": "https://media.anhanga.tur.br/images/testimonials/daryw-m.svg"
+    },
+    {
+      "id": "fixture-4",
+      "authorName": "Família Modelo",
+      "rating": 5,
+      "text": "Recomendo para quem quer viajar tranquilo.",
+      "date": "2026-07-01",
+      "photoUrl": "https://media.anhanga.tur.br/images/testimonials/daryw-m.svg"
+    }
+  ]
+}

@@ -55,7 +55,7 @@ export function assertSafePlaywrightBaseUrl(rawUrl: string): void {
 assertSafePlaywrightBaseUrl(BASE_URL);
 
 const WEB_SERVER_COMMAND = process.env.PLAYWRIGHT_WEB_SERVER_COMMAND
-  ?? `VITE_DEV_HOST=${PLAYWRIGHT_HOST} VITE_DEV_PORT=${PLAYWRIGHT_PORT} VITE_DEV_STRICT_PORT=true pnpm dev`;
+  ?? `GOOGLE_REVIEWS_FIXTURE=tests/e2e/fixtures/google-reviews.json VITE_DEV_HOST=${PLAYWRIGHT_HOST} VITE_DEV_PORT=${PLAYWRIGHT_PORT} VITE_DEV_STRICT_PORT=true pnpm dev`;
 
 export const PLAYWRIGHT_TRACKING_RESOLVER_RULES = [
   'MAP analytics-collect.anhanga.tur.br ~NOTFOUND',

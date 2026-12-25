@@ -1,3 +1,8 @@
+# Coleta os depoimentos do Google e grava o resultado no R2
+# (`reviews/google-reviews.json`). Nada é commitado nem salvo como artefato: o
+# repositório é público e o histórico do Git não permite atender a um pedido de
+# exclusão (#1664). O site recebe a atualização no próximo build de produção, que
+# o `scheduled-publish.yml` dispara todo dia.
 name: Refresh Google Reviews
 
 on:
@@ -8,21 +13,28 @@ on:
 # Padrão sem escopo: cada job pede apenas a permissão que precisa (least privilege).
 permissions: {}
 
+# Uma coleta por vez: uma execução antiga em paralelo poderia regravar no R2 um
+# depoimento que a mais nova acabou de excluir.
+concurrency:
+  group: refresh-reviews
+  cancel-in-progress: false
+
 jobs:
   fetch-reviews:
-    name: Buscar reviews do Google
+    name: Buscar reviews do Google e publicar no R2
     runs-on: ubuntu-latest
     # Só leitura. Este job roda os lifecycle scripts de terceiros (pnpm install) e
-    # recebe os segredos de terceiros (Outscraper/Cloudflare). Mantê-lo sem
-    # pull-requests:write e sem o GITHUB_TOKEN de escrita impede que código de
-    # dependência comprometido durante o install abuse do push/PR ou exfiltre o
-    # token privilegiado — os dois nunca coexistem no mesmo job.
+    # recebe os segredos de terceiros (Outscraper/Cloudflare), então não pode ter
+    # escopo de escrita no repositório.
     permissions:
       contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Sempre a main no momento da execução: reexecutar uma run antiga usaria
+          # a blocklist daquele commit e devolveria ao R2 um depoimento já excluído.
+          ref: main
           # Não persistir o GITHUB_TOKEN como credencial git no runner: assim os
           # scripts de lifecycle do pnpm install não conseguem lê-lo.
           persist-credentials: false
@@ -48,59 +60,3 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: pnpm run reviews:fetch
-
-      - name: Upload reviews artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: google-reviews
-          path: data/googleReviews.json
-          retention-days: 1
-          if-no-files-found: error
-
-  open-pr:
-    name: Abrir PR com reviews atualizados
-    needs: fetch-reviews
-    runs-on: ubuntu-latest
-    # Escrita confinada aqui: este job NÃO instala dependências (nenhum lifecycle
-    # script de terceiros roda) e NÃO recebe segredos de terceiros. Só o
-    # GITHUB_TOKEN é exposto, e apenas para git/gh/jq (código de primeira parte).
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # O push reautentica explicitamente via token no passo de abertura do PR.
-          persist-credentials: false
-
-      - name: Download reviews artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: google-reviews
-          path: data
-
-      - name: Open PR with updated reviews
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # Compara conteúdo ignorando o carimbo `lastFetched`, que muda a cada
-          # run. Sem isso, todo run semanal abriria um PR só de timestamp.
-          NEW_CONTENT="$(jq -S 'del(.lastFetched)' data/googleReviews.json)"
-          OLD_CONTENT="$(git show HEAD:data/googleReviews.json | jq -S 'del(.lastFetched)')"
-          if [ "$NEW_CONTENT" = "$OLD_CONTENT" ]; then
-            echo "Apenas lastFetched mudou — nenhum review novo. Pulando PR."
-            exit 0
-          fi
-          git add data/googleReviews.json
-          BRANCH="chore/update-google-reviews-${{ github.run_id }}"
-          git checkout -b "$BRANCH"
-          git commit -m "chore: atualiza data/googleReviews.json"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" "HEAD:refs/heads/$BRANCH"
-          gh pr create \
-            --title "chore: atualiza data/googleReviews.json" \
-            --body "Atualização automática semanal dos reviews do Google, disparada pelo workflow agendado \`refresh-reviews.yml\`." \
-            --base main \
-            --head "$BRANCH"
