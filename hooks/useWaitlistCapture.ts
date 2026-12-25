@@ -5,7 +5,8 @@ import { getTrackingDataObject } from '../utils/whatsapp';
 import { currentPageLocation } from '../utils/formAnalytics';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
-import { describeSubmitFailure, isSubmitConfirmed, readSubmitResponse } from '../lib/submit-confirmation';
+import { describeSubmitFailure } from '../lib/submit-confirmation';
+import { describeRequestError, postSubmission } from '../lib/submit-request';
 import type { LeadTracking, LeadUtms } from '../types/leadCapture';
 import type { SubmitWaitlistRequest } from '../types/waitlist';
 
@@ -127,17 +128,12 @@ export function useWaitlistCapture(labels: WaitlistAnalyticsLabels = DEFAULT_ANA
         };
 
         try {
-            const response = await fetch('/api/submit-waitlist', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ ...payload, ...getAntiBotFields() }),
-            });
+            const { response, data: responsePayload, confirmed } = await postSubmission(
+                '/api/submit-waitlist',
+                { ...payload, ...getAntiBotFields() },
+            );
 
-            const responsePayload = await readSubmitResponse(response);
-
-            if (!isSubmitConfirmed(response, responsePayload)) {
+            if (!confirmed) {
                 const failure = buildSubmitWaitlistError(response, responsePayload);
                 setError(failure.error);
                 return failure;
@@ -154,14 +150,10 @@ export function useWaitlistCapture(labels: WaitlistAnalyticsLabels = DEFAULT_ANA
                     : 'Cadastro recebido com sucesso.',
             };
         } catch (requestError: unknown) {
-            const message = requestError instanceof Error ? requestError.message : 'Falha de rede ao enviar cadastro.';
-            setError(message);
+            const failure = describeRequestError(requestError, 'Falha de rede ao enviar cadastro.');
+            setError(failure.error);
 
-            return {
-                ok: false,
-                error: message,
-                code: 'NETWORK_ERROR',
-            };
+            return { ok: false, ...failure };
         } finally {
             setIsSubmitting(false);
             isLocallySubmitting.current = false;

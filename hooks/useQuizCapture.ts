@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useAntiBot } from './useAntiBot';
 import { getTrackingDataObject } from '../utils/whatsapp';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
-import { describeSubmitFailure, isSubmitConfirmed, readSubmitResponse } from '../lib/submit-confirmation';
+import { describeSubmitFailure } from '../lib/submit-confirmation';
+import { describeRequestError, postSubmission } from '../lib/submit-request';
 import type { LeadTracking, LeadUtms } from '../types/leadCapture';
 import type { SubmitQuizRequest } from '../types/quiz';
 
@@ -42,6 +43,7 @@ function pushQuizDataLayerEvent(payload: SubmitQuizRequest): void {
 export function useQuizCapture() {
     const { getAntiBotFields, honeypotProps } = useAntiBot();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const isLocallySubmitting = useRef(false);
     const [error, setError] = useState<string | null>(null);
     const [trackingState, setTrackingState] = useState(() => captureTrackingState());
 
@@ -52,8 +54,13 @@ export function useQuizCapture() {
         input: Pick<SubmitQuizRequest, 'firstName' | 'lastName' | 'email' | 'whatsapp' | 'profileKey' | 'profileName' | 'bantSummary' | 'destinos' | 'skipped' | 'newsletterOptIn'>,
         options?: { trackConversion?: boolean },
     ): Promise<SubmitQuizResult> => {
+        if (isLocallySubmitting.current) {
+            return { ok: false, error: 'Submissão em andamento', code: 'ALREADY_SUBMITTING' };
+        }
+
         setError(null);
         setIsSubmitting(true);
+        isLocallySubmitting.current = true;
 
         const latest = captureTrackingState();
         setTrackingState(latest);
@@ -71,18 +78,11 @@ export function useQuizCapture() {
         };
 
         try {
-            const response = await fetch('/api/submit-quiz', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...payload, ...getAntiBotFields() }),
-            });
+            const { response, data, confirmed } = await postSubmission('/api/submit-quiz', { ...payload, ...getAntiBotFields() });
 
-            const data = await readSubmitResponse(response);
-
-            if (!isSubmitConfirmed(response, data)) {
+            if (!confirmed) {
                 const failure = describeSubmitFailure(response, data, 'Falha ao registrar');
                 setError(failure.error);
-                setIsSubmitting(false);
                 return { ok: false, ...failure, status: response.status };
             }
 
@@ -92,7 +92,6 @@ export function useQuizCapture() {
             if (options?.trackConversion !== false) {
                 pushQuizDataLayerEvent(payload);
             }
-            setIsSubmitting(false);
 
             return {
                 ok: true,
@@ -100,12 +99,12 @@ export function useQuizCapture() {
                 warning: typeof data.warning === 'string' ? data.warning : undefined,
             };
         } catch (requestError: unknown) {
-            const message = requestError instanceof Error
-                ? requestError.message
-                : 'Falha de rede ao enviar resultado.';
-            setError(message);
+            const failure = describeRequestError(requestError, 'Falha de rede ao enviar resultado.');
+            setError(failure.error);
+            return { ok: false, ...failure };
+        } finally {
             setIsSubmitting(false);
-            return { ok: false, error: message, code: 'NETWORK_ERROR' };
+            isLocallySubmitting.current = false;
         }
     }, [getAntiBotFields]);
 
