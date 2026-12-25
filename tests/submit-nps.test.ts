@@ -1,11 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler, { classifySubmitNpsError } from '../api/submit-nps.ts';
-import { createOdooMock, setOdooEnv, clearOdooEnv } from './odoo-mock.ts';
-import { createNpsInviteToken } from '../lib/nps-invite.ts';
+import { createOdooMock as createBaseOdooMock, setOdooEnv, clearOdooEnv, type OdooMockOptions } from './odoo-mock.ts';
+import { issueNpsInvite, resolveNpsInvite, revokeNpsInvite } from '../lib/nps-invite-store.ts';
+import { createLegacyNpsToken } from './nps-legacy-token.ts';
 
 const originalFetch = global.fetch;
 const NPS_INVITE_SECRET = 'test-nps-invite-secret';
+
+const PARTNER_ID = 506;
+
+/** An invite always names an existing contact, so by default Odoo has it. */
+function createOdooMock(options: OdooMockOptions = {}) {
+    return createBaseOdooMock({ existingPartnerId: PARTNER_ID, ...options });
+}
 
 function setNpsInviteEnv() {
     process.env.NPS_INVITE_SECRET = NPS_INVITE_SECRET;
@@ -72,8 +80,14 @@ function buildRequest(
     });
 }
 
-async function buildToken(overrides?: { email?: string; firstname?: string; expiresInMs?: number }): Promise<string> {
-    return createNpsInviteToken(
+async function buildToken(overrides?: { partnerId?: number; expiresInMs?: number }, secret = NPS_INVITE_SECRET): Promise<string> {
+    const { token } = await issueNpsInvite({ partnerId: PARTNER_ID, firstname: 'Maria', ...overrides }, secret);
+    return token;
+}
+
+/** A link e-mailed before issue #1814: accepted until it expires, matched by e-mail. */
+async function buildLegacyToken(overrides?: { email?: string; firstname?: string; expiresInMs?: number }): Promise<string> {
+    return createLegacyNpsToken(
         {
             email: overrides?.email ?? 'maria@example.com',
             firstname: overrides?.firstname ?? 'Maria',
@@ -81,6 +95,16 @@ async function buildToken(overrides?: { email?: string; firstname?: string; expi
         },
         NPS_INVITE_SECRET,
     );
+}
+
+/** Contact ids the handler searched for or wrote to. */
+function partnerIdsTouched(mock: ReturnType<typeof createOdooMock>): unknown[] {
+    const ids = mock.calls.filter((call) => call.model === 'res.partner').map((call) => (
+        call.method === 'search_read'
+            ? (call.args[0] as unknown[][])[0][2]
+            : (call.args[0] as unknown[])[0]
+    ));
+    return [...new Set(ids)];
 }
 
 async function validBody(overrides?: Record<string, unknown>) {
@@ -218,21 +242,21 @@ test('submit-nps sends each tab to its own invite when several are open in the s
     const anaRef = newRef();
     const biaRef = newRef();
     const jar = {
-        [`nps_invite_${anaRef}`]: await buildToken({ email: 'ana@example.com', firstname: 'Ana' }),
-        [`nps_invite_${biaRef}`]: await buildToken({ email: 'bia@example.com', firstname: 'Bia' }),
+        [`nps_invite_${anaRef}`]: await buildToken({ partnerId: 11 }),
+        [`nps_invite_${biaRef}`]: await buildToken({ partnerId: 22 }),
     };
 
-    const anaMock = createOdooMock();
+    const anaMock = createOdooMock({ existingPartnerId: 11 });
     global.fetch = anaMock.fetch;
     const fromAnaTab = await handler(buildRequest({ inviteRef: anaRef, score: 3, reason: '', highlight: '' }, { cookies: jar }));
     assert.equal(fromAnaTab.status, 201);
-    assert.equal(anaMock.partnerFields()?.email, 'ana@example.com');
+    assert.deepEqual(partnerIdsTouched(anaMock), [11]);
 
-    const biaMock = createOdooMock();
+    const biaMock = createOdooMock({ existingPartnerId: 22 });
     global.fetch = biaMock.fetch;
     const fromBiaTab = await handler(buildRequest({ inviteRef: biaRef, score: 10, reason: '', highlight: '' }, { cookies: jar }));
     assert.equal(fromBiaTab.status, 201);
-    assert.equal(biaMock.partnerFields()?.email, 'bia@example.com');
+    assert.deepEqual(partnerIdsTouched(biaMock), [22]);
 });
 
 test('submit-nps rejects a malformed or unknown tab ref', async (t) => {
@@ -388,7 +412,7 @@ test('submit-nps returns 500 when NPS_INVITE_SECRET is not configured', async (t
     global.fetch = createOdooMock().fetch;
 
     // Token is built with some secret, but the server has none configured.
-    const token = await createNpsInviteToken({ email: 'maria@example.com', firstname: 'Maria' }, 'any-secret');
+    const token = await buildToken({}, 'any-secret');
     const response = await handler(buildRequest({ token, score: 9, reason: '', highlight: '' }));
     const body = await response.json() as Record<string, unknown>;
 
@@ -402,7 +426,7 @@ test('submit-nps rejects a token signed with the wrong secret (tampered/forged)'
     setNpsInviteEnv();
     global.fetch = createOdooMock().fetch;
 
-    const token = await createNpsInviteToken({ email: 'maria@example.com', firstname: 'Maria' }, 'wrong-secret');
+    const token = await buildToken({}, 'wrong-secret');
     const response = await handler(buildRequest({ token, score: 9, reason: '', highlight: '' }));
     const body = await response.json() as Record<string, unknown>;
 
@@ -453,14 +477,14 @@ test('submit-nps rejects a replayed token (already used)', async (t) => {
     assert.equal(secondBody.code, 'VALIDATION_ERROR');
 });
 
-test('submit-nps derives firstname/email from the token, not from the request body', async (t) => {
+test('submit-nps with a legacy link derives firstname/email from the token, not from the request body', async (t) => {
     t.after(restore);
     setOdooEnv();
     setNpsInviteEnv();
-    const mock = createOdooMock();
+    const mock = createOdooMock({ existingPartnerId: null });
     global.fetch = mock.fetch;
 
-    const token = await buildToken({ email: 'real-customer@example.com', firstname: 'Cliente Real' });
+    const token = await buildLegacyToken({ email: 'real-customer@example.com', firstname: 'Cliente Real' });
     // Even if a client tried to smuggle a different identity in the body, the
     // schema no longer accepts firstname/email fields at all — there is
     // nothing to smuggle them through.
@@ -472,14 +496,14 @@ test('submit-nps derives firstname/email from the token, not from the request bo
     assert.equal(partner.name, 'Cliente Real');
 });
 
-test('submit-nps rejects a token whose firstname exceeds 100 chars after escaping', async (t) => {
+test('submit-nps rejects a legacy token whose firstname exceeds 100 chars after escaping', async (t) => {
     t.after(restore);
     setOdooEnv();
     setNpsInviteEnv();
     global.fetch = createOdooMock().fetch;
 
     // 40 "<" chars → 160 chars after cleanString escapes each to "&lt;".
-    const token = await buildToken({ firstname: '<'.repeat(40) });
+    const token = await buildLegacyToken({ firstname: '<'.repeat(40) });
     const response = await handler(buildRequest({ token, score: 9, reason: '', highlight: '' }));
     const body = await response.json() as Record<string, unknown>;
 
@@ -487,15 +511,129 @@ test('submit-nps rejects a token whose firstname exceeds 100 chars after escapin
     assert.equal(body.code, 'VALIDATION_ERROR');
 });
 
-// ─── Success path — new partner ──────────────────────────────────────────────
+// ─── Opaque invite (issue #1814) ─────────────────────────────────────────────
 
-test('submit-nps creates a res.partner with x_nps_score and NO crm.lead when no match exists', async (t) => {
+test('submit-nps writes only the score and comment, only to the invited contact', async (t) => {
     t.after(restore);
     setOdooEnv();
     setNpsInviteEnv();
-    global.fetch = createOdooMock({ newPartnerId: 909 }).fetch;
+    const mock = createOdooMock();
+    global.fetch = mock.fetch;
 
     const response = await handler(buildRequest(await validBody()));
+
+    assert.equal(response.status, 201);
+    assert.deepEqual(partnerIdsTouched(mock), [PARTNER_ID]);
+    assert.deepEqual(Object.keys(mock.partnerFields() ?? {}).sort(), ['comment', 'x_nps_score']);
+});
+
+test('submit-nps never creates a contact when the invited one is gone from Odoo', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    const mock = createOdooMock({ existingPartnerId: null });
+    global.fetch = mock.fetch;
+
+    const response = await handler(buildRequest(await validBody()));
+
+    assert.equal(response.status, 502);
+    assert.equal(mock.calls.some((call) => call.method === 'create' || call.method === 'write'), false);
+});
+
+test('submit-nps rejects a revoked invite without touching Odoo', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    const mock = createOdooMock();
+    global.fetch = mock.fetch;
+    const token = await buildToken();
+    assert.equal(await revokeNpsInvite(token, NPS_INVITE_SECRET), true);
+
+    const response = await handler(buildRequest(await validBody({ token })));
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(mock.calls, []);
+});
+
+test('submit-nps discards the stored invite once it is answered, and keeps it when Odoo fails', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    const token = await buildToken();
+
+    global.fetch = createOdooMock({ failStatus: 503 }).fetch;
+    assert.equal((await handler(buildRequest(await validBody({ token })))).status, 502);
+    assert.equal((await resolveNpsInvite(token, NPS_INVITE_SECRET)).status, 'valid');
+
+    global.fetch = createOdooMock().fetch;
+    assert.equal((await handler(buildRequest(await validBody({ token })))).status, 201);
+    assert.deepEqual(await resolveNpsInvite(token, NPS_INVITE_SECRET), { status: 'invalid', reason: 'not_found' });
+});
+
+test('submit-nps lets only one of two simultaneous submissions through', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    global.fetch = createOdooMock().fetch;
+    const body = await validBody();
+
+    const statuses = (await Promise.all([handler(buildRequest(body)), handler(buildRequest(body))])).map((r) => r.status);
+
+    assert.deepEqual(statuses.sort(), [201, 400]);
+});
+
+test('submit-nps answers 503, not "invalid link", when the invite store fails', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    const token = await buildToken();
+    process.env.UPSTASH_REDIS_REST_URL = 'https://redis.test';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test';
+    process.env.RATE_LIMIT_KEY_SECRET ??= 'test-rate-limit-secret';
+    t.after(() => {
+        delete process.env.UPSTASH_REDIS_REST_URL;
+        delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    });
+    const odoo = createOdooMock();
+    // The rate limiter's pipeline works; reading the invite doesn't.
+    global.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : String(input);
+        if (!url.startsWith('https://redis.test')) return odoo.fetch(input, init);
+        if (String(init?.body).toLowerCase().includes('mget')) return Response.json({ error: 'ERR down' }, { status: 500 });
+        return Response.json([{ result: 1 }, { result: 1 }, { result: 600 }]);
+    }) as typeof fetch;
+
+    const response = await handler(buildRequest({ token, score: 9, reason: '', highlight: '' }));
+
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, 'SERVICE_UNAVAILABLE');
+    assert.deepEqual(odoo.calls, []);
+});
+
+test('submit-nps logs that a legacy link was used, without the token or who sent it', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    global.fetch = createOdooMock().fetch;
+    const warn = t.mock.method(console, 'warn', () => {});
+    const token = await buildLegacyToken();
+
+    assert.equal((await handler(buildRequest(await validBody({ token })))).status, 201);
+
+    const logged = JSON.stringify(warn.mock.calls.map((call) => call.arguments));
+    assert.match(logged, /legacy_token_used/);
+    assert.ok(!logged.includes(token) && !logged.includes('maria@example.com'));
+});
+
+// ─── Success path — new partner ──────────────────────────────────────────────
+
+test('submit-nps with a legacy link creates a res.partner when no match exists', async (t) => {
+    t.after(restore);
+    setOdooEnv();
+    setNpsInviteEnv();
+    global.fetch = createOdooMock({ existingPartnerId: null, newPartnerId: 909 }).fetch;
+
+    const response = await handler(buildRequest(await validBody({ token: await buildLegacyToken() })));
     const body = await response.json() as Record<string, unknown>;
 
     assert.equal(response.status, 201);
@@ -548,7 +686,6 @@ test('submit-nps writes x_nps_score and a comment with reason/highlight on the p
 
     assert.equal(mock.createdLead(), false, 'NPS is post-sale — no opportunity is created');
     const partner = mock.partnerFields()!;
-    assert.equal(partner.email, 'maria@example.com');
     assert.equal(partner.x_nps_score, 9);
     assert.match(String(partner.comment), /NPS 9\/10 — Atendimento excelente e viagem perfeita\./);
     assert.match(String(partner.comment), /Momento marcante: A visita às Cataratas do Iguaçu\./);
@@ -558,10 +695,10 @@ test('submit-nps escapes angle brackets from free text before writing the partne
     t.after(restore);
     setOdooEnv();
     setNpsInviteEnv();
-    const mock = createOdooMock();
+    const mock = createOdooMock({ existingPartnerId: null });
     global.fetch = mock.fetch;
 
-    const token = await buildToken({ firstname: 'Ana <b>' });
+    const token = await buildLegacyToken({ firstname: 'Ana <b>' });
     const response = await handler(buildRequest({
         token,
         score: 9,
@@ -579,14 +716,14 @@ test('submit-nps escapes angle brackets from free text before writing the partne
     assert.equal(String(partner.name).includes('<'), false, 'partner name must be escaped too');
 });
 
-test('submit-nps does NOT overwrite the full name of an existing partner (firstname-only form)', async (t) => {
+test('submit-nps with a legacy link does NOT overwrite the full name of an existing partner', async (t) => {
     t.after(restore);
     setOdooEnv();
     setNpsInviteEnv();
     const mock = createOdooMock({ existingPartnerId: 506 });
     global.fetch = mock.fetch;
 
-    const token = await buildToken({ firstname: 'Ana' });
+    const token = await buildLegacyToken({ firstname: 'Ana' });
     const response = await handler(buildRequest({ token, score: 9, reason: '', highlight: '' }));
     assert.equal(response.status, 201);
 
@@ -597,14 +734,14 @@ test('submit-nps does NOT overwrite the full name of an existing partner (firstn
     assert.equal(updateFields.x_nps_score, 9);
 });
 
-test('submit-nps sets name on create when no existing partner matches', async (t) => {
+test('submit-nps with a legacy link sets name on create when no existing partner matches', async (t) => {
     t.after(restore);
     setOdooEnv();
     setNpsInviteEnv();
     const mock = createOdooMock({ existingPartnerId: null });
     global.fetch = mock.fetch;
 
-    const token = await buildToken({ firstname: 'Ana' });
+    const token = await buildLegacyToken({ firstname: 'Ana' });
     const response = await handler(buildRequest({ token, score: 9, reason: '', highlight: '' }));
     assert.equal(response.status, 201);
 

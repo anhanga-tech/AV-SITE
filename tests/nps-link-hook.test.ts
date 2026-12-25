@@ -16,7 +16,7 @@ import {
     type NpsLinkDeps,
     type NpsLinkLockRedis,
 } from '../lib/nps-link.ts';
-import { verifyNpsInviteToken } from '../lib/nps-invite.ts';
+import { resolveNpsInvite } from '../lib/nps-invite-store.ts';
 import { scrubSensitiveUrl } from '../lib/error-tracking.ts';
 
 // Per-customer NPS link for the Odoo post-trip automation (lib/nps-link.ts).
@@ -43,7 +43,7 @@ function wonLead(overrides: Record<string, unknown> = {}): Record<string, unknow
     };
 }
 
-function fakeSession(lead: Record<string, unknown> | null) {
+function fakeSession(lead: Record<string, unknown> | null, partnerIdByEmail: number | null = null) {
     const writes: { leadId: number; fields: Record<string, unknown> }[] = [];
     const notes: string[] = [];
     const reads: { leadId: number; fields: readonly string[] }[] = [];
@@ -52,6 +52,9 @@ function fakeSession(lead: Record<string, unknown> | null) {
         notes,
         reads,
         session: {
+            async findPartnerIdByEmail() {
+                return partnerIdByEmail;
+            },
             async readLead(leadId: number, fields: readonly string[]) {
                 reads.push({ leadId, fields });
                 return lead;
@@ -66,8 +69,8 @@ function fakeSession(lead: Record<string, unknown> | null) {
     };
 }
 
-function deps(lead: Record<string, unknown> | null, extra: Partial<NpsLinkDeps> = {}) {
-    const fake = fakeSession(lead);
+function deps(lead: Record<string, unknown> | null, extra: Partial<NpsLinkDeps> = {}, partnerIdByEmail: number | null = null) {
+    const fake = fakeSession(lead, partnerIdByEmail);
     const linkDeps: NpsLinkDeps = {
         getConfig: () => ({ url: 'https://odoo.test', db: 'db', login: 'bot', apiKey: 'key' }),
         openSession: async () => fake.session,
@@ -99,7 +102,7 @@ function hookRequest(
 
 const ODOO_BODY = { _action: 'NPS: gerar link(#817)', _id: 61, _model: 'crm.lead' };
 
-test('issues a signed invite for an eligible lead and writes the URL to x_nps_link', async () => {
+test('issues an opaque invite for an eligible lead and writes the URL to x_nps_link', async () => {
     const { linkDeps, writes, notes, reads } = deps(wonLead());
     const outcome = await issueNpsLinkForLead(61, linkDeps);
 
@@ -111,18 +114,38 @@ test('issues a signed invite for an eligible lead and writes the URL to x_nps_li
     assert.equal(`${url.origin}${url.pathname}`, 'https://www.anhanga.tur.br/nps');
     assert.deepEqual([...url.searchParams.keys()], ['token']);
 
-    const verification = await verifyNpsInviteToken(url.searchParams.get('token') ?? '', INVITE_SECRET);
-    assert.equal(verification.valid, true);
-    if (verification.valid) {
-        assert.equal(verification.payload.email, 'felipewilliam@gmail.com');
-        assert.equal(verification.payload.firstname, 'Felipe');
-        const days = (verification.payload.exp - Date.now()) / (24 * 60 * 60 * 1000);
+    const token = url.searchParams.get('token') ?? '';
+    const decoded = token.split('.').map((part) => Buffer.from(part, 'base64url').toString('latin1')).join(' ');
+    for (const personal of ['felipe', 'gmail', '679']) {
+        assert.ok(!`${token} ${decoded}`.toLowerCase().includes(personal), `the link reveals "${personal}"`);
+    }
+    const lookup = await resolveNpsInvite(token, INVITE_SECRET);
+    assert.ok(lookup.status === 'valid' && lookup.invite.kind === 'opaque');
+    if (lookup.status === 'valid' && lookup.invite.kind === 'opaque') {
+        assert.equal(lookup.invite.partnerId, 679);
+        assert.equal(lookup.invite.firstname, 'Felipe');
+        const days = (lookup.invite.exp - Date.now()) / (24 * 60 * 60 * 1000);
         assert.ok(days > 29.9 && days <= 30, `expiry ~30 days, got ${days}`);
     }
 
     assert.equal(notes.length, 1);
     assert.match(notes[0], /^Link de NPS gerado \(uso único, válido até \d{2}\/\d{2}\/\d{4}\)/);
     assert.ok(!notes[0].includes('token'), 'the note never carries the link');
+});
+
+test('a lead without a linked contact uses the contact with its e-mail, or is skipped with a note', async () => {
+    const lead = wonLead({ partner_id: false });
+
+    const found = deps(lead, {}, 42);
+    assert.equal((await issueNpsLinkForLead(61, found.linkDeps)).status, 'issued');
+    const token = new URL(String(found.writes[0].fields[NPS_LINK_FIELD])).searchParams.get('token') ?? '';
+    const lookup = await resolveNpsInvite(token, INVITE_SECRET);
+    assert.ok(lookup.status === 'valid' && lookup.invite.kind === 'opaque' && lookup.invite.partnerId === 42);
+
+    const missing = deps(lead, {}, null);
+    assert.deepEqual(await issueNpsLinkForLead(61, missing.linkDeps), { status: 'skipped', reason: 'missing_partner' });
+    assert.equal(missing.writes.length, 0);
+    assert.match(missing.notes[0], /^Link de NPS não gerado: nenhum contato/);
 });
 
 test('never overwrites an existing link, and stays silent about it (repeated webhook)', async () => {
@@ -232,6 +255,9 @@ test('a repeat after the lock is released does not overwrite x_nps_link', async 
     const linkDeps: NpsLinkDeps = {
         getConfig: () => ({ url: 'https://odoo.test', db: 'db', login: 'bot', apiKey: 'key' }),
         openSession: async () => ({
+            async findPartnerIdByEmail() {
+                return null;
+            },
             async readLead() {
                 return { ...lead };
             },

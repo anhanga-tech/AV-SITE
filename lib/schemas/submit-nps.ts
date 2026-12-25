@@ -21,9 +21,10 @@ export const SubmitNpsBodySchema = z.object({
 export type SubmitNpsBody = z.infer<typeof SubmitNpsBodySchema>;
 
 /**
- * The validated shape leadInputFromSubmitNps consumes. `firstname`/`email`
- * come from the verified invitation payload (api/submit-nps.ts), not from
- * `SubmitNpsBodySchema` directly.
+ * The validated shape leadInputFromSubmitNps consumes. The respondent comes
+ * from the verified invitation (api/submit-nps.ts), never from
+ * `SubmitNpsBodySchema`: the Odoo contact id for current links, or the
+ * e-mail/first name of a legacy one (issue #1814).
  *
  * Free-text fields feed res.partner.name/comment via the Odoo mapper, which
  * (unlike buildDescriptionHtml) assumes its inputs were already escaped at the
@@ -31,15 +32,14 @@ export type SubmitNpsBody = z.infer<typeof SubmitNpsBodySchema>;
  * through cleanString/normalizeNullable.
  */
 export interface SubmitNpsRequest {
-    firstname: string;
-    email: string;
+    respondent: { partnerId: number } | { email: string; firstname: string };
     score: number;
     reason: string;
     highlight: string;
     /**
-     * The invitation token's jti, carried through internally so `onSendFailure`
+     * The invitation's single-use key, carried through internally so `onSendFailure`
      * can release the single-use guard if the Odoo write fails — never sent to
      * Odoo (leadInputFromSubmitNps destructures only the named fields above).
      */
-    jti: string;
+    useId: string;
 }

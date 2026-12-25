@@ -106,7 +106,8 @@ export interface N8nSubmitRequestContext {
 
 export type ValidationResult<TData> =
     | { ok: true; data: TData }
-    | { ok: false; error: string };
+    /** `serviceUnavailable`: a dependency failed, so the input may be fine — answered 503, not 400. */
+    | { ok: false; error: string; serviceUnavailable?: boolean };
 
 /** Per-form validators may be async (e.g. NPS signed-invitation verification). */
 export type MaybeAsyncValidationResult<TData> = ValidationResult<TData> | Promise<ValidationResult<TData>>;
@@ -355,8 +356,13 @@ export function createSubmitHandler<TData, TPayload = unknown>(
         const validation = await options.validate(rawBody, request);
         if (!validation.ok) {
             return buildJsonResponse(
-                { ok: false, requestId, code: 'VALIDATION_ERROR', error: validation.error },
-                400,
+                {
+                    ok: false,
+                    requestId,
+                    code: validation.serviceUnavailable ? 'SERVICE_UNAVAILABLE' : 'VALIDATION_ERROR',
+                    error: validation.error,
+                },
+                validation.serviceUnavailable ? 503 : 400,
                 responseHeaders,
             );
         }

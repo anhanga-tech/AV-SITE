@@ -9,14 +9,15 @@
  *    "Send Webhook Notification" to `/api/nps-link-hook` — a POST whose body
  *    only carries `_model` and `_id` (see api/nps-link-hook.ts for the auth).
  * 2. This module re-reads that lead from Odoo with the site's own credential
- *    (the payload is never trusted), checks it is eligible, mints the usual
- *    signed invite (lib/nps-invite.ts: 30 days, single use) and writes the
+ *    (the payload is never trusted), checks it is eligible, issues an opaque
+ *    invite (lib/nps-invite-store.ts: 30 days, single use) and writes the
  *    ready URL to `crm.lead.x_nps_link`.
  * 3. A second Odoo rule fires on that write and sends template 54, whose
  *    button is `object.x_nps_link`.
  *
  * Eligibility (all required): opportunity won, active, a valid `email_from`,
- * a first name, a return date between 30 days ago and today (São Paulo), and
+ * a contact in Odoo (the lead's `partner_id`, else the one with that e-mail:
+ * the invite can only write to an existing contact), a first name, a return date between 30 days ago and today (São Paulo), and
  * no `x_nps_link` yet. The last one makes a repeated webhook harmless: it
  * never overwrites a link (so never triggers a second e-mail). To re-issue,
  * clear the field in Odoo and fire the webhook again.
@@ -35,7 +36,8 @@ import { z } from 'zod';
 
 import { getOdooConfig, openOdooSession, type OdooConfig, type OdooSession } from '../services/odoo';
 import { logger } from './logger';
-import { createNpsInviteToken, getNpsInviteSecret, NPS_INVITE_DEFAULT_MAX_AGE_MS } from './nps-invite';
+import { getNpsInviteSecret } from './nps-invite';
+import { issueNpsInvite } from './nps-invite-store';
 import { getRedisClient, isEdgeRuntime } from './redis-client';
 
 export const NPS_LINK_PRODUCTION_ORIGIN = 'https://www.anhanga.tur.br';
@@ -63,6 +65,7 @@ export type NpsLinkSkipReason =
     | 'not_won'
     | 'missing_email'
     | 'missing_name'
+    | 'missing_partner'
     | 'missing_return_date'
     | 'return_in_future'
     | 'return_too_old'
@@ -75,7 +78,7 @@ export type NpsLinkOutcome =
     | { status: 'not_configured' }
     | { status: 'failed' };
 
-type LeadSession = Pick<OdooSession, 'readLead' | 'writeLead' | 'postLeadNote'>;
+type LeadSession = Pick<OdooSession, 'readLead' | 'writeLead' | 'postLeadNote' | 'findPartnerIdByEmail'>;
 
 export interface NpsLinkDeps {
     getConfig?: () => OdooConfig | null;
@@ -148,8 +151,15 @@ export function firstNameOf(lead: Record<string, unknown>): string {
     return '';
 }
 
+function partnerIdOf(lead: Record<string, unknown>): number | null {
+    const partner = lead.partner_id;
+    const id: unknown = Array.isArray(partner) ? partner[0] : null;
+    return typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : null;
+}
+
 export type NpsLinkEligibility =
-    | { eligible: true; email: string; firstname: string }
+    /** `partnerId` is null when the lead has no linked contact; the caller then looks it up by e-mail. */
+    | { eligible: true; email: string; firstname: string; partnerId: number | null }
     | { eligible: false; reason: NpsLinkSkipReason };
 
 /** Pure check of a lead row read from Odoo; `now` decides "today" in São Paulo. */
@@ -171,7 +181,7 @@ export function checkNpsLinkEligibility(lead: Record<string, unknown> | null, no
     if (daysSinceReturn < 0) return { eligible: false, reason: 'return_in_future' };
     if (daysSinceReturn > NPS_LINK_MAX_DAYS_AFTER_RETURN) return { eligible: false, reason: 'return_too_old' };
 
-    return { eligible: true, email, firstname };
+    return { eligible: true, email, firstname, partnerId: partnerIdOf(lead) };
 }
 
 const SKIP_NOTES: Record<NpsLinkSkipReason, string | null> = {
@@ -180,6 +190,7 @@ const SKIP_NOTES: Record<NpsLinkSkipReason, string | null> = {
     not_won: 'a oportunidade não está como Ganha',
     missing_email: 'falta um e-mail válido na oportunidade',
     missing_name: 'falta o nome do contato',
+    missing_partner: 'nenhum contato está vinculado à oportunidade nem cadastrado com o e-mail dela',
     missing_return_date: 'falta a Data de Retorno',
     return_in_future: 'a Data de Retorno ainda não passou',
     return_too_old: `a viagem terminou há mais de ${NPS_LINK_MAX_DAYS_AFTER_RETURN} dias`,
@@ -271,18 +282,19 @@ export async function issueNpsLinkForLead(leadId: number, deps: NpsLinkDeps = {}
         const session = await (deps.openSession ?? openOdooSession)(config);
         const now = (deps.now ?? Date.now)();
         const lead = await session.readLead(leadId, NPS_LINK_LEAD_FIELDS);
-        const eligibility = checkNpsLinkEligibility(lead, now);
-        if (!eligibility.eligible) {
-            logger.info('NPS_LINK', { stage: 'skipped', reason: eligibility.reason });
-            const note = buildNpsLinkSkippedNote(eligibility.reason);
+        const skip = async (reason: NpsLinkSkipReason): Promise<NpsLinkOutcome> => {
+            logger.info('NPS_LINK', { stage: 'skipped', reason });
+            const note = buildNpsLinkSkippedNote(reason);
             if (note) await session.postLeadNote(leadId, note);
-            return { status: 'skipped', reason: eligibility.reason };
-        }
+            return { status: 'skipped', reason };
+        };
+        const eligibility = checkNpsLinkEligibility(lead, now);
+        if (!eligibility.eligible) return await skip(eligibility.reason);
 
-        // `exp` is stamped from the real clock inside createNpsInviteToken; the
-        // note only shows the date, so this approximation is exact enough.
-        const expiresAt = Date.now() + NPS_INVITE_DEFAULT_MAX_AGE_MS;
-        const token = await createNpsInviteToken({ email: eligibility.email, firstname: eligibility.firstname }, secret);
+        const partnerId = eligibility.partnerId ?? (await session.findPartnerIdByEmail(eligibility.email));
+        if (!partnerId) return await skip('missing_partner');
+
+        const { token, expiresAt } = await issueNpsInvite({ partnerId, firstname: eligibility.firstname }, secret);
         await session.writeLead(leadId, { [NPS_LINK_FIELD]: buildNpsLinkUrl(token, deps.origin) });
         await session.postLeadNote(leadId, buildNpsLinkIssuedNote(expiresAt));
         logger.info('NPS_LINK', { stage: 'issued' });
