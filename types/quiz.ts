@@ -27,7 +27,7 @@ interface SubmitQuizSuccess {
 type SubmitQuizErrorCode =
     | 'VALIDATION_ERROR'
     | 'SERVER_CONFIG_ERROR'
-    | 'N8N_WEBHOOK_ERROR'
+    | 'ODOO_ERROR'
     | 'INTERNAL_ERROR'
     | 'METHOD_NOT_ALLOWED'
     | 'RATE_LIMIT_EXCEEDED'

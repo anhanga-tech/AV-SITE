@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { m } from 'framer-motion';
 import { ArrowRight } from '@phosphor-icons/react';
 import { openContactModal } from '../utils/contactForm';

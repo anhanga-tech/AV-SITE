@@ -20,7 +20,7 @@ const CAL_EMBED_JS = 'https://app.cal.com/embed/embed.js';
 // do CTA (fallback sem-JS) e o fallback de falha do embed usam esta constante.
 export const CONSULTORIA_BOOKING_URL = `https://cal.com/${CAL_LINK}`;
 
-// Cores de marca do design-tokens: azul de identidade no claro, azul de ação
+// Cores de marca do tailwind.config.mjs: azul de identidade no claro, azul de ação
 // (mais vivo) no escuro. Espelha o que foi configurado no dashboard do Cal.com.
 const BRAND_LIGHT = '#0056D2'; // anhanga-blue
 const BRAND_DARK = '#0EA5E9'; // anhanga-action

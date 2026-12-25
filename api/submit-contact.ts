@@ -7,7 +7,7 @@ import {
     normalizeWhatsappNumber,
     isValidEmail,
 } from '../lib/lead-logic';
-import { type ValidationResult } from '../lib/n8n-submit-handler';
+import { type ValidationResult } from '../lib/submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
 import { leadInputFromSubmitContact } from '../lib/odoo-lead-mapping';
 import { SHOWS_CONTACT_SOURCE } from '../lib/shows';
@@ -81,8 +81,8 @@ export default createOdooSubmitHandler({
     success: { status: 200 },
     error: {
         // Contact returns the same neutral message for upstream and internal failures.
-        webhookCode: 'ODOO_ERROR',
-        webhookError: 'Não foi possível enviar sua mensagem. Tente novamente.',
+        upstreamCode: 'ODOO_ERROR',
+        upstreamError: 'Não foi possível enviar sua mensagem. Tente novamente.',
         internalError: 'Não foi possível enviar sua mensagem. Tente novamente.',
         mapStatus: (upstreamStatus) => (upstreamStatus === 504 ? 504 : 502),
     },

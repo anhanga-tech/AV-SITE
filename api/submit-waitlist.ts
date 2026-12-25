@@ -1,24 +1,24 @@
 import {
-    classifyN8nSubmitError,
-    type ClassifyN8nErrorOptions,
-    type N8nErrorClassification,
-} from '../lib/n8n-submit-handler';
+    classifySubmitError,
+    type ClassifySubmitErrorOptions,
+    type SubmitErrorClassification,
+} from '../lib/submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
 import { leadInputFromSubmitWaitlist } from '../lib/odoo-lead-mapping';
 import { validateWaitlistPayload } from '../lib/waitlist-logic';
 
 const ODOO_ERROR_PATTERN = /^ODOO_ERROR:(\d+):(.*)$/s;
 
-const WAITLIST_ERROR_OPTIONS: ClassifyN8nErrorOptions = {
-    webhookCode: 'ODOO_ERROR',
-    webhookError: 'Erro ao enviar inscrição na lista de espera.',
+const WAITLIST_ERROR_OPTIONS: ClassifySubmitErrorOptions = {
+    upstreamCode: 'ODOO_ERROR',
+    upstreamError: 'Erro ao enviar inscrição na lista de espera.',
     internalError: 'Erro interno ao processar envio da lista de espera.',
     mapStatus: (upstreamStatus) => (Number.isFinite(upstreamStatus) && upstreamStatus >= 400 ? upstreamStatus : 502),
     errorPattern: ODOO_ERROR_PATTERN,
 };
 
-export function classifySubmitWaitlistError(error: unknown): N8nErrorClassification {
-    return classifyN8nSubmitError(error, WAITLIST_ERROR_OPTIONS);
+export function classifySubmitWaitlistError(error: unknown): SubmitErrorClassification {
+    return classifySubmitError(error, WAITLIST_ERROR_OPTIONS);
 }
 
 export default createOdooSubmitHandler({
