@@ -2,7 +2,7 @@ import React from 'react';
 import { Heart } from '@phosphor-icons/react';
 import googleReviewsRaw from '../../data/googleReviews.json';
 import type { GoogleReviewsData } from '../../types/reviews';
-import { formatReviewCountLabel } from './reviewFormatting';
+import { formatGoogleRatingLabel } from './reviewFormatting';
 import { ANHANGA_TECH_LOGO_URL } from '../../lib/media-assets';
 import { useFooterRuntimeMetadata } from '../../lib/footer-runtime';
 
@@ -10,8 +10,7 @@ const CADASTUR = '37.036.732/0001-41';
 const googleReviews = googleReviewsRaw as GoogleReviewsData;
 
 export const TrustSeals: React.FC = () => {
-    const rating = googleReviews.averageRating ? googleReviews.averageRating.toFixed(1) : '5.0';
-    const reviewCountLabel = formatReviewCountLabel(googleReviews.totalReviews ?? 0);
+    const ratingLabel = formatGoogleRatingLabel(googleReviews.averageRating, googleReviews.totalReviews);
     // Mesmo crédito e mesmo padrão do rodapé do site principal (components/Footer.tsx) — o
     // ano é preenchido só depois de montar para manter o HTML pré-renderizado desta rota
     // determinístico (ver useFooterRuntimeMetadata).
@@ -35,8 +34,12 @@ export const TrustSeals: React.FC = () => {
                             Cadastur {CADASTUR}
                             <span className="sr-only"> (abre em nova aba)</span>
                         </a>
-                        <span aria-hidden="true">·</span>
-                        <span>Nota {rating}{reviewCountLabel ? ` · ${reviewCountLabel}` : ''} no Google</span>
+                        {ratingLabel ? (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <span>{ratingLabel}</span>
+                            </>
+                        ) : null}
                     </div>
                     <p className="text-white/60">ANHANGA TURISMO LTDA</p>
                 </div>

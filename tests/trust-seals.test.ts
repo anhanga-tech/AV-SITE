@@ -4,7 +4,7 @@ import React from 'react';
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { render, cleanup } from '@testing-library/react';
-import { formatReviewCountLabel } from '../components/links/reviewFormatting.ts';
+import { formatGoogleRatingLabel, formatReviewCountLabel } from '../components/links/reviewFormatting.ts';
 import { TrustSeals } from '../components/links/TrustSeals.tsx';
 
 test('formatReviewCountLabel omite a contagem quando totalReviews é 0', () => {
@@ -17,6 +17,14 @@ test('formatReviewCountLabel usa singular "avaliação" para 1 review', () => {
 
 test('formatReviewCountLabel usa plural "avaliações" para 2+ reviews', () => {
     assert.equal(formatReviewCountLabel(3), '3 avaliações');
+});
+
+test('formatGoogleRatingLabel mostra a nota lida do Google', () => {
+    assert.equal(formatGoogleRatingLabel(4.9, 47), 'Nota 4.9 · 47 avaliações no Google');
+});
+
+test('formatGoogleRatingLabel não inventa nota quando não há dados do Google', () => {
+    assert.equal(formatGoogleRatingLabel(0, 0), null);
 });
 
 /*

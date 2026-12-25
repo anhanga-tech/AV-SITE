@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useAntiBot } from './useAntiBot';
 import { getTrackingDataObject, getChatbotWhatsAppUrl } from '../utils/whatsapp';
 import type { LeadTracking, LeadUtms, SubmitLeadRequest } from '../types/leadCapture';
@@ -6,7 +6,8 @@ import { detectBot } from '../lib/bot-detection';
 import { cleanString, normalizeNullable, normalizeWhatsappNumber } from '../lib/lead-logic';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
-import { describeSubmitFailure, isSubmitConfirmed } from '../lib/submit-confirmation';
+import { describeSubmitFailure } from '../lib/submit-confirmation';
+import { describeRequestError, postSubmission } from '../lib/submit-request';
 import { pushGenerateLeadConversionEvent } from '../utils/generate-lead-analytics';
 
 export interface LeadDraft {
@@ -77,34 +78,12 @@ function mergeLeadDraft(base: LeadDraft, overrides: LeadDraftPartial): LeadDraft
     };
 }
 
-function asResponseData(value: unknown): SubmitLeadResponseData {
-    if (!value || typeof value !== 'object') {
-        return {};
-    }
-
-    return value as SubmitLeadResponseData;
-}
-
-function parseResponseData(value: string): SubmitLeadResponseData {
-    if (!value) return {};
-
-    try {
-        return asResponseData(JSON.parse(value));
-    } catch {
-        return {};
-    }
-}
-
 function captureInitialTracking(): LeadTracking {
     return normalizeLeadTracking(getTrackingDataObject());
 }
 
 function referralFromTracking(tracking?: LeadTracking | null): string {
     return cleanValue(tracking?.extras?.ref);
-}
-
-function resolveSubmitLeadEndpoint(): string {
-    return '/api/submit-lead';
 }
 
 function isHtmlPayload(value: string): boolean {
@@ -226,16 +205,6 @@ type ParsedSubmitLeadResponse = {
     rawData: SubmitLeadResponseData;
 };
 
-async function parseSubmitLeadResponse(response: Response): Promise<ParsedSubmitLeadResponse> {
-    const responseText = await response.text();
-
-    return {
-        responseText,
-        rawData: parseResponseData(responseText),
-        responseRequestId: response.headers.get('x-request-id') || undefined,
-    };
-}
-
 function buildSubmitLeadErrorResult(
     status: number,
     parsed: ParsedSubmitLeadResponse,
@@ -268,24 +237,13 @@ function buildSubmitLeadSuccessResult(parsed: ParsedSubmitLeadResponse): SubmitL
     };
 }
 
-function buildNetworkErrorResult(requestError: unknown): SubmitLeadFailureResult {
-    const message = requestError instanceof Error
-        ? requestError.message
-        : 'Falha de rede ao enviar lead.';
-
-    return {
-        ok: false,
-        error: message,
-        code: 'NETWORK_ERROR',
-    };
-}
-
 export function useLeadCapture() {
     const { getAntiBotFields, honeypotProps } = useAntiBot();
     const [tracking, setTracking] = useState<LeadTracking>(() => captureInitialTracking());
     const [utms, setUtms] = useState<LeadUtms>(() => extractUtms(captureInitialTracking()));
     const [leadDraft, setLeadDraftState] = useState<LeadDraft>(EMPTY_LEAD_DRAFT);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const isLocallySubmitting = useRef(false);
     const [error, setError] = useState<string | null>(null);
 
     // Tracking is captured at first render by the lazy `useState` initializers above
@@ -329,8 +287,11 @@ export function useLeadCapture() {
             marketingOptIn?: boolean;
         } = {},
     ): Promise<SubmitLeadHookResult> => {
+        if (isLocallySubmitting.current) {
+            return { ok: false, error: 'Submissão em andamento', code: 'ALREADY_SUBMITTING' };
+        }
+
         setError(null);
-        setIsSubmitting(true);
 
         const basePayload = isPreparedSubmitLeadRequest(input)
             ? input
@@ -341,7 +302,6 @@ export function useLeadCapture() {
         const validationError = getSubmitLeadValidationError(payload);
 
         if (validationError) {
-            setIsSubmitting(false);
             setError(validationError);
 
             return {
@@ -351,30 +311,30 @@ export function useLeadCapture() {
             };
         }
 
+        setIsSubmitting(true);
+        isLocallySubmitting.current = true;
+
         try {
             const antiBotFields = getAntiBotFields();
-            const response = await fetch(resolveSubmitLeadEndpoint(), {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ ...payload, ...antiBotFields }),
-            });
-
-            const parsed = await parseSubmitLeadResponse(response);
+            const { response, responseText, data, confirmed } = await postSubmission(
+                '/api/submit-lead',
+                { ...payload, ...antiBotFields },
+            );
+            const parsed: ParsedSubmitLeadResponse = {
+                responseText,
+                rawData: data,
+                responseRequestId: response.headers.get('x-request-id') || undefined,
+            };
 
             if (!response.ok) {
                 const failure = buildSubmitLeadErrorResult(response.status, parsed);
                 setError(failure.error);
-                setIsSubmitting(false);
                 return failure;
             }
 
             // The handler deliberately mirrors success on a silent drop. Check
             // the exact signals sent, not a new elapsed time after the fetch.
-            const confirmed = isSubmitConfirmed(response, parsed.rawData);
             if (options.formType === 'ai_chatbot_lead' && (!confirmed || detectBot(antiBotFields).bot)) {
-                setIsSubmitting(false);
                 return { ok: false, code: 'UNCONFIRMED', error: 'Não foi possível confirmar o atendimento. Tente novamente.' };
             }
 
@@ -386,20 +346,20 @@ export function useLeadCapture() {
                     status: response.status,
                 };
                 setError(failure.error);
-                setIsSubmitting(false);
                 return failure;
             }
 
             if (options.pushDataLayerEvent !== false) {
                 pushGenerateLeadDataLayerEvent(payload, options.formType);
             }
-            setIsSubmitting(false);
             return buildSubmitLeadSuccessResult(parsed);
         } catch (requestError: unknown) {
-            const failure = buildNetworkErrorResult(requestError);
+            const failure = describeRequestError(requestError, 'Falha de rede ao enviar lead.');
             setError(failure.error);
+            return { ok: false, ...failure };
+        } finally {
             setIsSubmitting(false);
-            return failure;
+            isLocallySubmitting.current = false;
         }
     };
 

@@ -23,7 +23,8 @@ import { IDEMPOTENCY_KEY_LABEL } from '../lib/odoo-lead-mapping';
 import { truncateProviderDetail } from '../lib/conversions/provider-detail';
 
 const PER_CALL_TIMEOUT_MS = 3000;
-const TOTAL_DEADLINE_MS = 8000;
+/** The browser waits longer than this (SUBMIT_TIMEOUT_MS in lib/submit-request.ts); raise both together. */
+export const TOTAL_DEADLINE_MS = 8000;
 
 export interface OdooConfig {
     url: string;

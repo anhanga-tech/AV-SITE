@@ -38,6 +38,10 @@ dist-ssr
 # Estado local do emulador Wrangler/Miniflare (caches, SQLite, objetos R2)
 .wrangler/
 
+# Depoimentos do Google: dados de terceiros, lidos do R2 no build (#1664). O repo é público.
+data/googleReviews.json
+data/googleReviews.json.bak
+
 # Playwright
 test-results/
 playwright-report/

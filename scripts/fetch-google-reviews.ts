@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanString } from '../lib/lead-logic';
+import { GOOGLE_REVIEWS_OBJECT_KEY, removeBlockedReviews } from '../lib/google-reviews-source';
+import { googleReviewsDataSchema } from '../lib/schemas/google-reviews';
 import type { GoogleReview, GoogleReviewsData, ReviewAnnotations, ReviewsBlocklist } from '../types/reviews';
 
 for (const file of ['.env.local', '.env']) {
@@ -67,66 +69,106 @@ function parseOutscraperDate(value: unknown): string {
 
 const SAFE_ID_RE = /^[a-zA-Z0-9_-]+$/;
 
-async function uploadPhotoToR2(
-  reviewId: string,
-  sourceUrl: string,
-  bucketName: string,
-  cdnBaseUrl: string
-): Promise<string> {
+function assertSafeReviewId(reviewId: string): void {
   if (!SAFE_ID_RE.test(reviewId)) {
-    throw new Error(`Invalid review ID: ${reviewId}`);
+    throw new Error('Invalid review ID');
   }
+}
 
+function photoKey(reviewId: string): string {
+  assertSafeReviewId(reviewId);
+  return `reviews/${reviewId}.jpg`;
+}
+
+async function requestR2Object(config: EnvConfig, key: string, init: RequestInit): Promise<Response> {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${config.cloudflareAccountId}/r2/buckets/${config.r2BucketName}/objects/${key}`;
+  return fetch(url, {
+    ...init,
+    headers: { ...init.headers, Authorization: `Bearer ${config.cloudflareApiToken}` },
+  });
+}
+
+async function putR2Object(config: EnvConfig, key: string, contentType: string, body: BodyInit): Promise<void> {
+  const res = await requestR2Object(config, key, {
+    method: 'PUT',
+    headers: { 'Content-Type': contentType },
+    body,
+  });
+  if (!res.ok) {
+    throw new Error(`R2 upload failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  }
+}
+
+async function uploadPhotoToR2(config: EnvConfig, reviewId: string, sourceUrl: string): Promise<string> {
+  const key = photoKey(reviewId);
   const response = await fetch(sourceUrl);
   if (!response.ok) return '';
 
-  const buffer = Buffer.from(await response.arrayBuffer());
-  const key = `reviews/${reviewId}.jpg`;
-
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-
-  if (!accountId || !apiToken) {
-    throw new Error('Missing CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN for R2 upload');
-  }
-
-  const uploadUrl = `https://api.cloudflare.com/client/v4/accounts/${accountId}/r2/buckets/${bucketName}/objects/${key}`;
-  const putRes = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${apiToken}`,
-      'Content-Type': 'image/jpeg',
-    },
-    body: buffer,
-  });
-
-  if (!putRes.ok) {
-    const errBody = await putRes.text();
-    throw new Error(`R2 upload failed (${putRes.status}): ${errBody.slice(0, 200)}`);
-  }
-
-  return `${cdnBaseUrl}/${key}`;
+  await putR2Object(config, key, 'image/jpeg', Buffer.from(await response.arrayBuffer()));
+  return `${config.r2CdnBaseUrl}/${key}`;
 }
 
-interface EnvConfig {
+/** Publica os depoimentos no R2, a única cópia persistente: eles não entram no Git (#1664). */
+export async function publishReviews(config: EnvConfig, data: GoogleReviewsData): Promise<void> {
+  const body = JSON.stringify(googleReviewsDataSchema.parse(data), null, 2) + '\n';
+  await putR2Object(config, GOOGLE_REVIEWS_OBJECT_KEY, 'application/json', body);
+}
+
+async function readPublishedReviews(config: EnvConfig): Promise<GoogleReviewsData | null> {
+  const res = await requestR2Object(config, GOOGLE_REVIEWS_OBJECT_KEY, { method: 'GET' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`R2 read failed (${res.status})`);
+  return googleReviewsDataSchema.parse(await res.json());
+}
+
+/**
+ * Exclui do R2 os autores bloqueados sem depender da coleta: uma falha ou resposta vazia da
+ * Outscraper não pode adiar um pedido de exclusão.
+ */
+export async function eraseBlockedReviews(config: EnvConfig, blockedIds: string[]): Promise<void> {
+  if (blockedIds.length === 0) return;
+
+  const published = await readPublishedReviews(config);
+  if (published) {
+    const remaining = removeBlockedReviews(published, blockedIds);
+    if (remaining.reviews.length < published.reviews.length) await publishReviews(config, remaining);
+  }
+  await deleteBlockedPhotos(config, blockedIds);
+}
+
+/** Apaga do R2 a foto de cada autor que pediu exclusão. Repetir a chamada é inofensivo. */
+async function deleteBlockedPhotos(config: EnvConfig, blockedIds: string[]): Promise<void> {
+  for (const id of blockedIds) {
+    const res = await requestR2Object(config, photoKey(id), { method: 'DELETE' });
+    if (!res.ok && res.status !== 404) {
+      throw new Error(`R2 delete failed (${res.status}) for review ${id}`);
+    }
+  }
+}
+
+export interface EnvConfig {
   outscraperApiKey: string;
   googlePlaceId: string;
-  r2BucketName: string | null;
-  r2CdnBaseUrl: string | null;
+  r2BucketName: string;
+  r2CdnBaseUrl: string;
+  cloudflareAccountId: string;
+  cloudflareApiToken: string;
 }
 
-function loadConfig(): EnvConfig {
-  const outscraperApiKey = process.env.OUTSCRAPER_API_KEY;
-  const googlePlaceId = process.env.GOOGLE_PLACE_ID;
-
-  if (!outscraperApiKey) throw new Error('Missing OUTSCRAPER_API_KEY');
-  if (!googlePlaceId) throw new Error('Missing GOOGLE_PLACE_ID');
+export function loadConfig(env: Record<string, string | undefined> = process.env): EnvConfig {
+  const required = (name: string): string => {
+    const value = env[name];
+    if (!value) throw new Error(`Missing ${name}`);
+    return value;
+  };
 
   return {
-    outscraperApiKey,
-    googlePlaceId,
-    r2BucketName: process.env.R2_BUCKET_NAME || null,
-    r2CdnBaseUrl: process.env.R2_CDN_BASE_URL || null,
+    outscraperApiKey: required('OUTSCRAPER_API_KEY'),
+    googlePlaceId: required('GOOGLE_PLACE_ID'),
+    r2BucketName: required('R2_BUCKET_NAME'),
+    r2CdnBaseUrl: required('R2_CDN_BASE_URL').replace(/\/+$/, ''),
+    cloudflareAccountId: required('CLOUDFLARE_ACCOUNT_ID'),
+    cloudflareApiToken: required('CLOUDFLARE_API_TOKEN'),
   };
 }
 
@@ -233,10 +275,14 @@ async function fetchFromOutscraper(apiKey: string, placeId: string): Promise<{
 }
 
 async function main() {
-  const { readFileSync, writeFileSync } = await import('node:fs');
+  const { readFileSync } = await import('node:fs');
   const { resolve } = await import('node:path');
 
   const config = loadConfig();
+  const blocklistPath = resolve(import.meta.dirname, '../data/reviewsBlocklist.json');
+  const blocklist: ReviewsBlocklist = JSON.parse(readFileSync(blocklistPath, 'utf-8'));
+  await eraseBlockedReviews(config, blocklist.blockedIds);
+
   console.log('Fetching reviews from Outscraper...');
 
   const { reviews: rawReviews, averageRating, totalReviews } = await fetchFromOutscraper(
@@ -244,11 +290,14 @@ async function main() {
     config.googlePlaceId
   );
 
+  // Sem PR no caminho, uma resposta vazia da Outscraper apagaria o mural sem ninguém ver.
+  if (rawReviews.length === 0) {
+    throw new Error('Outscraper returned no reviews; keeping the published copy');
+  }
+
   const parsed = rawReviews.map(parseOutscraperReview);
   const filtered = filterReviews(parsed);
 
-  const blocklistPath = resolve(import.meta.dirname, '../data/reviewsBlocklist.json');
-  const blocklist: ReviewsBlocklist = JSON.parse(readFileSync(blocklistPath, 'utf-8'));
   const afterBlocklist = applyBlocklist(filtered, blocklist.blockedIds);
 
   const annotationsPath = resolve(import.meta.dirname, '../data/reviewAnnotations.json');
@@ -257,17 +306,17 @@ async function main() {
 
   let photosUploaded = 0;
   const finalReviews: GoogleReview[] = [];
-  const canUpload = config.r2BucketName && config.r2CdnBaseUrl;
 
   for (const review of withAnnotations) {
     let photoUrl = '';
-    if (review.photoUrl && canUpload) {
+    if (review.photoUrl) {
       try {
-        photoUrl = await uploadPhotoToR2(review.id, review.photoUrl, config.r2BucketName!, config.r2CdnBaseUrl!);
+        photoUrl = await uploadPhotoToR2(config, review.id, review.photoUrl);
         if (photoUrl) photosUploaded++;
       } catch (err) {
         const detail = err instanceof Error ? err.message : String(err);
-        console.warn(`Failed to upload photo for review ${review.id}: ${detail}`);
+        // Sem o id: o log do Actions é público e o id identifica o autor no Google.
+        console.warn(`Failed to upload a review photo: ${detail}`);
       }
     }
     finalReviews.push({
@@ -289,15 +338,14 @@ async function main() {
     reviews: finalReviews,
   };
 
-  const outputPath = resolve(import.meta.dirname, '../data/googleReviews.json');
-  writeFileSync(outputPath, JSON.stringify(output, null, 2) + '\n');
+  await publishReviews(config, output);
 
   console.log(JSON.stringify({
     found: rawReviews.length,
     filtered: filtered.length,
     blocked: filtered.length - afterBlocklist.length,
     photosUploaded,
-    output: outputPath,
+    output: GOOGLE_REVIEWS_OBJECT_KEY,
   }, null, 2));
 }
 

@@ -8,3 +8,11 @@ export function formatReviewCountLabel(totalReviews: number): string | null {
     if (totalReviews <= 0) return null;
     return `${totalReviews} avaliaç${totalReviews === 1 ? 'ão' : 'ões'}`;
 }
+
+// `null` sem dados do Google (build do espelho ou leitura do R2 que falhou): a página não pode
+// afirmar uma nota que não leu.
+export function formatGoogleRatingLabel(averageRating: number, totalReviews: number): string | null {
+    const reviewCountLabel = formatReviewCountLabel(totalReviews);
+    if (!averageRating || !reviewCountLabel) return null;
+    return `Nota ${averageRating.toFixed(1)} · ${reviewCountLabel} no Google`;
+}

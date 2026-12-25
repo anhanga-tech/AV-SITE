@@ -8,7 +8,7 @@
 |---|---|
 | **Controlador (exportador)** | Anhangá Turismo Ltda. — CNPJ 37.036.732/0001-41 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva — privacidade@anhanga.tur.br |
-| **Versão** | 0.23 |
+| **Versão** | 0.24 |
 | **Data de elaboração** | 11/09/2026 |
 | **Última revisão** | 25/12/2026 |
 | **Status** | Rascunho — levantamento técnico feito a partir do código; evidências contratuais e revisão jurídica **pendentes** |
@@ -42,7 +42,7 @@ Exportador em todas as linhas: Anhangá Turismo Ltda. (Brasil).
 |---|---|
 | **Importador** | Cloudflare, Inc. (EUA) |
 | **Serviços em uso** | Pages + Pages Functions (site e `api/*`), Zaraz (tags server-side), R2 (`media.anhanga.tur.br`), AI Gateway (proxy das chamadas ao Gemini), Worker de coleta do Traks (ver 2.3), **Web Analytics (beacon RUM de zona)** — ativo após a mudança de 10/09/2026, servido pelo próprio domínio e disparando `POST /cdn-cgi/rum` no carregamento e no `pagehide` (`docs/ops/cloudflare-rules.md`) |
-| **Dados** | IP e cabeçalhos de toda requisição; corpo dos formulários (lead, contato, quiz, waitlist, NPS) em trânsito pelas Functions; **no R2, as fotos de perfil dos autores dos depoimentos do Google** (`reviews/<id do review>.jpg`, enviadas por `scripts/fetch-google-reviews.ts` e servidas publicamente pelo CDN) — não existe rotina de exclusão desses objetos, então uma foto permanece no bucket mesmo depois de o depoimento sair do site — `código`; conversa do chatbot em trânsito pelo AI Gateway; eventos de navegação/conversão via Zaraz. **Web Analytics (RUM):** página visitada, referrer, dados técnicos do navegador e métricas de Core Web Vitals, sem cookie e sem identificador que persista entre visitas — coleta que ocorre **fora do aviso de cookies**, no mesmo caso do Traks (2.3) — `código`/`indício técnico` |
+| **Dados** | IP e cabeçalhos de toda requisição; corpo dos formulários (lead, contato, quiz, waitlist, NPS) em trânsito pelas Functions; **no R2, os depoimentos do Google** (`reviews/google-reviews.json`: nome do autor, identificador do review, nota, data e texto) **e as fotos de perfil dos autores** (`reviews/<id do review>.jpg`), enviados por `scripts/fetch-google-reviews.ts` e servidos publicamente pelo CDN. O objeto é sobrescrito a cada coleta; incluir o id em `data/reviewsBlocklist.json` tira o depoimento do próximo build e, na execução seguinte do workflow, apaga-o do JSON e a foto do bucket, mesmo que a coleta falhe — `código`; conversa do chatbot em trânsito pelo AI Gateway; eventos de navegação/conversão via Zaraz. **Web Analytics (RUM):** página visitada, referrer, dados técnicos do navegador e métricas de Core Web Vitals, sem cookie e sem identificador que persista entre visitas — coleta que ocorre **fora do aviso de cookies**, no mesmo caso do Traks (2.3) — `código`/`indício técnico` |
 | **Finalidade** | Hospedagem, entrega, segurança, mensuração e intermediação server-side de conversões |
 | **Duração** | Contínua enquanto houver contrato. AI Gateway configurado **sem** persistir prompt/resposta (cabeçalho `cf-aig-collect-log-payload: false` enviado em `lib/ai/gemini-config.ts`) — `código` |
 | **País/região** | Rede global (processamento no PoP mais próximo; requisições brasileiras observadas em GRU) — `indício técnico`. Região de armazenamento de R2/D1/logs — `a confirmar` |
@@ -195,16 +195,16 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 | Campo | Detalhe |
 |---|---|
 | **Importador** | GitHub, Inc. (EUA), subsidiária da Microsoft |
-| **Serviços em uso** | Hospedagem do repositório e CI; OAuth do Decap CMS (`api/auth.ts`); workflow agendado `refresh-reviews.yml`, que busca os reviews do Google e abre PR com o resultado |
-| **Dados** | Dados de colaboradores (contas dos editores no OAuth). **Depoimentos do Google:** `data/googleReviews.json` contém nome do autor, identificador estável do review, nota, data e o texto livre do depoimento — enviado como artefato do workflow e **commitado no repositório, que é público** (`.github/workflows/refresh-reviews.yml`) — `código`. São dados que o próprio titular publicou no Google Maps, mas a cópia versionada é tratamento nosso |
-| **Finalidade** | Desenvolvimento e operação do site; exibição dos depoimentos na página inicial |
-| **Duração** | Artefato do workflow: 1 dia (`retention-days: 1`). Cópia no repositório: indefinida — permanece no histórico do Git mesmo após remoção do arquivo — `código` |
+| **Serviços em uso** | Hospedagem do repositório e CI; OAuth do Decap CMS (`api/auth.ts`); execução do workflow agendado `refresh-reviews.yml`, que busca os reviews do Google e grava o resultado no R2 (2.1) |
+| **Dados** | Dados de colaboradores (contas dos editores no OAuth). **Depoimentos do Google:** desde a #1664 passam pelo runner do workflow só em memória, sem commit nem artefato, e o log da execução não registra nome, texto nem identificador dos autores coletados — `código`. O **histórico do repositório, que é público**, conserva as versões antigas de `data/googleReviews.json` (nome do autor, identificador do review, nota, data e texto). São dados que o próprio titular publicou no Google Maps, mas a cópia versionada é tratamento nosso |
+| **Finalidade** | Desenvolvimento e operação do site; coleta dos depoimentos exibidos na página inicial |
+| **Duração** | Novas coletas: nenhuma cópia no GitHub. Depoimentos commitados antes da #1664: indefinida, no histórico do Git — `código` |
 | **País/região** | EUA / infraestrutura global — `política do fornecedor` |
 | **Suboperadores** | `a confirmar` |
 | **Mecanismo art. 33** | `não verificado`. Arquivar o GitHub DPA (Data Protection Agreement dos termos corporativos) |
 | **Evidência** | — |
 
-> **Achado:** um pedido de exclusão de um autor de review não é atendível por completo enquanto o nome e o texto estiverem no histórico do Git de um repositório público — remover o arquivo não apaga os commits anteriores. A foto de perfil do autor, copiada para o R2 (2.1), também não tem rotina de exclusão. Avaliar mover os depoimentos para fora do repositório (R2, que já serve a mídia, ou busca em tempo de build sem commit) e criar a rotina de remoção do objeto antes de tratar um pedido desse tipo — [#1664](https://github.com/anhanga-tech/AV-SITE/issues/1664).
+> **Achado resolvido para novas coletas (#1664):** os depoimentos passaram do repositório para o R2 (2.1). O histórico do Git anterior à mudança continua público com o nome e o texto dos depoimentos já commitados. Ele **não foi reescrito**: a reescrita exigiria force-push na `main`, quebraria as PRs abertas e não alcançaria clones, forks nem o cache do GitHub. A limitação está declarada em `/exclusao-de-dados`, e um pedido que dependa desse histórico é escalado ao Encarregado.
 
 ### 2.12 Outscraper — coleta dos depoimentos do Google
 
@@ -212,7 +212,7 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 |---|---|
 | **Importador** | Outscraper — `a confirmar` a razão social e a sede |
 | **Serviços em uso** | API `api.app.outscraper.com/maps/reviews-v3`, chamada pelo workflow agendado `refresh-reviews.yml` (`scripts/fetch-google-reviews.ts`) para coletar os reviews do perfil da agência no Google Maps |
-| **Dados** | Retorna nome do autor, identificador estável do review, nota, data, texto livre do depoimento e URL da foto de perfil — `código`. É o fornecedor que **coleta** os dados que depois são commitados no repositório (ver 2.11) |
+| **Dados** | Retorna nome do autor, identificador estável do review, nota, data, texto livre do depoimento e URL da foto de perfil — `código`. É o fornecedor que **coleta** os dados que depois são gravados no R2 (ver 2.1) |
 | **Finalidade** | Obter os depoimentos exibidos na página inicial |
 | **Duração** | Retenção dos resultados do job na conta Outscraper — `a confirmar` |
 | **País/região** | `a confirmar` |
@@ -280,14 +280,15 @@ O que depende de acesso a painéis, contas e contratos — e portanto não sai d
 | Legítimo interesse da seção 5.8 avaliado e registrado | **Concluído em 13/12/2026**. Base definida pelo Encarregado em 14/09/2026. Teste e oposição na [atividade 7 do RIPD](ripd-legitimo-interesse.md#8-atividade-7--segurança-dos-formulários-e-estabilidade-do-site) (#1665) | Acompanhar as evidências do Sentry (§2.7) |
 | Minimização das transferências identificadas | Google Fonts removido das landings ([#1641](https://github.com/anhanga-tech/AV-SITE/issues/1641)). IP em claro no Upstash e nos logs de rate limit pseudonimizado ([#1642](https://github.com/anhanga-tech/AV-SITE/issues/1642)). Mensagem fixa no chatbot (#1661) e remoção de campos livres dos logs de formulários (#1662) | Verificar outros formulários de contato que incluem dados da viagem no WhatsApp |
 | Oposição ao tratamento analítico efetivamente aplicável | A política informa o canal de oposição (9.4) e o Encarregado trata o pedido manualmente | Não há mecanismo durável que faça o Traks e o Zaraz pararem de coletar em visitas futuras do mesmo titular: o Traks é injetado em todo host de produção (`index.html`) e o GA4 roda sem purpose no Zaraz. Opt-out persistente honrado pelos dois coletores em [#1663](https://github.com/anhanga-tech/AV-SITE/issues/1663) |
-| Exclusão dos depoimentos publicados pelo workflow | Limitação declarada na página `/exclusao-de-dados` | O nome e o texto dos reviews ficam no histórico do Git de um repositório público (2.11); mudar o armazenamento em [#1664](https://github.com/anhanga-tech/AV-SITE/issues/1664) |
+| Exclusão dos depoimentos publicados pelo workflow | Novas coletas ficam no R2, com rotina de exclusão ([#1664](https://github.com/anhanga-tech/AV-SITE/issues/1664)), e são copiadas para o HTML e o JavaScript de cada deploy do Cloudflare Pages | A exclusão no R2 não altera deploys já publicados: o site só muda com um novo build bem-sucedido, e deployments antigos e prévias precisam ser apagados à parte (roteiro em `direitos-dos-titulares.md`). Depoimentos commitados antes da mudança permanecem no histórico público do Git (2.11); limitação declarada em `/exclusao-de-dados` |
 | Política pública consistente com as evidências | Afirmações não comprovadas removidas da seção 10; operadores faltantes incluídos na seção 6.1; finalidade de segurança/estabilidade declarada na seção 5.8 com base no legítimo interesse (Art. 7º, IX), decisão do Encarregado em 14/09/2026 — avaliação registrada na seção 8 do RIPD; página `/exclusao-dados` atualizada de Salesforce/GTM para Odoo/Zaraz | Reescrever a seção 10 citando o mecanismo concreto quando as evidências chegarem |
 
 ## 6. Histórico
 
 | Versão | Data | Alteração |
 |---|---|---|
-| 0.23 | 25/12/2026 | Link do convite NPS passa a ser opaco (2.2) e o convite passa a ficar no Upstash com o primeiro nome e o id do contato no Odoo, sem e-mail (2.6) ([#1814](https://github.com/anhanga-tech/AV-SITE/issues/1814)) |
+| 0.24 | 25/12/2026 | Link do convite NPS passa a ser opaco (2.2) e o convite passa a ficar no Upstash com o primeiro nome e o id do contato no Odoo, sem e-mail (2.6) ([#1814](https://github.com/anhanga-tech/AV-SITE/issues/1814)) |
+| 0.23 | 25/12/2026 | Depoimentos do Google saem do repositório e passam ao R2, com exclusão da foto pela lista de bloqueio (2.1, 2.11, 2.12, [#1664](https://github.com/anhanga-tech/AV-SITE/issues/1664)) |
 | 0.22 | 13/12/2026 | Teste da seção 5.8 registrado (#1665) e fluxo opcional da consultoria (#1297) |
 | 0.21 | 12/12/2026 | Revisão dos logs e URLs do Sentry, do início do OAuth e dos links de WhatsApp do chatbot (2.7 e 2.10, #1661, #1662, #1831 e #1860) |
 | 0.20 | 09/11/2026 | Upstash (2.6): link de oferta do canal (`oferta:rec` com a mensagem guardada, sem dado de pessoa; `oferta:clk` só com o instante do clique, 90 dias, sem IP e sem aviso no CRM) |

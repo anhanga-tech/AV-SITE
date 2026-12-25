@@ -11,7 +11,9 @@ import { getChatbotWhatsAppUrl, getTrackingDataObject, getWhatsAppLink } from '.
 import { createLeadEventId } from './useLeadCapture';
 import { extractUtms, normalizeLeadTracking } from '../lib/tracking-normalization';
 import { readAdsConsentReceipt } from '../lib/consent';
-import type { ContactFormFields, SubmitContactRequest, SubmitContactResponse } from '../types/contactCapture';
+import { describeSubmitFailure } from '../lib/submit-confirmation';
+import { describeRequestError, isDefinitiveRejection, postSubmission } from '../lib/submit-request';
+import type { ContactFormFields, SubmitContactRequest } from '../types/contactCapture';
 import type { LeadTracking } from '../types/leadCapture';
 import { appendTripDetailsToMessage, type ContactModalOptions, type ContactTripDetails } from '../utils/contactForm';
 import { pushFormAnalyticsEvent } from '../utils/formAnalytics';
@@ -254,44 +256,34 @@ export function useContactForm(options: ContactModalOptions = {}) {
 
             try {
                 const antiBotFields = getAntiBotFields();
-                const response = await fetch('/api/submit-contact', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...requestBody, ...antiBotFields }),
-                    keepalive: true,
-                });
-
-                const data = (await response.json()) as SubmitContactResponse;
+                const { response, data, confirmed } = await postSubmission(
+                    '/api/submit-contact',
+                    { ...requestBody, ...antiBotFields },
+                    { keepalive: true },
+                );
                 if (submissionTokenRef.current !== submissionToken) {
                     cancelActiveHandoff();
                     return;
                 }
 
-                if (!response.ok || !data.ok) {
+                if (!confirmed) {
                     cancelActiveHandoff();
-                    const errData = data as Extract<SubmitContactResponse, { ok: false }>;
-                    const retryableFailure = !response.ok && response.status >= 500;
-                    if (!retryableFailure) eventIdRef.current = null;
+                    const { code } = describeSubmitFailure(response, data, 'Falha ao enviar contato');
+                    if (isDefinitiveRejection(response.status)) eventIdRef.current = null;
                     if (action === 'whatsapp') {
-                        console.warn('[submit-contact] tracking failed:', errData.code);
-                        pushFormAnalyticsEvent({
-                            event: 'submit_failure',
-                            formType: 'contact_modal',
-                            formId,
-                            errorType: errData.code,
-                            destination: action,
-                        });
-                        setError(errData.error || 'Não foi possível registrar seu contato. Tente novamente.');
-                    } else {
-                        setError(errData.error || 'Não foi possível enviar. Tente novamente.');
-                        pushFormAnalyticsEvent({
-                            event: 'submit_failure',
-                            formType: 'contact_modal',
-                            formId,
-                            errorType: errData.code,
-                            destination: action,
-                        });
+                        console.warn('[submit-contact] tracking failed:', code);
                     }
+                    pushFormAnalyticsEvent({
+                        event: 'submit_failure',
+                        formType: 'contact_modal',
+                        formId,
+                        errorType: code,
+                        destination: action,
+                    });
+                    const fallbackError = action === 'whatsapp'
+                        ? 'Não foi possível registrar seu contato. Tente novamente.'
+                        : 'Não foi possível enviar. Tente novamente.';
+                    setError(typeof data.error === 'string' && data.error ? data.error : fallbackError);
                     return;
                 }
 
@@ -359,29 +351,25 @@ export function useContactForm(options: ContactModalOptions = {}) {
                 setLastAction(action);
                 setSubmitted(true);
                 eventIdRef.current = null;
-            } catch {
+            } catch (requestError: unknown) {
                 cancelActiveHandoff();
                 if (submissionTokenRef.current !== submissionToken) return;
+                const networkError = action === 'whatsapp'
+                    ? 'Não foi possível registrar seu contato. Tente novamente.'
+                    : 'Erro de conexão. Verifique sua internet e tente novamente.';
+                const failure = describeRequestError(requestError, networkError);
+                const timedOut = failure.code === 'TIMEOUT';
                 if (action === 'whatsapp') {
                     console.warn('[submit-contact] fetch failed before opening WhatsApp');
-                    pushFormAnalyticsEvent({
-                        event: 'submit_failure',
-                        formType: 'contact_modal',
-                        formId,
-                        errorType: 'network',
-                        destination: action,
-                    });
-                    setError('Não foi possível registrar seu contato. Tente novamente.');
-                } else {
-                    setError('Erro de conexão. Verifique sua internet e tente novamente.');
-                    pushFormAnalyticsEvent({
-                        event: 'submit_failure',
-                        formType: 'contact_modal',
-                        formId,
-                        errorType: 'network',
-                        destination: action,
-                    });
                 }
+                pushFormAnalyticsEvent({
+                    event: 'submit_failure',
+                    formType: 'contact_modal',
+                    formId,
+                    errorType: timedOut ? 'timeout' : 'network',
+                    destination: action,
+                });
+                setError(timedOut ? failure.error : networkError);
             } finally {
                 if (activeHandoffRef.current === whatsappHandoff) {
                     activeHandoffRef.current = null;

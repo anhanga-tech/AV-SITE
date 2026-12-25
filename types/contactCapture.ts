@@ -35,26 +35,3 @@ export interface SubmitContactRequest extends ChatbotTrip {
     tracking?: LeadTracking;
     attributionConsent?: AttributionConsentReceipt | null;
 }
-
-export type SubmitContactErrorCode =
-    | 'VALIDATION_ERROR'
-    | 'RATE_LIMIT_EXCEEDED'
-    | 'SERVER_CONFIG_ERROR'
-    | 'ODOO_ERROR'
-    | 'METHOD_NOT_ALLOWED'
-    | 'INTERNAL_ERROR'
-    | 'SERVICE_UNAVAILABLE';
-
-interface SubmitContactSuccess {
-    ok: true;
-    requestId: string;
-}
-
-interface SubmitContactError {
-    ok: false;
-    requestId: string;
-    error: string;
-    code: SubmitContactErrorCode;
-}
-
-export type SubmitContactResponse = SubmitContactSuccess | SubmitContactError;
