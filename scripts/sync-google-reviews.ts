@@ -35,7 +35,9 @@ function keepLocalCopy(): void {
 
 const mode = resolveSyncMode(process.env, process.argv.includes('--offline'));
 
-if (mode === 'fixture') {
+if (mode === 'none') {
+  save(EMPTY_GOOGLE_REVIEWS);
+} else if (mode === 'fixture') {
   const fixturePath = resolve(rootDir, process.env.GOOGLE_REVIEWS_FIXTURE!);
   save(googleReviewsDataSchema.parse(JSON.parse(readFileSync(fixturePath, 'utf-8'))));
   console.log('✓ Depoimentos do Google: usando fixture de teste');

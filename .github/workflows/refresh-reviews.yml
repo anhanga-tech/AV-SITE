@@ -13,6 +13,12 @@ on:
 # Padrão sem escopo: cada job pede apenas a permissão que precisa (least privilege).
 permissions: {}
 
+# Uma coleta por vez: uma execução antiga em paralelo poderia regravar no R2 um
+# depoimento que a mais nova acabou de excluir.
+concurrency:
+  group: refresh-reviews
+  cancel-in-progress: false
+
 jobs:
   fetch-reviews:
     name: Buscar reviews do Google e publicar no R2

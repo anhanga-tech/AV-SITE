@@ -6,7 +6,7 @@ import {
   applyBlocklist,
   mergeAnnotations,
   sanitizeReviewText,
-  deleteBlockedPhotos,
+  eraseBlockedReviews,
   loadConfig,
   publishReviews,
 } from '../scripts/fetch-google-reviews.ts';
@@ -108,15 +108,42 @@ describe('R2 publishing', () => {
     await assert.rejects(publishReviews(loadConfig(env), output), /R2 upload failed \(403\)/);
   });
 
-  test('deleteBlockedPhotos deletes only blocked photos and accepts one already gone', async () => {
-    const calls = mockFetch(404);
-    await deleteBlockedPhotos(loadConfig(env), ['abc']);
-    assert.deepEqual(calls.map((c) => [c.method, c.url]), [['DELETE', `${objectsUrl}/reviews/abc.jpg`]]);
+  const review = (id: string) => ({ id, authorName: 'Pessoa Fictícia', rating: 5, text: 'Ótimo.', date: '2026-01-01', photoUrl: '' });
+
+  function mockBucket(published: unknown) {
+    const calls: string[] = [];
+    let stored: unknown = published;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method} ${url.replace(`${objectsUrl}/`, '')}`);
+      if (init?.method === 'PUT') stored = JSON.parse(String(init.body));
+      if (init?.method === 'GET') return stored ? Response.json(stored) : new Response('', { status: 404 });
+      return new Response('', { status: init?.method === 'DELETE' ? 404 : 200 });
+    }) as unknown as typeof fetch;
+    return { calls, stored: () => stored as { reviews: { id: string }[] } };
+  }
+
+  test('eraseBlockedReviews removes the blocked review and photo and keeps the others', async () => {
+    const bucket = mockBucket({ ...output, reviews: [review('abc'), review('def')] });
+    await eraseBlockedReviews(loadConfig(env), ['abc']);
+    assert.deepEqual(bucket.stored().reviews.map((r) => r.id), ['def']);
+    assert.deepEqual(bucket.calls, [
+      'GET reviews/google-reviews.json',
+      'PUT reviews/google-reviews.json',
+      'DELETE reviews/abc.jpg',
+    ]);
   });
 
-  test('deleteBlockedPhotos rejects an unsafe id before calling R2', async () => {
-    const calls = mockFetch(200);
-    await assert.rejects(deleteBlockedPhotos(loadConfig(env), ['../images/logo']), /Invalid review ID/);
-    assert.equal(calls.length, 0);
+  test('eraseBlockedReviews works before the first collection and does nothing without blocked ids', async () => {
+    const bucket = mockBucket(null);
+    await eraseBlockedReviews(loadConfig(env), []);
+    assert.deepEqual(bucket.calls, []);
+    await eraseBlockedReviews(loadConfig(env), ['abc']);
+    assert.deepEqual(bucket.calls, ['GET reviews/google-reviews.json', 'DELETE reviews/abc.jpg']);
+  });
+
+  test('eraseBlockedReviews never deletes outside the reviews photos', async () => {
+    const bucket = mockBucket(null);
+    await assert.rejects(eraseBlockedReviews(loadConfig(env), ['../images/logo']), /Invalid review ID/);
+    assert.ok(bucket.calls.every((call) => !call.startsWith('DELETE')));
   });
 });

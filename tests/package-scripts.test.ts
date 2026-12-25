@@ -18,6 +18,8 @@ test('every script that compiles the site first provides the untracked Google re
 
   for (const name of ['dev', 'build']) assert.match(scripts[name], /pnpm reviews:sync && vite/);
   for (const name of ['typecheck', 'test:regression']) assert.match(scripts[name], /pnpm reviews:sync --offline &&/);
+  // gh-pages commita o build num repositório público (#1664).
+  assert.match(scripts.deploy, /^GOOGLE_REVIEWS_SOURCE=none pnpm build/);
   // `playwright test`, eslint e afins rodam sem passar por esses scripts.
   assert.match(scripts.prepare, /sync-google-reviews\.ts --offline/);
 });

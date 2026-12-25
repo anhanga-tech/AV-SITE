@@ -46,6 +46,10 @@ describe('resolveSyncMode', () => {
     assert.equal(resolveSyncMode({}, true), 'offline');
   });
 
+  test('the Git-published mirror never gets the reviews', () => {
+    assert.equal(resolveSyncMode({ GOOGLE_REVIEWS_SOURCE: 'none' }, false), 'none');
+  });
+
   test('local builds try the network and tolerate failure', () => {
     assert.equal(resolveSyncMode({}, false), 'best-effort');
   });

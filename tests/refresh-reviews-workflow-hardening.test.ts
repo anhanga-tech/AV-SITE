@@ -68,6 +68,10 @@ test('refresh-reviews keeps the reviews out of Git and out of public artifacts',
   assert.doesNotMatch(workflow, /git (add|commit|push)|gh pr|upload-artifact/);
 });
 
+test('refresh-reviews runs one at a time so an older run cannot restore a deleted review', async () => {
+  assert.match(await readWorkflow(), /^concurrency:\n {2}group: refresh-reviews\n {2}cancel-in-progress: false$/m);
+});
+
 test('the generated reviews file is ignored by Git and not tracked', () => {
   const git = (...args: string[]) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim();
 

@@ -20,11 +20,13 @@ export const EMPTY_GOOGLE_REVIEWS: GoogleReviewsData = {
   reviews: [],
 };
 
-export type ReviewsSyncMode = 'fixture' | 'offline' | 'required' | 'best-effort';
+export type ReviewsSyncMode = 'none' | 'fixture' | 'offline' | 'required' | 'best-effort';
 
 type Env = Record<string, string | undefined>;
 
 export function resolveSyncMode(env: Env, offlineFlag: boolean): ReviewsSyncMode {
+  // O mirror (`pnpm deploy`) commita o build na branch gh-pages: sem depoimentos do Google.
+  if (env.GOOGLE_REVIEWS_SOURCE === 'none') return 'none';
   const isPagesBuild = env.CF_PAGES === '1';
   // Um fixture tem depoimentos fictícios: nunca pode chegar a um build publicado.
   if (env.GOOGLE_REVIEWS_FIXTURE && !isPagesBuild) return 'fixture';

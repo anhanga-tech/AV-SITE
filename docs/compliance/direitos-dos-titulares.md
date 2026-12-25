@@ -196,7 +196,7 @@ Copiar esta lista para cada caso e marcar `feito`, `não localizado`, `não apli
 - [ ] R2: mídia, especialmente fotos de reviews e objetos derivados.
 - [ ] Cookies/identificadores first-party, apenas quando o pedido fornecer o identificador ou houver vínculo documentado.
 - [ ] GitHub: histórico público, quando o pedido envolver review commitado antes da #1664 (novas coletas não passam pelo Git).
-- [ ] Para remoção de review: adicionar o ID em `data/reviewsBlocklist.json` (o merge publica o site sem o depoimento) e rodar o workflow `Refresh Google Reviews`, que regrava o JSON no R2 sem ele e apaga a foto. Conferir que os dois objetos saíram do R2 e limpar o cache da URL da foto no Cloudflare antes de encerrar.
+- [ ] Para remoção de review: adicionar o ID em `data/reviewsBlocklist.json` (o merge publica o site sem o depoimento) e rodar o workflow `Refresh Google Reviews`, que tira o depoimento do JSON no R2 e apaga a foto antes de coletar, mesmo que a coleta falhe depois. Conferir que o ID não está mais em `reviews/google-reviews.json` e que `reviews/<id>.jpg` não existe no R2, e limpar o cache da URL da foto no Cloudflare antes de encerrar.
 - [ ] Exports, planilhas, downloads locais, caixas compartilhadas e cópias manuais autorizadas.
 
 ### 6.2 Operadores ativos

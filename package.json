@@ -11,7 +11,7 @@
     "dev": "pnpm generate:blog-manifest && pnpm generate:sitemap && pnpm generate:feeds && pnpm reviews:sync && vite",
     "build": "pnpm generate:blog-manifest && pnpm generate:sitemap && pnpm generate:feeds && pnpm reviews:sync && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "deploy": "pnpm build && gh-pages -d dist",
+    "deploy": "GOOGLE_REVIEWS_SOURCE=none pnpm build && gh-pages -d dist",
     "typecheck": "pnpm generate:blog-manifest && pnpm generate:sitemap && pnpm generate:feeds && pnpm reviews:sync --offline && tsc --noEmit",
     "lint": "eslint .",
     "lint:changed": "tsx scripts/lint-changed.ts",

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanString } from '../lib/lead-logic';
-import { GOOGLE_REVIEWS_OBJECT_KEY } from '../lib/google-reviews-source';
+import { GOOGLE_REVIEWS_OBJECT_KEY, removeBlockedReviews } from '../lib/google-reviews-source';
 import { googleReviewsDataSchema } from '../lib/schemas/google-reviews';
 import type { GoogleReview, GoogleReviewsData, ReviewAnnotations, ReviewsBlocklist } from '../types/reviews';
 
@@ -114,8 +114,30 @@ export async function publishReviews(config: EnvConfig, data: GoogleReviewsData)
   await putR2Object(config, GOOGLE_REVIEWS_OBJECT_KEY, 'application/json', body);
 }
 
+async function readPublishedReviews(config: EnvConfig): Promise<GoogleReviewsData | null> {
+  const res = await requestR2Object(config, GOOGLE_REVIEWS_OBJECT_KEY, { method: 'GET' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`R2 read failed (${res.status})`);
+  return googleReviewsDataSchema.parse(await res.json());
+}
+
+/**
+ * Exclui do R2 os autores bloqueados sem depender da coleta: uma falha ou resposta vazia da
+ * Outscraper não pode adiar um pedido de exclusão.
+ */
+export async function eraseBlockedReviews(config: EnvConfig, blockedIds: string[]): Promise<void> {
+  if (blockedIds.length === 0) return;
+
+  const published = await readPublishedReviews(config);
+  if (published) {
+    const remaining = removeBlockedReviews(published, blockedIds);
+    if (remaining.reviews.length < published.reviews.length) await publishReviews(config, remaining);
+  }
+  await deleteBlockedPhotos(config, blockedIds);
+}
+
 /** Apaga do R2 a foto de cada autor que pediu exclusão. Repetir a chamada é inofensivo. */
-export async function deleteBlockedPhotos(config: EnvConfig, blockedIds: string[]): Promise<void> {
+async function deleteBlockedPhotos(config: EnvConfig, blockedIds: string[]): Promise<void> {
   for (const id of blockedIds) {
     const res = await requestR2Object(config, photoKey(id), { method: 'DELETE' });
     if (!res.ok && res.status !== 404) {
@@ -257,6 +279,10 @@ async function main() {
   const { resolve } = await import('node:path');
 
   const config = loadConfig();
+  const blocklistPath = resolve(import.meta.dirname, '../data/reviewsBlocklist.json');
+  const blocklist: ReviewsBlocklist = JSON.parse(readFileSync(blocklistPath, 'utf-8'));
+  await eraseBlockedReviews(config, blocklist.blockedIds);
+
   console.log('Fetching reviews from Outscraper...');
 
   const { reviews: rawReviews, averageRating, totalReviews } = await fetchFromOutscraper(
@@ -272,8 +298,6 @@ async function main() {
   const parsed = rawReviews.map(parseOutscraperReview);
   const filtered = filterReviews(parsed);
 
-  const blocklistPath = resolve(import.meta.dirname, '../data/reviewsBlocklist.json');
-  const blocklist: ReviewsBlocklist = JSON.parse(readFileSync(blocklistPath, 'utf-8'));
   const afterBlocklist = applyBlocklist(filtered, blocklist.blockedIds);
 
   const annotationsPath = resolve(import.meta.dirname, '../data/reviewAnnotations.json');
@@ -314,7 +338,6 @@ async function main() {
   };
 
   await publishReviews(config, output);
-  await deleteBlockedPhotos(config, blocklist.blockedIds);
 
   console.log(JSON.stringify({
     found: rawReviews.length,

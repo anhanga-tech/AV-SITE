@@ -5,7 +5,7 @@ import { WebPageSchema } from "@/components/schemas/WebPageSchema";
 const CANONICAL = "https://www.anhanga.tur.br/exclusao-de-dados/";
 const DESCRIPTION = "Instruções para solicitar a exclusão de dados pessoais junto à Anhangá Turismo, conforme a LGPD (Lei nº 13.709/2018).";
 const UPDATED = "25 de dezembro de 2026";
-const UPDATED_ISO = "2026-10-23";
+const UPDATED_ISO = "2026-12-25";
 
 const ExclusaoDados = () => (
     <>
