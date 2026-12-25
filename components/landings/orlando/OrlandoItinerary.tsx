@@ -88,7 +88,7 @@ export function OrlandoItinerary() {
             to="/blog/quanto-custa-viagem-disney-2026/"
             className="itinerary-guide-link"
           >
-            Quanto custa uma viagem para a Disney em 2026, item por item
+            Quanto custa uma viagem para a Disney em 2027, item por item
           </Link>
         </div>
       </div>

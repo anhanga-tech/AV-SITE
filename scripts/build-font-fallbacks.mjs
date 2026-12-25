@@ -28,6 +28,7 @@
  * valores medidos contra outra fonte.
  */
 
+/* global document -- usado só dentro de page.evaluate(), que roda no Chromium */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decompress } from 'wawoff2';
 import { chromium } from '@playwright/test';
