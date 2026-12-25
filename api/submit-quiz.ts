@@ -1,24 +1,24 @@
 import {
-    classifyN8nSubmitError,
-    type ClassifyN8nErrorOptions,
-    type N8nErrorClassification,
-} from '../lib/n8n-submit-handler';
+    classifySubmitError,
+    type ClassifySubmitErrorOptions,
+    type SubmitErrorClassification,
+} from '../lib/submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
 import { leadInputFromSubmitQuiz } from '../lib/odoo-lead-mapping';
 import { validateQuizPayload } from '../lib/quiz-logic';
 
 const ODOO_ERROR_PATTERN = /^ODOO_ERROR:(\d+):(.*)$/s;
 
-const QUIZ_ERROR_OPTIONS: ClassifyN8nErrorOptions = {
-    webhookCode: 'ODOO_ERROR',
-    webhookError: 'Erro ao processar quiz.',
+const QUIZ_ERROR_OPTIONS: ClassifySubmitErrorOptions = {
+    upstreamCode: 'ODOO_ERROR',
+    upstreamError: 'Erro ao processar quiz.',
     internalError: 'Erro interno ao processar o quiz.',
     mapStatus: (upstreamStatus) => (upstreamStatus >= 400 && upstreamStatus < 600 ? upstreamStatus : 502),
     errorPattern: ODOO_ERROR_PATTERN,
 };
 
-export function classifySubmitQuizError(error: unknown): N8nErrorClassification {
-    return classifyN8nSubmitError(error, QUIZ_ERROR_OPTIONS);
+export function classifySubmitQuizError(error: unknown): SubmitErrorClassification {
+    return classifySubmitError(error, QUIZ_ERROR_OPTIONS);
 }
 
 export default createOdooSubmitHandler({

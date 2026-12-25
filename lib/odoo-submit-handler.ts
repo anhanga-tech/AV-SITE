@@ -8,14 +8,14 @@
  * client's WhatsApp handoff fallback take over.
  */
 import {
-    classifyN8nSubmitError,
+    classifySubmitError,
     createSubmitHandler,
-    type ClassifyN8nErrorOptions,
+    type ClassifySubmitErrorOptions,
     type CreateSubmitHandlerOptions,
     type DispatchConfigCheck,
     type MaybeAsyncValidationResult,
     type SubmitRuntime,
-} from './n8n-submit-handler';
+} from './submit-handler';
 import { notifyLeadCreated, type LeadCreatedForm } from './lead-created-webhook';
 import { buildLeadFields, buildPartnerFields, type OdooLeadInput } from './odoo-lead-mapping';
 import { prepareSubmissionConsent } from './submission-consent';
@@ -38,7 +38,7 @@ export interface CreateOdooSubmitHandlerOptions<TData> {
     buildInput: (data: TData) => OdooLeadInput;
     success: { status: number; message?: string };
     /** Error copy/status mapping (the ODOO_ERROR pattern is injected). */
-    error: Omit<ClassifyN8nErrorOptions, 'errorPattern'>;
+    error: Omit<ClassifySubmitErrorOptions, 'errorPattern'>;
     /** Client-facing message + status when Odoo env config is missing. */
     config?: { missingStatus?: number; missingError?: string };
     /**
@@ -201,7 +201,7 @@ async function sendToOdoo(
 export function createOdooSubmitHandler<TData>(
     options: CreateOdooSubmitHandlerOptions<TData>,
 ): (request: Request, runtime?: SubmitRuntime) => Promise<Response> {
-    const errorOptions: ClassifyN8nErrorOptions = { ...options.error, errorPattern: ODOO_ERROR_PATTERN };
+    const errorOptions: ClassifySubmitErrorOptions = { ...options.error, errorPattern: ODOO_ERROR_PATTERN };
 
     return createSubmitHandler<TData, OdooLeadInput>({
         logScope: options.logScope,
@@ -225,7 +225,7 @@ export function createOdooSubmitHandler<TData>(
             },
             buildPayload: (data) => options.buildInput(data),
             send: (_requestId, input, runtime) => sendToOdoo(input, runtime, options.leadCreatedForm),
-            classifyError: (error) => classifyN8nSubmitError(error, errorOptions),
+            classifyError: (error) => classifySubmitError(error, errorOptions),
             failureStage: 'odoo_failed',
         },
     });

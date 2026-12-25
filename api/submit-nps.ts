@@ -1,9 +1,9 @@
 import {
-    classifyN8nSubmitError,
-    type ClassifyN8nErrorOptions,
-    type N8nErrorClassification,
+    classifySubmitError,
+    type ClassifySubmitErrorOptions,
+    type SubmitErrorClassification,
     type ValidationResult,
-} from '../lib/n8n-submit-handler';
+} from '../lib/submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
 import { leadInputFromSubmitNps } from '../lib/odoo-lead-mapping';
 import { NpsInviteTokenSchema, SubmitNpsBodySchema, type SubmitNpsRequest } from '../lib/schemas/submit-nps';
@@ -136,16 +136,16 @@ async function discardSpentInvite(token: string): Promise<void> {
     }
 }
 
-const NPS_ERROR_OPTIONS: ClassifyN8nErrorOptions = {
-    webhookCode: 'ODOO_ERROR',
-    webhookError: 'Erro ao registrar avaliação. Tente novamente.',
+const NPS_ERROR_OPTIONS: ClassifySubmitErrorOptions = {
+    upstreamCode: 'ODOO_ERROR',
+    upstreamError: 'Erro ao registrar avaliação. Tente novamente.',
     internalError: 'Erro interno. Tente novamente.',
     mapStatus: (upstreamStatus) => (upstreamStatus === 504 ? 504 : 502),
     errorPattern: ODOO_ERROR_PATTERN,
 };
 
-export function classifySubmitNpsError(error: unknown): N8nErrorClassification {
-    return classifyN8nSubmitError(error, NPS_ERROR_OPTIONS);
+export function classifySubmitNpsError(error: unknown): SubmitErrorClassification {
+    return classifySubmitError(error, NPS_ERROR_OPTIONS);
 }
 
 const submitNpsHandler = createOdooSubmitHandler({

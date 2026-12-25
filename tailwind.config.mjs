@@ -17,7 +17,7 @@ export default {
         extend: {
             colors: {
                 // LEGADO — não usar em código novo. Namespace canônico: `anhanga-*`
-                // (ver lib/design-tokens.ts). Congelado por tests/tailwind-brand-namespace-guard.test.ts;
+                // (ver bloco `anhanga` abaixo e DESIGN.md). Congelado por tests/tailwind-brand-namespace-guard.test.ts;
                 // migre usos de brand-* → anhanga-* oportunisticamente e abaixe o baseline do guard.
                 brand: {
                     cyan: '#0ea5e9', // Sky 500

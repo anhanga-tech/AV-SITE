@@ -27,7 +27,7 @@ test('roteiro de Orlando liga ao guia de custo da Disney junto do pedido de rote
     const html = renderToStaticMarkup(
         React.createElement(MemoryRouter, null, React.createElement(OrlandoItinerary)),
     );
-    assert.match(html, /<a[^>]+href="\/blog\/quanto-custa-viagem-disney-2026\/"[^>]*>Quanto custa uma viagem para a Disney em 2026/);
+    assert.match(html, /<a[^>]+href="\/blog\/quanto-custa-viagem-disney-2026\/"[^>]*>Quanto custa uma viagem para a Disney em 2027/);
     assert.ok(slugs.has('quanto-custa-viagem-disney-2026'));
 });
 

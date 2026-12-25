@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "ssr.tsx!",
     "functions/**/*.{ts,tsx}!",
@@ -8,9 +8,17 @@
     "tests/e2e/**/*.spec.ts"
   ],
   "ignore": [
-    "content/**",
     "public/**",
     "docs/**"
   ],
-  "ignoreDependencies": ["wrangler"]
+  "ignoreDependencies": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/github",
+    "@semantic-release/release-notes-generator"
+  ],
+  "rules": {
+    "exports": "warn",
+    "types": "warn",
+    "duplicates": "warn"
+  }
 }

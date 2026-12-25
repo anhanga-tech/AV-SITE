@@ -5,7 +5,7 @@ import path from 'node:path';
 
 // Guard ratchet: o namespace Tailwind legado `brand-*` (definido em
 // tailwind.config.mjs) coexiste com o namespace canônico `anhanga-*`, cuja
-// fonte de verdade são os tokens semânticos em lib/design-tokens.ts. Migração
+// fonte de verdade é o bloco `anhanga` em tailwind.config.mjs. Migração
 // completa de `brand-*` → `anhanga-*` está fora de escopo deste guard — o
 // objetivo aqui é apenas impedir que o uso do namespace legado CRESÇA.
 // Ao migrar usos de brand-* para anhanga-*, ABAIXE o baseline abaixo para
@@ -87,6 +87,6 @@ test('legacy brand-* namespace does not grow (ratchet)', () => {
   assert.ok(
     total <= BRAND_NAMESPACE_BASELINE,
     `Uso de brand-* (legado) cresceu para ${total} (baseline ${BRAND_NAMESPACE_BASELINE}).\n` +
-    `Use o namespace canônico anhanga-* (ver lib/design-tokens.ts). Novos usos:\n${offenders.join('\n')}`,
+    `Use o namespace canônico anhanga-* (ver tailwind.config.mjs). Novos usos:\n${offenders.join('\n')}`,
   );
 });

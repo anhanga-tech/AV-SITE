@@ -71,5 +71,8 @@ Each exception should include:
 
 ## Notes
 
-- `docs/ops/security.md` is the vulnerability reporting policy.
+- `.github/SECURITY.md` is the vulnerability reporting policy (GitHub shows it in the Security tab).
 - `docs/standards/security.md` is the engineering standard for building safely inside the codebase.
+- `.claude/rules/*.md` are symlinks to the files here, so Claude Code loads the same text. Edit the file in `docs/standards/`, never a copy.
+- Agent skills live in `.agents/skills/`; `.claude/skills/`, `.qwen/skills/` and `skills/` link to them.
+- `tests/agent-docs-single-source.test.ts` fails if a copy replaces one of these links.

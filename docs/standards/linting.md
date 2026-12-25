@@ -13,11 +13,14 @@ Catch real correctness and accessibility bugs in new and touched code — unhand
 - Run `pnpm lint:changed` before considering a change complete when it touches `.ts`/`.tsx` files. CI runs the same command (`.github/workflows/ci.yml`) and is a required check.
 - Fix every `error`-level finding `pnpm lint:changed` reports on files your change touches. These are the rules `eslint.config.js` treats as correctness bugs, not style preferences: `react-hooks/rules-of-hooks`, `@typescript-eslint/no-floating-promises`, `@typescript-eslint/no-misused-promises`, and the `jsx-a11y` recommended set.
 - Do not add `eslint-disable` comments to silence a finding without a one-line reason the finding doesn't apply — matches the existing repo convention for exceptions (`docs/standards/code-style.md` comment guidance).
+- Leave no unused imports, locals or parameters: `tsconfig.json` sets `noUnusedLocals` and `noUnusedParameters`, so `pnpm typecheck` fails on them. Prefix an intentionally unused parameter with `_`.
+- Leave no unused files or dependencies: `pnpm knip` fails on them in CI. Before deleting what it reports, check for uses it cannot see (dynamic imports, MDX, SSR, workflows). For a false positive, add a narrow entry to `knip.json`.
 - Do not widen `eslint.config.js`'s `ignores` list to route around a finding in a file your change touches.
 
 ## RECOMMENDED
 
-- Run `pnpm lint` (unscoped, whole repo) periodically to see how much pre-existing debt remains — informational only, not a gate. Use it to find good small cleanup candidates when you're already touching a file for another reason.
+- `.github/workflows/weekly-lint.yml` runs `pnpm lint` (unscoped, whole repo) every Monday. It is not a PR gate; a red run means debt got past `pnpm lint:changed`. Use it to find good small cleanup candidates when you're already touching a file for another reason.
+- Treat Knip's warnings (unused exports, types and duplicate exports) the same way: drop the `export` when you're already in the file. Promote them to `error` in `knip.json` once the count reaches zero.
 - Treat `warn`-level findings (`@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-unused-vars`) as worth fixing in code you're already touching, even though they don't block CI.
 
 ## AVOID

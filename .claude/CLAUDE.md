@@ -17,6 +17,7 @@ pnpm preview              # Preview production build at http://localhost:4173
 pnpm typecheck            # Type-check without emitting (also regenerates manifest + sitemap first)
 pnpm lint:changed         # Lint only files changed vs. the base branch (the CI-enforced ratchet, see docs/standards/linting.md)
 pnpm lint                 # Lint the whole repo — informational, not a CI gate (pre-existing debt is expected)
+pnpm knip                 # Unused files/dependencies fail (CI gate); unused exports/types only warn
 pnpm test:regression      # Run all unit/regression tests (Node built-in test runner via tsx)
 pnpm test:e2e             # Run Playwright e2e tests
 pnpm test:e2e:ui          # Run Playwright with interactive UI
@@ -198,7 +199,7 @@ Decap CMS at `/admin`. Authenticates via GitHub OAuth through `api/auth.ts` + `a
 
 ### Styling
 
-Tailwind CSS (`tailwind.config.mjs`). Brand palette: `action` (#0056D2), `actionDark` (#003B8E), `yellow` (#FFD600). Custom animations: `fade-in-up`, `fade-in-down`, `pop-in`, `draw`, `float`, `blob`. Custom shadows: `glow`, `float`, `hard`, `hard-yellow`. Fonts: Poppins (sans + display headings), Merriweather (serif for blog prose). Design tokens shared between CSS and TS via `lib/design-tokens.ts`. The canonical Tailwind color namespace is `anhanga-*` (semantic tokens in `lib/design-tokens.ts`); `brand-*` is legacy and frozen by `tests/tailwind-brand-namespace-guard.test.ts` — new code must use `anhanga-*`.
+Tailwind CSS (`tailwind.config.mjs`). Brand palette (`anhanga-*`): `action` (#0ea5e9), `actionDark` (#0284c7), `blue` (#0056D2, identity), `yellow` (#FFD600). Custom animations: `fade-in-up`, `fade-in-down`, `pop-in`, `draw`, `float`, `blob`. Custom shadows: `glow`, `float`, `hard`, `hard-yellow`. Fonts: Poppins (sans + display headings), Merriweather (serif for blog prose). `tailwind.config.mjs` is the single source of truth for token values; `DESIGN.md` says when to use each one. The canonical Tailwind color namespace is `anhanga-*`; `brand-*` is legacy and frozen by `tests/tailwind-brand-namespace-guard.test.ts` — new code must use `anhanga-*`.
 
 ### Design Context
 
