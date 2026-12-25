@@ -17,7 +17,8 @@
  *
  * Eligibility (all required): opportunity won, active, a valid `email_from`,
  * a contact in Odoo (the lead's `partner_id`, else the one with that e-mail:
- * the invite can only write to an existing contact), a first name, a return date between 30 days ago and today (São Paulo), and
+ * the invite can only write to an existing contact), a first name, a return
+ * date between 30 days ago and today (São Paulo), and
  * no `x_nps_link` yet. The last one makes a repeated webhook harmless: it
  * never overwrites a link (so never triggers a second e-mail). To re-issue,
  * clear the field in Odoo and fire the webhook again.
