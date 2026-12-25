@@ -8,6 +8,10 @@ updates:
       default-days: 7
     open-pull-requests-limit: 10
     groups:
+      semantic-release:
+        patterns:
+          - "semantic-release"
+          - "@semantic-release/*"
       react:
         patterns:
           - "react"

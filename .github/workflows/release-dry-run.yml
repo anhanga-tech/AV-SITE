@@ -1,0 +1,50 @@
+name: Release dry-run
+on:
+  pull_request:
+    paths:
+      - package.json
+      - pnpm-workspace.yaml
+      - .github/workflows/release*.yml
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install in isolated repository
+        run: |
+          mkdir "$RUNNER_TEMP/release-test"
+          cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$RUNNER_TEMP/release-test/"
+          cd "$RUNNER_TEMP/release-test"
+          pnpm install --frozen-lockfile --ignore-scripts
+
+      # O Git usa um remoto local. O plugin consulta a API real com acesso de leitura.
+      - name: Validate release plugins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        working-directory: ${{ runner.temp }}/release-test
+        run: |
+          git init -b main
+          git -c user.name=CI -c user.email=ci@example.org commit --allow-empty -m "fix: validate release plugins"
+          git clone --bare . "$PWD/remote.git"
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git config url."file://$PWD/remote.git".insteadOf "$url"
+          # Use a branch main da cópia local para evitar que a detecção de PR pule a análise.
+          unset GITHUB_ACTIONS
+          pnpm exec semantic-release --dry-run --repository-url "$url" \
+            --plugins "@semantic-release/commit-analyzer,@semantic-release/release-notes-generator,@semantic-release/github" \
+            2>&1 | tee release.log
+          grep -F 'Release 1.0.0 would be published' release.log
+          grep -F 'Release note for version 1.0.0' release.log

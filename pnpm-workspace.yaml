@@ -44,10 +44,9 @@ overrides:
   # pnpm audit (moderate): GHSA-4qv8-2p9j-2685 — DoS por memória não limitada
   # no parser de EventSource (<7.30.1); GHSA-f72v-6w45-q472 — bypass de
   # Subresource Integrity via tokens de algoritmo não normalizados (<7.30.1).
-  # Transitivo dev-only via @semantic-release/github (pipeline de release,
-  # não entra no bundle da app). undici@7.30.1 (publicado 2026-10-15,
-  # cooldown vencido em 2026-10-22) corrige as três; pinado em ^7.30.1.
-  undici: "^7.30.1"
+  # Mantém o piso para @actions/http-client sem rebaixar o undici 8
+  # exigido por @semantic-release/github 13 e pelo Wrangler.
+  "undici@<8": "^7.30.1"
   # Dependabot #45 (moderate): GHSA-h67p-54hq-rp68 — DoS quadrático em merge
   # keys do js-yaml via aliases repetidos. Transitivo build/dev-time via
   # gray-matter (scripts/blog-manifest) e bundlesize2 > cosmiconfig@5 — ambos
@@ -181,17 +180,6 @@ overrides:
   # react-doctor > magicast. 1.2.2 (published 2026-09-30, cooldown vencido
   # em 2026-10-07) corrige; único major na árvore, sem downgrade.
   source-map-js: "^1.2.2"
-  # pnpm audit (critical): GHSA-8r5x-fm3f-whwj (AST type confusion em
-  # compile, bypass de CVE-2026-33937) + GHSA-p8wg-vrv2-v86f (JS injection
-  # via own-property-check bypass) — handlebars <= 4.7.9. Transitivo
-  # dev-only via @semantic-release/commit-analyzer e
-  # @semantic-release/github > semantic-release > conventional-changelog-writer
-  # (gerador de changelog da pipeline de release, não entra no bundle da
-  # app). handlebars@4.7.10 (publicado 2026-10-05, cooldown de 7 dias
-  # vencido em 2026-10-12) corrige ambas, mais a moderada
-  # GHSA-xw65-4hp5-5hc7 (templates pré-compilados embutidos de forma
-  # insegura); único major na árvore, sem downgrade.
-  handlebars: "^4.7.10"
   # pnpm audit (high): GHSA-mrhx-c7xc-m3w5 — zod < 4.6.6, sem backport na
   # linha 3.x (parou em 3.25.76). Transitivo dev-only via decap-server >
   # @decap/cli@0.1.3 (proxy local do Decap CMS, `pnpm cms:proxy`), que
