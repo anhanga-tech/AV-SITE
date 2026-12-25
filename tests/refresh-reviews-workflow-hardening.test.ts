@@ -72,6 +72,12 @@ test('refresh-reviews runs one at a time so an older run cannot restore a delete
   assert.match(await readWorkflow(), /^concurrency:\n {2}group: refresh-reviews\n {2}cancel-in-progress: false$/m);
 });
 
+test('refresh-reviews always uses the current blocklist, even when an old run is re-run', async () => {
+  const workflow = stripComments(await readWorkflow());
+
+  assert.match(workflow, /^ {10}ref: main\s*$/m);
+});
+
 test('the generated reviews file is ignored by Git and not tracked', () => {
   const git = (...args: string[]) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim();
 

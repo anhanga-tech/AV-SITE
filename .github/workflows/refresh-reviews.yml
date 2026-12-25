@@ -32,6 +32,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Sempre a main no momento da execução: reexecutar uma run antiga usaria
+          # a blocklist daquele commit e devolveria ao R2 um depoimento já excluído.
+          ref: main
           # Não persistir o GITHUB_TOKEN como credencial git no runner: assim os
           # scripts de lifecycle do pnpm install não conseguem lê-lo.
           persist-credentials: false
