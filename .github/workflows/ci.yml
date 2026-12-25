@@ -62,6 +62,11 @@ jobs:
       - name: Typecheck
         run: pnpm run typecheck
 
+      # Falha em arquivo, dependência ou import sem uso/não declarado. Exports e
+      # tipos sem uso saem como aviso (ver "rules" em knip.json).
+      - name: Unused files and dependencies
+        run: pnpm run knip
+
       - name: Build
         run: pnpm run build
 

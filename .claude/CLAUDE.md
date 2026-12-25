@@ -17,6 +17,7 @@ pnpm preview              # Preview production build at http://localhost:4173
 pnpm typecheck            # Type-check without emitting (also regenerates manifest + sitemap first)
 pnpm lint:changed         # Lint only files changed vs. the base branch (the CI-enforced ratchet, see docs/standards/linting.md)
 pnpm lint                 # Lint the whole repo — informational, not a CI gate (pre-existing debt is expected)
+pnpm knip                 # Unused files/dependencies fail (CI gate); unused exports/types only warn
 pnpm test:regression      # Run all unit/regression tests (Node built-in test runner via tsx)
 pnpm test:e2e             # Run Playwright e2e tests
 pnpm test:e2e:ui          # Run Playwright with interactive UI
