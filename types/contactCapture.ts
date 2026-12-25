@@ -40,7 +40,7 @@ export type SubmitContactErrorCode =
     | 'VALIDATION_ERROR'
     | 'RATE_LIMIT_EXCEEDED'
     | 'SERVER_CONFIG_ERROR'
-    | 'N8N_WEBHOOK_ERROR'
+    | 'ODOO_ERROR'
     | 'METHOD_NOT_ALLOWED'
     | 'INTERNAL_ERROR'
     | 'SERVICE_UNAVAILABLE';

@@ -11,9 +11,8 @@
  *
  * `truncateDetail` and the error classifier also live here so they have a
  * single source of truth (they used to be copy-pasted across handlers, and one
- * copy had already diverged). The error pattern/codes are named after n8n for
- * historical reasons (pre cut-over, every form posted to n8n); `ODOO_ERROR:...`
- * is matched the same way via the `errorPattern` option each handler supplies.
+ * copy had already diverged). The error format belongs to the provider: each
+ * handler supplies its own `errorPattern` (e.g. `ODOO_ERROR:<status>:<detail>`).
  */
 import { buildCorsHeaders, buildJsonResponse, buildRateLimitHeaders, createRequestId, getClientIP, readJsonBodyWithLimit } from './network';
 import { checkRateLimit } from './rate-limit';
@@ -21,10 +20,6 @@ import { detectBot, ELAPSED_TIME_FIELD } from './bot-detection';
 import { recordBotRejection } from './bot-rejection-log';
 import { getRedisClient } from './redis-client';
 import { logger } from './logger';
-
-// Default error pattern, overridable per handler via `errorPattern` (e.g. Odoo
-// handlers supply `ODOO_ERROR:<status>:<detail>`).
-const N8N_WEBHOOK_ERROR_PATTERN = /^N8N_WEBHOOK_ERROR:(\d+):(.*)$/s;
 
 const DEFAULT_DETAIL_MAX_LENGTH = 600;
 // Public form payloads are a few KB; capped before parse so junk bodies are never buffered whole.
@@ -39,19 +34,19 @@ export function truncateDetail(detail: string, maxLength = DEFAULT_DETAIL_MAX_LE
     return normalized ? normalized.substring(0, maxLength) : undefined;
 }
 
-export interface N8nErrorClassification {
+export interface SubmitErrorClassification {
     code: string;
     status: number;
     error: string;
     detail?: string;
 }
 
-export interface ClassifyN8nErrorOptions {
-    /** Response code when the failure is an upstream webhook error. */
-    webhookCode: string;
-    /** Client-facing message when the failure is an upstream webhook error. */
-    webhookError: string;
-    /** Client-facing message for unexpected (non-webhook) failures. */
+export interface ClassifySubmitErrorOptions {
+    /** Response code when the provider rejected the request. */
+    upstreamCode: string;
+    /** Client-facing message when the provider rejected the request. */
+    upstreamError: string;
+    /** Client-facing message for unexpected (non-provider) failures. */
     internalError: string;
     /** Maps the upstream HTTP status to the status returned to the client. */
     mapStatus: (upstreamStatus: number) => number;
@@ -59,23 +54,22 @@ export interface ClassifyN8nErrorOptions {
     detailMaxLength?: number;
     /**
      * Pattern matching the normalized upstream error string, capturing
-     * `(status)(detail)`. Defaults to the n8n `N8N_WEBHOOK_ERROR:` format; the
-     * Odoo dispatch passes its own `ODOO_ERROR:` pattern.
+     * `(status)(detail)`, e.g. `ODOO_ERROR:<status>:<detail>`.
      */
-    errorPattern?: RegExp;
+    errorPattern: RegExp;
 }
 
 /**
  * Turns a thrown error into the structured `{ code, status, error, detail }`
- * shape every `submit-*` handler returns. Non-webhook failures collapse to a
+ * shape every `submit-*` handler returns. Non-provider failures collapse to a
  * neutral `INTERNAL_ERROR` 500.
  */
-export function classifyN8nSubmitError(
+export function classifySubmitError(
     error: unknown,
-    options: ClassifyN8nErrorOptions,
-): N8nErrorClassification {
+    options: ClassifySubmitErrorOptions,
+): SubmitErrorClassification {
     const message = error instanceof Error ? error.message : String(error);
-    const match = message.match(options.errorPattern ?? N8N_WEBHOOK_ERROR_PATTERN);
+    const match = message.match(options.errorPattern);
 
     if (!match) {
         return {
@@ -89,15 +83,15 @@ export function classifyN8nSubmitError(
     const detail = truncateDetail(match[2] || '', options.detailMaxLength ?? DEFAULT_DETAIL_MAX_LENGTH);
 
     return {
-        code: options.webhookCode,
+        code: options.upstreamCode,
         status: options.mapStatus(upstreamStatus),
-        error: options.webhookError,
+        error: options.upstreamError,
         detail,
     };
 }
 
 /** Normalized request context handed to the payload builder. */
-export interface N8nSubmitRequestContext {
+export interface SubmitRequestContext {
     // getClientIP falls back to 'unknown' when no edge header is present. Meta
     // CAPI expects a real address or nothing, so the sentinel is collapsed to null.
     clientIpAddress: string | null;
@@ -117,19 +111,19 @@ export type DispatchConfigCheck =
     | { ok: false; status: number; error: string };
 
 /**
- * Provider-specific behavior plugged into the generic submit machine. n8n and
- * Odoo each supply one of these; everything else (method gate, CORS, rate limit,
+ * Provider-specific behavior plugged into the generic submit machine. Each
+ * provider adapter supplies one of these; everything else (method gate, CORS, rate limit,
  * parse, validate, response) is shared.
  */
 export interface SubmitDispatch<TData, TPayload> {
     /** Verifies provider config (env presence) at request time. */
     checkConfig: () => DispatchConfigCheck;
     /** Builds the outbound payload from validated data. */
-    buildPayload: (data: TData, requestId: string, ctx: N8nSubmitRequestContext) => TPayload;
+    buildPayload: (data: TData, requestId: string, ctx: SubmitRequestContext) => TPayload;
     /** Sends the payload to the provider; throws a normalized error on failure. */
     send: (requestId: string, payload: TPayload, runtime: SubmitRuntime) => Promise<unknown>;
     /** Classifies a thrown send error into the structured response shape. */
-    classifyError: (error: unknown) => N8nErrorClassification;
+    classifyError: (error: unknown) => SubmitErrorClassification;
     /** Log `stage` used for non-internal send failures. */
     failureStage?: string;
 }
@@ -168,7 +162,7 @@ export interface CreateSubmitHandlerOptions<TData, TPayload = unknown> {
      * (the NPS invite cookie — issue #1666).
      */
     validate: (rawBody: unknown, request: Request) => MaybeAsyncValidationResult<TData>;
-    /** Provider plug-in (n8n or Odoo). */
+    /** Provider plug-in (see `lib/odoo-submit-handler.ts`). */
     dispatch: SubmitDispatch<TData, TPayload>;
     success: {
         status: number;
@@ -237,8 +231,8 @@ function buildRateLimitDenial<TData, TPayload>(
     );
 }
 
-/** Classifies a thrown webhook/internal error, logs it, and builds the response. */
-function buildWebhookErrorResponse<TData, TPayload>(
+/** Classifies a thrown provider/internal error, logs it, and builds the response. */
+function buildDispatchErrorResponse<TData, TPayload>(
     env: RequestEnv<TData, TPayload>,
     error: unknown,
     responseHeaders: Record<string, string>,
@@ -264,7 +258,7 @@ function buildWebhookErrorResponse<TData, TPayload>(
 /**
  * Builds a `submit-*` request handler from provider-agnostic configuration. The
  * returned function is the default export each `api/submit-*.ts` exposes. The
- * `dispatch` plug-in supplies the provider (n8n or Odoo).
+ * `dispatch` plug-in supplies the provider.
  */
 export function createSubmitHandler<TData, TPayload = unknown>(
     options: CreateSubmitHandlerOptions<TData, TPayload>,
@@ -368,7 +362,7 @@ export function createSubmitHandler<TData, TPayload = unknown>(
             logger.info(options.logScope, { requestId, stage: 'payload_validated', ...validatedLogFields });
         }
 
-        const ctx: N8nSubmitRequestContext = {
+        const ctx: SubmitRequestContext = {
             clientIpAddress: clientIp && clientIp !== 'unknown' ? clientIp : null,
             clientUserAgent: request.headers.get('user-agent'),
         };
@@ -378,7 +372,7 @@ export function createSubmitHandler<TData, TPayload = unknown>(
             await options.dispatch.send(requestId, payload, runtime);
         } catch (error: unknown) {
             await options.onSendFailure?.(data, requestId);
-            return buildWebhookErrorResponse(env, error, responseHeaders);
+            return buildDispatchErrorResponse(env, error, responseHeaders);
         }
 
         logger.info(options.logScope, { requestId, stage: 'done' });
