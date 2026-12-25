@@ -1,7 +1,13 @@
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { fetchPublishedReviews, removeBlockedReviews, resolveSyncMode } from '../lib/google-reviews-source.ts';
+import {
+  EMPTY_GOOGLE_REVIEWS,
+  fetchPublishedReviews,
+  removeBlockedReviews,
+  resolveSyncMode,
+  retainableReviews,
+} from '../lib/google-reviews-source.ts';
 import type { GoogleReviewsData } from '../types/reviews.ts';
 
 const review = (id: string) => ({
@@ -80,4 +86,10 @@ describe('fetchPublishedReviews', () => {
 
 test('removeBlockedReviews drops a blocked author from the build', () => {
   assert.deepEqual(removeBlockedReviews(data, ['a']).reviews.map((r) => r.id), ['b']);
+});
+
+test('retainableReviews keeps a real local copy but never the test fixture', () => {
+  assert.equal(retainableReviews(data), data);
+  assert.equal(retainableReviews({ ...data, placeId: 'fixture' }), EMPTY_GOOGLE_REVIEWS);
+  assert.equal(retainableReviews(null), EMPTY_GOOGLE_REVIEWS);
 });

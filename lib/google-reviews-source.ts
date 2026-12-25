@@ -41,6 +41,13 @@ export function removeBlockedReviews(data: GoogleReviewsData, blockedIds: string
   return { ...data, reviews: data.reviews.filter((review) => !blocked.has(review.id)) };
 }
 
+const FIXTURE_PLACE_ID = 'fixture';
+
+/** O que manter quando o R2 falha: nunca os depoimentos fictícios deixados pelo Playwright. */
+export function retainableReviews(current: GoogleReviewsData | null): GoogleReviewsData {
+  return current && current.placeId !== FIXTURE_PLACE_ID ? current : EMPTY_GOOGLE_REVIEWS;
+}
+
 export async function fetchPublishedReviews(
   env: Env,
   { fetchImpl = fetch, retryDelayMs = 2_000 }: { fetchImpl?: typeof fetch; retryDelayMs?: number } = {},
