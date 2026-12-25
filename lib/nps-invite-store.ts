@@ -115,8 +115,7 @@ export async function issueNpsInvite(
         firstname: params.firstname.trim(),
         exp: expiresAt,
     });
-    const redis = await resolveRedis(deps);
-    const { token, id } = await createOpaqueNpsToken(secret);
+    const [redis, { token, id }] = await Promise.all([resolveRedis(deps), createOpaqueNpsToken(secret)]);
     const stored = await redis.set(recordKey(await hashId(id)), JSON.stringify(record), {
         ex: Math.max(1, Math.ceil(lifetimeMs / 1000)),
     });
