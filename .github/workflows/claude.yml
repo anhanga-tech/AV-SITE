@@ -118,6 +118,7 @@ jobs:
 
             Leia primeiro os padrões do projeto antes de avaliar o diff:
             - docs/standards/code-style.md, linting.md, testing.md, api-conventions.md, security.md
+            - .claude/rules/ (mesmas regras, aplicadas via CLAUDE.md)
 
             Foque em, nesta ordem de prioridade:
             1. Bugs de correção, regressões e edge cases não tratados
