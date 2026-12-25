@@ -3,7 +3,7 @@ import type { LandingBlogGuide } from '../shared/LandingBlogGuides';
 export const ORLANDO_BLOG_GUIDES: readonly LandingBlogGuide[] = [
   {
     href: '/blog/quanto-custa-viagem-disney-2026/',
-    title: 'Quanto Custa uma Viagem para a Disney em 2026? Planilha Real, Item por Item',
+    title: 'Quanto Custa uma Viagem para a Disney em 2027? Planilha Real, Item por Item',
   },
   {
     href: '/blog/roteiro-disney-5-dias-com-criancas/',
