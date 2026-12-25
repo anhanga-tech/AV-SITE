@@ -98,6 +98,11 @@ export interface OdooLeadInput {
      * fuller name already on file isn't clobbered.
      */
     preserveName?: boolean;
+    /**
+     * Write to this `res.partner` only: no dedup by e-mail and never a create.
+     * Set by the NPS form, whose invite already names the contact (issue #1814).
+     */
+    partnerId?: number;
 }
 
 export interface SourceMedium {
@@ -395,12 +400,15 @@ export function leadInputFromSubmitNps(data: SubmitNpsRequest): OdooLeadInput {
         data.highlight ? `Momento marcante: ${data.highlight}` : null,
     ]);
 
+    const contact = 'partnerId' in data.respondent
+        ? { firstName: '', email: null, partnerId: data.respondent.partnerId }
+        : { firstName: data.respondent.firstname, email: data.respondent.email };
+
     return {
         formType: 'nps',
         createsLead: false,
-        firstName: data.firstname,
+        ...contact,
         lastName: '',
-        email: data.email,
         phone: null,
         marketingOptIn: false,
         npsScore: data.score,

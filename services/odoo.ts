@@ -190,6 +190,11 @@ export interface CreateLeadOptions {
 export interface OdooSession {
     upsertPartner: (fields: OdooPartnerFields, options?: UpsertPartnerOptions) => Promise<number>;
     /**
+     * Same non-destructive write as `upsertPartner`, on one known record
+     * (archived included). Throws when the record is gone; never creates.
+     */
+    updatePartner: (partnerId: number, fields: OdooPartnerFields, options?: UpsertPartnerOptions) => Promise<void>;
+    /**
      * Creates a `crm.lead`, or returns the id of one already created for the
      * same `idempotencyKey` (issue #1136) — a retry, duplicate delivery, or a
      * client that never saw the first attempt's response must not create a
@@ -250,35 +255,56 @@ export async function openOdooSession(config: OdooConfig): Promise<OdooSession> 
         return rows[0] ?? null;
     }
 
+    async function enrichPartner(
+        existing: ExistingPartner,
+        fields: OdooPartnerFields,
+        options?: UpsertPartnerOptions,
+    ): Promise<void> {
+        const updateFields: OdooPartnerFields = { ...fields };
+        // `comment` (Internal Notes) is append-only — a sales agent may have
+        // written notes we must not overwrite. Concatenate instead.
+        if (typeof fields.comment === 'string' && fields.comment) {
+            const previous = typeof existing.comment === 'string' ? existing.comment.trim() : '';
+            updateFields.comment = previous ? `${previous}\n\n${fields.comment}` : fields.comment;
+        }
+        // Non-destructive upsert: never overwrite a protected scalar that
+        // already holds a value — a public form can't prove it owns the
+        // matched record (issue #1021). Blank fields are still enriched.
+        for (const key of PROTECTED_SCALAR_FIELDS) {
+            if (key in updateFields && !isBlankOdooValue(existing[key])) {
+                delete updateFields[key];
+            }
+        }
+        // Forms that only capture a partial name (e.g. NPS asks for firstname
+        // only) must not clobber a fuller name already on file.
+        if (options?.preserveName) delete updateFields.name;
+        // The filter above may leave only additive updates (comment/tags) or
+        // nothing at all; skip the write when there's nothing left to persist.
+        if (Object.keys(updateFields).length === 0) return;
+        await executeKw<boolean>(config, uid, 'res.partner', 'write', [[existing.id], updateFields], deadline);
+    }
+
     return {
         async upsertPartner(fields, options) {
             const existing = await findPartner(fields);
             if (existing) {
-                const updateFields: OdooPartnerFields = { ...fields };
-                // `comment` (Internal Notes) is append-only — a sales agent may have
-                // written notes we must not overwrite. Concatenate instead.
-                if (typeof fields.comment === 'string' && fields.comment) {
-                    const previous = typeof existing.comment === 'string' ? existing.comment.trim() : '';
-                    updateFields.comment = previous ? `${previous}\n\n${fields.comment}` : fields.comment;
-                }
-                // Non-destructive upsert: never overwrite a protected scalar that
-                // already holds a value — a public form can't prove it owns the
-                // matched record (issue #1021). Blank fields are still enriched.
-                for (const key of PROTECTED_SCALAR_FIELDS) {
-                    if (key in updateFields && !isBlankOdooValue(existing[key])) {
-                        delete updateFields[key];
-                    }
-                }
-                // Forms that only capture a partial name (e.g. NPS asks for firstname
-                // only) must not clobber a fuller name already on file.
-                if (options?.preserveName) delete updateFields.name;
-                // The filter above may leave only additive updates (comment/tags) or
-                // nothing at all; skip the write when there's nothing left to persist.
-                if (Object.keys(updateFields).length === 0) return existing.id;
-                await executeKw<boolean>(config, uid, 'res.partner', 'write', [[existing.id], updateFields], deadline);
+                await enrichPartner(existing, fields, options);
                 return existing.id;
             }
             return executeKw<number>(config, uid, 'res.partner', 'create', [fields], deadline);
+        },
+        async updatePartner(partnerId, fields, options) {
+            const rows = await executeKw<ExistingPartner[]>(
+                config,
+                uid,
+                'res.partner',
+                'search_read',
+                [[['id', '=', partnerId]], ['id', 'comment', ...PROTECTED_SCALAR_FIELDS]],
+                deadline,
+                { limit: 1, context: { active_test: false } },
+            );
+            if (!rows[0]) throw odooError(404, 'Partner not found');
+            await enrichPartner(rows[0], fields, options);
         },
         async createLead(fields, idempotencyKey, options) {
             const create = async (): Promise<number> => {

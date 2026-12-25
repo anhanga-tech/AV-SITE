@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { handleNpsInviteRequest, isNpsInviteRequest } from '../lib/nps-invite-redirect.ts';
-import { createNpsInviteToken } from '../lib/nps-invite.ts';
+import { issueNpsInvite, revokeNpsInvite } from '../lib/nps-invite-store.ts';
 import { parseNpsInviteInfo, readCookie } from '../lib/nps-invite-cookie.ts';
+import { createLegacyNpsToken } from './nps-legacy-token.ts';
 
-// Issue #1666: the invite token is a bearer credential AND reversible PII
-// (base64url JSON with e-mail + first name). Zaraz's automatic Pageview ships
+// Issue #1666: the invite token is a bearer credential (and, in legacy links,
+// reversible PII). Zaraz's automatic Pageview ships
 // the page URL — query included — to GA4 before any page code runs, so the
 // token must never be in the URL of the HTML that loads.
 
@@ -21,12 +22,7 @@ function withSecret(t: { after: (fn: () => void) => void }) {
 }
 
 async function validToken(overrides?: { firstname?: string; expiresInMs?: number }) {
-    return createNpsInviteToken({ email: 'maria@example.com', firstname: 'Maria', ...overrides }, SECRET);
-}
-
-function decodedPayloadEmail(token: string): string {
-    const [payload] = token.split('.');
-    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')).email;
+    return (await issueNpsInvite({ partnerId: 506, firstname: 'Maria', ...overrides }, SECRET)).token;
 }
 
 /** The tab ref the redirect put in the clean URL (`/nps/?i=…`), or null. */
@@ -58,8 +54,7 @@ test('a valid invite link redirects to a clean /nps/ with no token, name or e-ma
     assert.equal(response.status, 303);
     const location = response.headers.get('Location') ?? '';
     assert.match(location, /^\/nps\/\?i=[a-f0-9]{32}$/);
-    assert.equal(location.includes(token.split('.')[0]), false);
-    assert.equal(location.includes(decodedPayloadEmail(token)), false);
+    assert.equal(location.includes(token.split('.')[1]), false);
     assert.equal(location.includes('Maria'), false);
     assert.equal(response.headers.get('Cache-Control'), 'no-store');
     assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
@@ -82,7 +77,7 @@ test('the token moves to an HttpOnly, SameSite=Strict cookie named after the tab
     assert.match(attrs, /Max-Age=7200/);
 });
 
-test('the greeting name comes from the verified payload, not from the firstname param', async (t) => {
+test('the greeting name comes from the stored invite, not from the firstname param', async (t) => {
     withSecret(t);
     const token = await validToken();
 
@@ -93,6 +88,33 @@ test('the greeting name comes from the verified payload, not from the firstname 
     const attrs = cookieAttributes(response, `nps_invite_info_${ref}`);
     assert.doesNotMatch(attrs, /HttpOnly/, 'the page reads this one for the greeting');
     assert.match(attrs, /Path=\/nps(;|$)/);
+});
+
+test('a legacy link sent before the opaque format still opens, greeting included', async (t) => {
+    withSecret(t);
+    const token = await createLegacyNpsToken({ email: 'maria@example.com', firstname: 'Maria' }, SECRET);
+
+    const response = await redirectFor(`/nps?token=${token}`);
+    const ref = refOf(response)!;
+
+    assert.match(response.headers.get('Location') ?? '', /^\/nps\/\?i=[a-f0-9]{32}$/);
+    assert.equal(cookieValue(response, `nps_invite_${ref}`), token);
+    assert.deepEqual(parseNpsInviteInfo(cookieValue(response, `nps_invite_info_${ref}`)), { name: 'Maria' });
+});
+
+test('a genuine link keeps the form reachable, without the name, when the invite store is down', async (t) => {
+    withSecret(t);
+    const token = await validToken();
+    process.env.CF_PAGES = '1'; // no in-memory fallback on the edge, and no Upstash here
+    t.after(() => {
+        delete process.env.CF_PAGES;
+    });
+
+    const response = await redirectFor(`/nps?token=${token}`);
+    const ref = refOf(response)!;
+
+    assert.equal(cookieValue(response, `nps_invite_${ref}`), token);
+    assert.deepEqual(parseNpsInviteInfo(cookieValue(response, `nps_invite_info_${ref}`)), { name: '' });
 });
 
 test('two invites opened in the same browser get separate cookie pairs, so neither overwrites the other', async (t) => {
@@ -127,10 +149,13 @@ test('cookie lifetime never outlives the invite itself', async (t) => {
 
 test('a tampered, expired, malformed or missing token redirects clean and sets no cookies, leaving other invites alone', async (t) => {
     withSecret(t);
-    const forged = await createNpsInviteToken({ email: 'x@example.com', firstname: 'X' }, 'wrong-secret');
+    const { token: forged } = await issueNpsInvite({ partnerId: 506, firstname: 'X' }, 'wrong-secret');
     const expired = await validToken({ expiresInMs: -1000 });
+    const revoked = await validToken();
+    await revokeNpsInvite(revoked, SECRET);
+    const forgedLegacy = await createLegacyNpsToken({ email: 'x@example.com', firstname: 'X' }, 'wrong-secret');
 
-    for (const query of [`token=${forged}`, `token=${expired}`, 'token=not-a-token', 'token=', 'firstname=Ana&email=ana@example.com']) {
+    for (const query of [`token=${forged}`, `token=${expired}`, `token=${revoked}`, `token=${forgedLegacy}`, 'token=not-a-token', 'token=', 'firstname=Ana&email=ana@example.com']) {
         const response = await redirectFor(`/nps?${query}`);
         assert.equal(response.status, 303);
         assert.equal(response.headers.get('Location'), '/nps/', query);

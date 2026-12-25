@@ -178,7 +178,7 @@ Usar apenas os identificadores necessários e normalizar antes da consulta:
 - e-mail e telefone (formatos usados nos formulários e no Odoo);
 - nome e sobrenome, destino, ID de lead/parceiro, ID de atendimento e `event_id`;
 - `anhanga_ga_cid`, `client_id`, UTMs/click IDs e outros identificadores de atribuição, quando o titular os fornecer ou quando forem encontrados no CRM;
-- JTI do convite NPS, ID do review, URL da foto no R2, hash/lock do Upstash e identificadores de ticket do operador;
+- hash do convite NPS (JTI nos links antigos), ID do review, URL da foto no R2, hash/lock do Upstash e identificadores de ticket do operador;
 - datas aproximadas, origem do canal e página/formulário usados, quando necessários para reduzir falso positivo.
 
 Não fazer busca ampla por nome em sistemas de terceiros sem definir o escopo e a autorização do Encarregado.
@@ -228,7 +228,7 @@ Copiar esta lista para cada caso e marcar `feito`, `não localizado`, `não apli
 | Analytics GA4 | Até 14 meses | Solicitar remoção/limitação no fornecedor quando identificável; registrar o que não é tecnicamente vinculável. |
 | `anhanga_ga_cid` | Até 2 anos | Remover cookie sob controle próprio e vínculo no CRM; tratar separadamente o `client_id` do Zaraz. |
 | Rate limit/segurança | Até 10 minutos | Normalmente expira; preservar apenas evidência de incidente autorizada pelo Encarregado. |
-| Convite NPS | Até 30 dias | Confirmar TTL; não confundir JTI com dados cadastrais. |
+| Convite NPS | Até 30 dias, ou até a resposta | O registro no Upstash tem primeiro nome e id do contato no Odoo. Com o link (`x_nps_link` do lead), apague com `scripts/generate-nps-invite.ts --revoke`; sem ele, confirmar TTL. |
 | Cookie de campanha | Até 30 dias | Remover sob controle próprio quando aplicável. |
 | Sentry, Cal.com, Traks, Web Analytics, backups e outros | Prazo ainda `a confirmar` na matriz de operadores | Não inventar prazo; pedir confirmação ao fornecedor e registrar a pendência. |
 | Registro do próprio pedido | Proposta: 5 anos após encerramento, com acesso restrito, ou prazo legal/ordem de preservação maior | Aprovação do Encarregado pendente; anonimizar relatórios e exercícios antes de publicar. |

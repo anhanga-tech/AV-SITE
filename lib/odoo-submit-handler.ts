@@ -159,9 +159,14 @@ async function sendToOdoo(
         })
         : undefined;
 
-    const partnerId = await session.upsertPartner(buildPartnerFields(gated), {
-        preserveName: gated.preserveName,
-    });
+    const partnerFields = buildPartnerFields(gated);
+    let partnerId: number;
+    if (gated.partnerId === undefined) {
+        partnerId = await session.upsertPartner(partnerFields, { preserveName: gated.preserveName });
+    } else {
+        partnerId = gated.partnerId;
+        await session.updatePartner(partnerId, partnerFields, { preserveName: gated.preserveName });
+    }
 
     if (consent.enforceEmailRevoke) {
         try {

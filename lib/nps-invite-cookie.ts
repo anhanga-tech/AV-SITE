@@ -1,9 +1,8 @@
 /**
  * Cookies that carry the NPS invitation off the URL (issue #1666).
  *
- * The invite link is `/nps?token=…`, and the token is both a bearer
- * credential and reversible PII (`base64url(JSON)` with e-mail and first
- * name — see lib/nps-invite.ts). Zaraz's automatic Pageview fires before any
+ * The invite link is `/nps?token=…`, and the token is a bearer credential (and,
+ * in legacy links, reversible PII — see lib/nps-invite.ts). Zaraz's automatic Pageview fires before any
  * page code runs and ships the full URL (query included) to GA4 as
  * `page_location`, so a client-side `history.replaceState` is too late.
  *
@@ -20,7 +19,7 @@
  *    read it), `SameSite=Strict` (a cross-site page can't submit on the
  *    customer's behalf), `Path=/api/submit-nps` (sent nowhere else).
  *  - `nps_invite_info_<ref>`: readable by the page, `Path=/nps`, same
- *    lifetime. JSON with the first name from the verified payload (the
+ *    lifetime. JSON with the first name from the verified invite (the
  *    greeting). Its presence is how the page tells "has an invite" from
  *    "invalid link".
  *

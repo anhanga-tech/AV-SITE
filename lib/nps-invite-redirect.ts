@@ -15,7 +15,8 @@ import {
     NPS_INVITE_COOKIE_MAX_AGE_SECONDS,
     NPS_INVITE_REF_PARAM,
 } from './nps-invite-cookie';
-import { getNpsInviteSecret, verifyNpsInviteToken } from './nps-invite';
+import { getNpsInviteSecret } from './nps-invite';
+import { resolveNpsInvite } from './nps-invite-store';
 import { logger } from './logger';
 
 const NPS_PATHS = new Set(['/nps', '/nps/index.html']);
@@ -82,15 +83,24 @@ async function resolveInviteCookies(
     // No log on rejection: this is a public, un-rate-limited route, and warn
     // output reaches Sentry — a stream of `/nps?token=junk` would flood it.
     // Rejections that matter are logged by /api/submit-nps, behind its rate limit.
-    const verification = await verifyNpsInviteToken(token, secret);
-    if (!verification.valid) return null;
+    // A forged token is rejected by its HMAC, before the store is read.
+    const lookup = await resolveNpsInvite(token, secret);
+    if (lookup.status === 'invalid') return null;
+    if (lookup.status === 'unavailable') {
+        // The signature is good but the store didn't answer: keep the form
+        // reachable, without the name. The submit looks the invite up again.
+        return buildNpsInviteCookies(
+            { ref, token, info: { name: '' }, maxAgeSeconds: NPS_INVITE_COOKIE_MAX_AGE_SECONDS },
+            secure,
+        );
+    }
 
-    const remainingSeconds = Math.floor((verification.payload.exp - Date.now()) / 1000);
+    const remainingSeconds = Math.floor((lookup.invite.exp - Date.now()) / 1000);
     return buildNpsInviteCookies(
         {
             ref,
             token,
-            info: { name: verification.payload.firstname.trim() },
+            info: { name: lookup.invite.firstname.trim() },
             maxAgeSeconds: Math.min(NPS_INVITE_COOKIE_MAX_AGE_SECONDS, remainingSeconds),
         },
         secure,

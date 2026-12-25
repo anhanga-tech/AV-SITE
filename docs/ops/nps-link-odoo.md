@@ -20,11 +20,12 @@ Autorizado pelo Felipe em 11/11/2026: "Autorizo o Otto a construir o link de NPS
 2. O site (`api/nps-link-hook.ts` → `lib/nps-link.ts`) usa só o `_id`. Relê o lead no Odoo com a credencial que já usa (`ODOO_*`) e confere:
    - oportunidade ganha (`won_status = won`) e ativa;
    - `email_from` válido;
+   - um contato no Odoo: o vinculado à oportunidade ou, sem vínculo, o cadastrado com o mesmo e-mail (o convite só grava em contato que já existe);
    - nome do contato (primeiro nome do contato vinculado, ou do "Nome do contato");
    - `x_data_de_retorno` entre hoje e 30 dias atrás (data de São Paulo);
    - `x_nps_link` ainda vazio.
 
-3. Se estiver tudo certo, gera o convite de sempre (`lib/nps-invite.ts`, 30 dias, uso único) e grava em `crm.lead.x_nps_link`:
+3. Se estiver tudo certo, gera o convite (`lib/nps-invite-store.ts`, 30 dias, uso único; o link é opaco, sem e-mail nem nome) e grava em `crm.lead.x_nps_link`:
 
    ```
    https://www.anhanga.tur.br/nps?token=<token>
@@ -40,7 +41,7 @@ Quando falta algo, o site não grava nada e deixa uma nota interna "Link de NPS 
 
 O link nunca volta na resposta do webhook. Se alguém descobrir o segredo, o máximo que consegue é fazer o site gerar, uma única vez, o link de um cliente elegível, e esse link fica gravado no lead dele. Um webhook repetido não sobrescreve o link, então não sai um segundo e-mail. Duas chamadas ao mesmo tempo: a segunda encontra a trava e não faz nada. A trava é liberada quando a tentativa termina (link gerado, nota de recusa ou falha), então dá para corrigir o lead e disparar de novo na hora. Se o processo morrer no meio, a trava expira sozinha em 10 min. A liberação só apaga a chave se ela ainda for a desta tentativa, para um atraso não derrubar a trava de uma chamada mais nova.
 
-**Reenviar:** apague `x_nps_link` no lead e rode a ação 817 de novo (ou espere a regra). O link antigo continua valendo até expirar ou ser usado.
+**Reenviar:** apague `x_nps_link` no lead e rode a ação 817 de novo (ou espere a regra). O link antigo continua valendo até expirar ou ser usado. Para cancelá-lo, revogue antes de apagar o campo ([nps-invite.md](nps-invite.md#revoking-a-link)).
 
 ## O que o Felipe cria no Cloudflare Pages
 
@@ -55,7 +56,7 @@ Em 11/11/2026, `GET /nps?token=abc.def` em produção devolveu os cookies do con
 
 Os valores não vão para chat, template, planilha nem para o repositório. O `NPS_LINK_WEBHOOK_SECRET` vai também para a URL da ação 817 no Odoo (passo 2 abaixo), e só para lá. Depois de criar ou mudar variável, é preciso um deploy novo para a função ler o valor.
 
-Nada muda em `wrangler.toml`, Redis ou banco. As chaves novas no Redis são só o lock `nps:link:lead:<id>` (sai ao terminar a tentativa; o TTL de 10 min só vale se o processo morrer antes) e o rate limit `ratelimit:nps-link-hook`.
+Nada muda em `wrangler.toml`, Redis ou banco. As chaves no Redis são o convite `nps:invite:rec:<hash>` (até 30 dias, ver [nps-invite.md](nps-invite.md)), o lock `nps:link:lead:<id>` (sai ao terminar a tentativa; o TTL de 10 min só vale se o processo morrer antes) e o rate limit `ratelimit:nps-link-hook`.
 
 ## O que muda no Odoo (Amadeus)
 
