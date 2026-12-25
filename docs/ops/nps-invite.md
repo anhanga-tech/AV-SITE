@@ -32,6 +32,9 @@ still accepted until they expire, with the old rule (match by e-mail, create the
 contact if none matches). They can't be revoked one by one: changing
 `NPS_INVITE_SECRET` invalidates **every** pending link, old and new.
 
+Rolling back: code from before #1814 doesn't know the `v2` format, so reverting
+to it breaks every current link already sent. Fix forward, or reissue those links.
+
 Each legacy submission logs `SUBMIT_NPS legacy_token_used`, without the token.
 Remove the v1 path in a separate PR once 30 days have passed since the last
 legacy link was issued (the deploy of #1814, unless the script was run with a
