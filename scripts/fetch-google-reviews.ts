@@ -71,7 +71,7 @@ const SAFE_ID_RE = /^[a-zA-Z0-9_-]+$/;
 
 function assertSafeReviewId(reviewId: string): void {
   if (!SAFE_ID_RE.test(reviewId)) {
-    throw new Error(`Invalid review ID: ${reviewId}`);
+    throw new Error('Invalid review ID');
   }
 }
 
@@ -315,7 +315,8 @@ async function main() {
         if (photoUrl) photosUploaded++;
       } catch (err) {
         const detail = err instanceof Error ? err.message : String(err);
-        console.warn(`Failed to upload photo for review ${review.id}: ${detail}`);
+        // Sem o id: o log do Actions é público e o id identifica o autor no Google.
+        console.warn(`Failed to upload a review photo: ${detail}`);
       }
     }
     finalReviews.push({
