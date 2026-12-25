@@ -2,52 +2,6 @@ import type { PostMeta } from '../types/blog';
 
 export const BLOG_POST_MANIFEST: PostMeta[] = [
   {
-    "title": "Julho em família em 2027: quanto custa a viagem inteira?",
-    "excerpt": "Férias de julho em família: some transporte, quarto, refeições, passeios, traslados e seguro antes de escolher o destino. Saiba como montar a conta.",
-    "date": "2027-01-11",
-    "author": "felipe-william",
-    "category": "Planejamento",
-    "image": "https://media.anhanga.tur.br/images/blog/ferias-julho-2027-em-familia-quanto-custa-capa.jpg",
-    "imageCreditStatus": "confirmed",
-    "imageCredit": "Foto: Familydestinationsguide.com / Wikimedia Commons (CC BY 2.0)",
-    "imageSource": "https://commons.wikimedia.org/wiki/File:Kid%27s_Luggage_Packed_for_Family_Holiday.jpg",
-    "imageLicense": "CC BY 2.0",
-    "imageLicenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-    "imageAdaptation": "Recorte adaptado à capa",
-    "featured": false,
-    "showChatCTA": true,
-    "chatCTADestination": "Férias de julho em família",
-    "tags": [
-      "ferias-julho",
-      "familia",
-      "viagem-com-crianca",
-      "orcamento-viagem",
-      "planejamento"
-    ],
-    "seoTitle": "Férias de julho em família: quanto custa?",
-    "seoDescription": "Quanto custam as férias de julho em 2027 para a família? Uma planilha com transporte, quarto, alimentação, passeios, traslados e seguro.",
-    "faq": [
-      {
-        "question": "Quanto custa uma viagem em família em julho de 2027?",
-        "answer": "Depende de datas, destino, idade das crianças e padrão do quarto. Para chegar ao seu número, some transporte, hospedagem, alimentação, passeios, traslados, seguro, documentos e uma reserva para imprevistos, sempre com cotação para as suas datas."
-      },
-      {
-        "question": "Quando são as férias escolares de julho de 2027 em São Paulo?",
-        "answer": "Na rede estadual, o 1º semestre termina em 6 de julho e o 2º começa em 26 de julho de 2027. Escolas particulares e redes municipais, como a de Campinas, podem ter outro calendário."
-      },
-      {
-        "question": "Criança pequena paga passagem aérea?",
-        "answer": "Não há desconto obrigatório. Cada companhia define a tarifa do bebê de colo e da criança. Informe a idade na data da viagem ao cotar."
-      },
-      {
-        "question": "O que costuma ficar fora da primeira conta?",
-        "answer": "Bagagem, taxas, traslado entre aeroporto e hotel, refeições fora da diária, ingressos, seguro e documentos."
-      }
-    ],
-    "slug": "ferias-julho-2027-em-familia-quanto-custa",
-    "readingTime": "5 min de leitura"
-  },
-  {
     "title": "Resort all inclusive no Nordeste com crianças: como escolher sem surpresa",
     "excerpt": "Resort all inclusive no Nordeste com crianças: confira o que está incluído, regra de idade, piscina, recreação e distância do aeroporto.",
     "date": "2026-12-28",
@@ -753,7 +707,6 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Epic Universe em Orlando: vale a pena em 2026?",
     "excerpt": "Epic Universe em Orlando: veja para quem vale a pena, o que o parque oferece e como encaixar a visita no roteiro com Disney e Universal.",
     "date": "2026-09-22",
-    "dateModified": "2026-12-25",
     "author": "queila-oliveira",
     "category": "Dicas de Expert",
     "image": "https://media.anhanga.tur.br/images/blog/epic-universe-orlando-2026.jpg",
@@ -899,7 +852,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Quantos dias ficar em Orlando? Roteiro de 5 a 14 dias",
     "excerpt": "Cinco dias podem bastar para uma primeira visita enxuta. Com 7, 10 ou 14 dias, o roteiro muda. Veja como distribuir parques, descanso e compras em Orlando.",
     "date": "2026-09-15",
-    "dateModified": "2026-12-25",
+    "dateModified": "2026-09-22",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/quantos-dias-ficar-em-orlando.jpg",
@@ -1041,7 +994,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Onde ficar em Orlando: qual região escolher",
     "excerpt": "A melhor região para ficar em Orlando depende dos parques, do transporte e do ritmo da família. Compare Disney, Universal, International Drive e Kissimmee.",
     "date": "2026-09-08",
-    "dateModified": "2026-12-25",
+    "dateModified": "2026-09-22",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/onde-ficar-em-orlando.jpg",
@@ -1452,10 +1405,10 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "readingTime": "7 min de leitura"
   },
   {
-    "title": "Quanto Custa uma Viagem para a Disney em 2027? Planilha Real, Item por Item",
-    "excerpt": "Família de 4, 8 dias em Orlando: entre R$ 47 mil e R$ 68 mil. Planilha completa com voos, hotel, ingressos e os custos que ninguém coloca na conta.",
+    "title": "Quanto Custa uma Viagem para a Disney em 2026? Planilha Real, Item por Item",
+    "excerpt": "Família de 4, 8 dias em Orlando: entre R$ 46 mil e R$ 68 mil. Planilha completa com voos, hotel, ingressos e os custos que ninguém coloca na conta.",
     "date": "2026-07-21",
-    "dateModified": "2026-12-25",
+    "dateModified": "2026-11-13",
     "author": "felipe-william",
     "category": "Destinos",
     "image": "https://media.anhanga.tur.br/images/blog/quanto-custa-viagem-disney-2026.jpg",
@@ -1472,19 +1425,19 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       "orcamento-viagem"
     ],
     "seoTitle": "Quanto Custa uma Viagem para a Disney?",
-    "seoDescription": "Planilha real de custos da Disney para família de 4, atualizada em dezembro de 2026: voos, hotel, ingressos, Lightning Lane e três cenários de orçamento.",
+    "seoDescription": "Planilha real de custos da Disney para família de 4, atualizada em novembro de 2026: voos, hotel, ingressos, Lightning Lane e três cenários de orçamento.",
     "faq": [
       {
         "question": "Quanto custa uma viagem para a Disney para uma família de 4 pessoas?",
-        "answer": "Para 8 dias em Orlando com 5 dias de parque, uma família de 4 pessoas gasta entre R$ 47 mil e R$ 68 mil, dependendo do padrão de hotel, da época e de quanto se gasta com alimentação e compras. No padrão mais confortável, com hotel Disney e fura-fila todos os dias, a conta chega perto de R$ 90 mil."
+        "answer": "Para 8 dias em Orlando com 5 dias de parque, uma família de 4 pessoas gasta entre R$ 46 mil e R$ 68 mil, dependendo do padrão de hotel, da época e de quanto se gasta com alimentação e compras. No padrão mais confortável, com hotel Disney e fura-fila todos os dias, a conta chega perto de R$ 90 mil."
       },
       {
-        "question": "Quanto custa o ingresso da Disney em 2027?",
-        "answer": "O preço é dinâmico e muda conforme a data. O ingresso de 1 dia chegou a US$ 209 no teto de 2026 e vai a US$ 229 em 2027, antes do imposto de 6,5%. Para a nossa viagem de referência, em maio de 2027, o de 5 dias sai por cerca de R$ 4.490 por adulto com imposto (o de 4 dias custa uns R$ 300 a menos). Crianças de 3 a 9 anos pagam cerca de 3% menos."
+        "question": "Quanto custa o ingresso da Disney em 2026?",
+        "answer": "O preço é dinâmico e muda conforme a data. O ingresso de 1 dia chegou a US$ 209 no teto de 2026 e vai a US$ 229 em 2027, antes do imposto de 6,5%. Para a nossa viagem de referência, em maio de 2027, o de 5 dias sai por cerca de R$ 4.440 por adulto com imposto (o de 4 dias custa uns R$ 300 a menos). Crianças de 3 a 9 anos pagam cerca de 3% menos."
       },
       {
         "question": "Dá para fazer uma viagem para a Disney gastando menos de R$ 40 mil?",
-        "answer": "Hoje fica difícil: nosso cenário enxuto fecha em R$ 46.900, com voo com conexão, hotel fora do complexo e 4 dias de parque. Abaixo de R$ 40 mil, só com 3 dias de parque, viagem no fim de agosto ou em setembro (os ingressos mais baratos do calendário de 2027), voos comprados com antecedência e hotel econômico."
+        "answer": "Hoje fica difícil: nosso cenário enxuto fecha em R$ 46.500, com voo com conexão, hotel fora do complexo e 4 dias de parque. Abaixo de R$ 40 mil, só com 3 dias de parque, viagem no fim de agosto ou em setembro (os ingressos mais baratos do calendário de 2027), voos comprados com antecedência e hotel econômico."
       },
       {
         "question": "Qual é a época mais barata para ir à Disney?",
