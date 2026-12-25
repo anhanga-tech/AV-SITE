@@ -2,7 +2,7 @@
  * Lightweight, provider-agnostic bot heuristics for the public `submit-*` forms.
  *
  * Two zero-friction signals, checked at the request boundary before any Odoo
- * write (see `lib/n8n-submit-handler`):
+ * write (see `lib/submit-handler`):
  *  - honeypot: a hidden field no human ever fills; a non-empty value means a bot
  *    that blindly populated every input.
  *  - timing: forms submitted implausibly fast (< {@link MIN_FORM_ELAPSED_MS} of

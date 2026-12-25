@@ -1,24 +1,24 @@
 import {
-    classifyN8nSubmitError,
-    type ClassifyN8nErrorOptions,
-    type N8nErrorClassification,
-} from '../lib/n8n-submit-handler';
+    classifySubmitError,
+    type ClassifySubmitErrorOptions,
+    type SubmitErrorClassification,
+} from '../lib/submit-handler';
 import { createOdooSubmitHandler } from '../lib/odoo-submit-handler';
 import { validatePayload } from '../lib/lead-validation';
 import { leadInputFromSubmitLead } from '../lib/odoo-lead-mapping';
 
 const ODOO_ERROR_PATTERN = /^ODOO_ERROR:(\d+):(.*)$/s;
 
-const LEAD_ERROR_OPTIONS: ClassifyN8nErrorOptions = {
-    webhookCode: 'ODOO_ERROR',
-    webhookError: 'Erro ao enviar lead.',
+const LEAD_ERROR_OPTIONS: ClassifySubmitErrorOptions = {
+    upstreamCode: 'ODOO_ERROR',
+    upstreamError: 'Erro ao enviar lead.',
     internalError: 'Erro interno ao processar envio do lead.',
     mapStatus: (upstreamStatus) => (Number.isFinite(upstreamStatus) && upstreamStatus >= 400 ? upstreamStatus : 502),
     errorPattern: ODOO_ERROR_PATTERN,
 };
 
-export function classifySubmitLeadError(error: unknown): N8nErrorClassification {
-    return classifyN8nSubmitError(error, LEAD_ERROR_OPTIONS);
+export function classifySubmitLeadError(error: unknown): SubmitErrorClassification {
+    return classifySubmitError(error, LEAD_ERROR_OPTIONS);
 }
 
 export default createOdooSubmitHandler({
