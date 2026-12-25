@@ -39,7 +39,7 @@ importers:
     dependencies:
       '@google/genai':
         specifier: ^3.11.1
-        version: 3.11.1(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))
+        version: 3.11.1(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))
       '@mdx-js/react':
         specifier: ^3.1.1
         version: 3.1.1(@types/react@19.3.0)(react@19.3.1)
@@ -153,8 +153,8 @@ importers:
         specifier: ^0.0.35
         version: 0.0.35
       decap-server:
-        specifier: 3.12.0
-        version: 3.12.0
+        specifier: 3.12.1
+        version: 3.12.1
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -494,8 +494,8 @@ packages:
   '@dabh/diagnostics@2.0.9':
     resolution: {integrity: sha512-R6siwR65Hm+3yfgP7o8DKhNvputQAwfoz9zTc3kyDudnomj2/BcLmD+uGQQPICjuFUp8ounPBU+jmKsocwVVAg==}
 
-  '@decap/cli@0.2.0':
-    resolution: {integrity: sha512-zI63i4gET8+sJx3IC8b/A2mKORfs+J9kWatxQ6BYN2FyU0iPtvZKwJIerOReWujE3RylNWwL5UfSgy6Nb8e8Lw==}
+  '@decap/cli@0.2.1':
+    resolution: {integrity: sha512-pATZxLGaj/ubq35f4EE07S0YfPRjCcB6IdC5jbkdO1Cx98mO+J1/YnG4TLWDNJWpGkSZ+XvIRaRNuNOEeou7nw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -734,8 +734,8 @@ packages:
     resolution: {integrity: sha512-Bbr0hW9hhDhBf3Jp0EyDlkCbFgbr0z2jd3BMKYOYW+fOkPM4Nx195GMXyCtRCGEgoNn6i09FabXrSkNFm2ONzg==}
     engines: {node: '>=20.0.0'}
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4.13.16
@@ -979,8 +979,8 @@ packages:
     peerDependencies:
       rollup: '>=2'
 
-  '@modelcontextprotocol/sdk@1.32.2':
-    resolution: {integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==}
+  '@modelcontextprotocol/sdk@1.32.3':
+    resolution: {integrity: sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w==}
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
@@ -2313,8 +2313,8 @@ packages:
   '@simple-git/args-pathspec@1.0.4':
     resolution: {integrity: sha512-EtMX6XjRWSastG2SdkmSQByPtJ9dx/NIjnHbpQPCYt62j4RmSx5rgLTGpw0YCjF5h191gZOmBfheOT23cRSFdw==}
 
-  '@simple-git/argv-parser@3.0.0':
-    resolution: {integrity: sha512-MhLm6/9J7PiVZghJnaJG4tOc+rTotsSINJkjbUqZA7lYmYklOXdk+d0UZ8Pm8WFcMuxafx3oSUIYYYnPY92GTQ==}
+  '@simple-git/argv-parser@3.1.3':
+    resolution: {integrity: sha512-k1vjCmF04QXDnnLY3UXvck1TGzaPL1Ky9WSsX+2hh5YRKW7mmYjUMy1bItZTcfC5TJDx1TScIhRNk2HAOCyPPw==}
 
   '@simple-libs/stream-utils@2.0.0':
     resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
@@ -2801,8 +2801,8 @@ packages:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
     engines: {node: '>=6.5'}
 
-  accepts@1.3.8:
-    resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
+  accepts@1.3.9:
+    resolution: {integrity: sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==}
     engines: {node: '>= 0.6'}
 
   accepts@2.0.0:
@@ -3426,8 +3426,8 @@ packages:
       supports-color:
         optional: true
 
-  decap-server@3.12.0:
-    resolution: {integrity: sha512-dbSv+RlgFx6POV2gst0vxB0GR1El5wEXT4rG99P54QE6c8xqzzolD3yiaw6z39jymmTfXJ+U4ksdyJeGbxvplg==}
+  decap-server@3.12.1:
+    resolution: {integrity: sha512-Bl8KKvl+iUJID9qkQcTE6oyMgA9DawTxv7JxgQcmBTQX0NvpTu0Sh0g+FQNCu5Z5zZC3e74T+rDKAv5RVDTOdQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3763,8 +3763,8 @@ packages:
     resolution: {integrity: sha512-9Be3ZoN4LmYR90tUoVu2te2BsbzHfhJyfEiAVfz7N5/zv+jduIfLrV2xdQXOHbaD6KgpGdO9PRPM1Y4Q9QkPkA==}
     engines: {node: ^18.19.0 || >=20.5.0}
 
-  express-rate-limit@8.7.5:
-    resolution: {integrity: sha512-wi+v38cx2EqD0JnhE/e74o5tFqKWUOAPFJIgyEiqJ8v2MNpoOAA3kI2hXYOI+YM+HE5yqbdAlVxm2GqOIeYOgA==}
+  express-rate-limit@8.7.6:
+    resolution: {integrity: sha512-dJhOEVq65pkGdDvM1sw/w8FbZTC+zvbfK53sW/7wXLnIaNw6p9lD9R5jz87T1XAyOKrxU8ICDlibW9VvlZ9p4Q==}
     engines: {node: '>= 16'}
     peerDependencies:
       express: '>= 4.11'
@@ -4164,8 +4164,8 @@ packages:
   highlight.js@10.7.3:
     resolution: {integrity: sha512-tzcUFauisWKNHaRkN4Wjl/ZA07gENAjFl3J/c480dprkGTg5EQstgaNFqBfUqCq54kZRIEcreTsAgF/m2quD7A==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.27:
+    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
     engines: {node: '>=16.9.0'}
 
   hook-std@4.0.0:
@@ -4484,8 +4484,8 @@ packages:
   joi@17.13.9:
     resolution: {integrity: sha512-llFCT2rVtfwgBCaIqxtjim+iHqrgss4ONiGSYiiGH9jnjWq90ppSRffqmqKvwpa8W+YfILyQV6XyGcegXX2T4g==}
 
-  jose@6.2.19:
-    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -5047,8 +5047,8 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  negotiator@0.6.3:
-    resolution: {integrity: sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==}
+  negotiator@0.6.5:
+    resolution: {integrity: sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==}
     engines: {node: '>= 0.6'}
 
   negotiator@1.1.0:
@@ -5544,8 +5544,8 @@ packages:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
     engines: {node: '>=20'}
 
-  qs@6.17.1:
-    resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
+  qs@6.17.2:
+    resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
     engines: {node: '>=0.6'}
 
   queue-microtask@1.2.3:
@@ -5871,8 +5871,8 @@ packages:
     resolution: {integrity: sha512-iuh+gPf28RkltuJC7W5MRi6XAjTDCAPC/prJUpQoG4vIP3MJZ+GTydVnodXA7pwvTKb2cA0m9OFZW/cdWy/I/w==}
     engines: {node: '>=6'}
 
-  simple-git@4.1.0:
-    resolution: {integrity: sha512-FZJESy4Vxahk4eOadmRsWF5TjhCrfpDP563j8jAMbMEi/phIHPDgzN/tDkRIZ2GyQdLKEeXMPXqA8hhWjAdQZA==}
+  simple-git@4.3.0:
+    resolution: {integrity: sha512-/S0m9P14NxrmRWcf47f+17fX7DQpFiQDjR5OMUfOiKqy/W2FSBmioKSxJAfx1rmSXt6fxF9a1M/CKgqVnSC7ag==}
 
   simplesignal@2.1.7:
     resolution: {integrity: sha512-PEo2qWpUke7IMhlqiBxrulIFvhJRLkl1ih52Rwa+bPjzhJepcd4GIjn2RiQmFSx3dQvsEAgF0/lXMwMN7vODaA==}
@@ -6979,16 +6979,16 @@ snapshots:
       enabled: 2.0.0
       kuler: 2.0.0
 
-  '@decap/cli@0.2.0':
+  '@decap/cli@0.2.1':
     dependencies:
-      '@hapi/joi': joi@17.13.9
-      '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
+      '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
       async-mutex: 0.3.2
       cors: 2.8.6
       dotenv: 16.6.1
       express: 4.22.3
+      joi: 17.13.9
       morgan: 1.12.1
-      simple-git: 4.1.0
+      simple-git: 4.3.0
       what-the-diff: 0.6.0
       winston: 3.19.0
       zod: 4.6.7
@@ -7145,14 +7145,14 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@google/genai@3.11.1(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))':
+  '@google/genai@3.11.1(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))':
     dependencies:
       google-auth-library: 10.9.1
       p-retry: 4.6.2
       protobufjs: 7.6.6
       ws: 8.23.3
     optionalDependencies:
-      '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
+      '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -7172,9 +7172,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.13(hono@4.13.27)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.27
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -7390,9 +7390,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
+  '@modelcontextprotocol/sdk@1.32.3(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.23)
+      '@hono/node-server': 2.1.13(hono@4.13.27)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -7401,9 +7401,9 @@ snapshots:
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       express: 5.3.0
-      express-rate-limit: 8.7.5(express@5.3.0)
-      hono: 4.13.23
-      jose: 6.2.19
+      express-rate-limit: 8.7.6(express@5.3.0)
+      hono: 4.13.27
+      jose: 6.3.1
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
       raw-body: 3.0.2
@@ -8372,7 +8372,7 @@ snapshots:
 
   '@simple-git/args-pathspec@1.0.4': {}
 
-  '@simple-git/argv-parser@3.0.0':
+  '@simple-git/argv-parser@3.1.3':
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
 
@@ -8812,10 +8812,10 @@ snapshots:
     dependencies:
       event-target-shim: 5.0.1
 
-  accepts@1.3.8:
+  accepts@1.3.9:
     dependencies:
       mime-types: 2.1.35
-      negotiator: 0.6.3
+      negotiator: 0.6.5
 
   accepts@2.0.0:
     dependencies:
@@ -9028,7 +9028,7 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.4.24
       on-finished: 2.4.2
-      qs: 6.17.1
+      qs: 6.17.2
       raw-body: 2.5.3
       type-is: 1.6.18
       unpipe: 1.0.0
@@ -9043,7 +9043,7 @@ snapshots:
       http-errors: 2.0.1
       iconv-lite: 0.7.3
       on-finished: 2.4.2
-      qs: 6.17.1
+      qs: 6.17.2
       raw-body: 3.0.2
       type-is: 2.1.0
     transitivePeerDependencies:
@@ -9455,9 +9455,9 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
-  decap-server@3.12.0:
+  decap-server@3.12.1:
     dependencies:
-      '@decap/cli': 0.2.0
+      '@decap/cli': 0.2.1
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
@@ -9922,7 +9922,7 @@ snapshots:
       strip-final-newline: 4.0.0
       yoctocolors: 2.2.0
 
-  express-rate-limit@8.7.5(express@5.3.0):
+  express-rate-limit@8.7.6(express@5.3.0):
     dependencies:
       debug: 4.4.3
       express: 5.3.0
@@ -9932,7 +9932,7 @@ snapshots:
 
   express@4.22.3:
     dependencies:
-      accepts: 1.3.8
+      accepts: 1.3.9
       array-flatten: 1.1.1
       body-parser: 1.20.9
       content-disposition: 0.5.4
@@ -9953,7 +9953,7 @@ snapshots:
       parseurl: 1.3.3
       path-to-regexp: 0.1.13
       proxy-addr: 2.0.8
-      qs: 6.17.1
+      qs: 6.17.2
       range-parser: 1.2.1
       safe-buffer: 5.2.1
       send: 0.19.2
@@ -9988,7 +9988,7 @@ snapshots:
       once: 1.4.0
       parseurl: 1.3.3
       proxy-addr: 2.0.8
-      qs: 6.17.1
+      qs: 6.17.2
       range-parser: 1.3.0
       router: 2.3.0
       send: 1.2.1
@@ -10483,7 +10483,7 @@ snapshots:
 
   highlight.js@10.7.3: {}
 
-  hono@4.13.23: {}
+  hono@4.13.27: {}
 
   hook-std@4.0.0: {}
 
@@ -10779,7 +10779,7 @@ snapshots:
       '@sideway/formula': 3.0.1
       '@sideway/pinpoint': 2.0.0
 
-  jose@6.2.19: {}
+  jose@6.3.1: {}
 
   js-tokens@4.0.0: {}
 
@@ -11571,7 +11571,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  negotiator@0.6.3: {}
+  negotiator@0.6.5: {}
 
   negotiator@1.1.0:
     dependencies:
@@ -12068,7 +12068,7 @@ snapshots:
     dependencies:
       hookified: 2.2.0
 
-  qs@6.17.1:
+  qs@6.17.2:
     dependencies:
       es-define-property: 1.0.1
       side-channel: 1.1.1
@@ -12623,12 +12623,12 @@ snapshots:
       figures: 2.0.0
       pkg-conf: 2.1.0
 
-  simple-git@4.1.0:
+  simple-git@4.3.0:
     dependencies:
       '@kwsites/file-exists': 1.1.1
       '@kwsites/promise-deferred': 1.1.1
       '@simple-git/args-pathspec': 1.0.4
-      '@simple-git/argv-parser': 3.0.0
+      '@simple-git/argv-parser': 3.1.3
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
