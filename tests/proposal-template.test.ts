@@ -90,7 +90,7 @@ test('the trip summary and the total come before any detail', () => {
         'Voos de ida e volta São Paulo – Navegantes · Latam',
         '1 traslado',
         '2 passeios e ingressos Passeio ao Beto Carrero World (sem ingresso) · P. 01 Dia Antecipado',
-        'Valor total R$ 6.633,45 para 2 adultos',
+        'Valor total R$ 6.633,45 R$ 3.316,73 por pessoa para 2 adultos',
     ]) {
         assert.ok(text.includes(expected), `missing: ${expected}`);
     }
@@ -476,4 +476,38 @@ test('warnings reflect the supplied cancellation terms, including each applicabl
     ] });
     assert.ok(text.includes('R$ 380,00') && text.includes('R$ 25,00'));
     assert.doesNotMatch(text, /Centro/);
+});
+
+/** The block's own line, so a value elsewhere on the page can't satisfy the test. */
+function perPersonLines(value: ReturnType<typeof content>): string[] {
+    return [...render(value).matchAll(/<p class="price-each">([^<]*)<\/p>/g)].map((match) => match[1].replace(/\s/g, ' '));
+}
+
+test('a group of adults sees the value per person in both price blocks (#2064)', () => {
+    const quotation = content();
+
+    assert.deepEqual(perPersonLines(quotation), ['R$ 3.316,73 por pessoa', 'R$ 3.316,73 por pessoa']);
+    quotation.total.usd = { amount: 1200, primary: true };
+    assert.deepEqual(perPersonLines(quotation), ['US$ 600,00 por pessoa', 'US$ 600,00 por pessoa']);
+    quotation.total.usd.primary = false;
+    assert.equal(perPersonLines(quotation)[0], 'R$ 3.316,73 por pessoa');
+});
+
+test('no value per person for one traveler, or with a child or an infant', () => {
+    for (const travelers of [
+        { adults: 1, children: 0 },
+        { adults: 2, children: 1 },
+        { adults: 2, children: 0, infants: 1 },
+    ]) {
+        assert.deepEqual(perPersonLines({ ...content(), travelers }), [], JSON.stringify(travelers));
+    }
+    assert.equal(perPersonLines({ ...content(), travelers: { adults: 3, children: 0, infants: 0 } }).length, 2);
+});
+
+test('the payment line shows what was sent, escaped, and nothing when absent (#2064)', () => {
+    assert.ok(!render().includes('class="price-pay"'));
+    const quotation = fromInfotravelNormalized(NORMALIZED, { payment: '  Pix ou cartão em até 10x <sem juros> ' });
+    const html = render(quotation);
+
+    assert.equal(html.match(/<p class="price-pay">Pix ou cartão em até 10x &lt;sem juros&gt;<\/p>/g)?.length, 2);
 });

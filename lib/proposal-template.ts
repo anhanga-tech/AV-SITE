@@ -259,6 +259,17 @@ function totalAmount(total: ProposalContent['total']): string {
     return `<p class="amount">${escapeHtml(main)}</p>\n<p class="amount-alt">${escapeHtml(other)}</p>`;
 }
 
+/**
+ * The total split evenly, in the currency shown first (#2064). Only for groups
+ * of adults: children and infants pay other fares, so an average would mislead.
+ */
+function perPerson({ total, travelers }: ProposalContent): string {
+    if (travelers.adults < 2 || travelers.children || travelers.infants) return '';
+    const [format, amount] = total.usd?.primary ? [USD, total.usd.amount] : [BRL, total.amount];
+    const share = Math.round((amount * 100) / travelers.adults) / 100;
+    return `<p class="price-each">${escapeHtml(format.format(share))} por pessoa</p>\n`;
+}
+
 /** "Resumo da viagem" and the total: what the customer reads before any detail. */
 function voucher(content: ProposalContent, flights: { roundTrip: boolean; journeys: Journey[] }, price: string): string {
     return `<div class="voucher">
@@ -286,8 +297,8 @@ function priceBlock(content: ProposalContent, validUntil: string, links: ReturnT
     return `<section class="price${final ? ' price--end' : ''}" aria-labelledby="${id}">
 <h2 id="${id}" class="label">Valor total</h2>
 ${totalAmount(content.total)}
-<p class="price-for">para ${escapeHtml(travelersLabel(content.travelers))}, com tudo o que está no resumo</p>
-<a class="cta" href="${escapeHtml(links.close)}" rel="noopener noreferrer" target="_blank">${icon('message')}Quero fechar pelo WhatsApp</a>
+${perPerson(content)}<p class="price-for">para ${escapeHtml(travelersLabel(content.travelers))}, com tudo o que está no resumo</p>
+${content.total.payment ? `<p class="price-pay">${escapeHtml(content.total.payment)}</p>\n` : ''}<a class="cta" href="${escapeHtml(links.close)}" rel="noopener noreferrer" target="_blank">${icon('message')}Quero fechar pelo WhatsApp</a>
 <p class="valid">${icon('clock')}Proposta válida até ${escapeHtml(validUntil)}</p>
 ${content.total.note ? `<p class="price-note">${escapeHtml(content.total.note)}</p>` : ''}
 ${final ? `<a class="ask" href="${escapeHtml(links.ask)}" rel="noopener noreferrer" target="_blank">Tenho uma dúvida antes</a>` : ''}

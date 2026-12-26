@@ -205,6 +205,10 @@ test('malformed bodies and types not yet supported are refused', async (t) => {
         { ...VALID_BODY, leadId: -1 },
         { ...VALID_BODY, leadId: '987654321' },
         { ...VALID_BODY, extra: 'x' },
+        // A redirect has no page to show the payment terms on (#2064).
+        { ...VALID_BODY, payment: 'Pix ou cartão' },
+        { ...VALID_BODY, type: 'infotravel', payment: '' },
+        { ...VALID_BODY, type: 'infotravel', payment: 'x'.repeat(121) },
         [],
         'x',
     ]) {

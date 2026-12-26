@@ -77,6 +77,7 @@ Content-Type: application/json
 - `leadId`: id do `crm.lead` no Odoo, gravado no registro para o webhook de abertura (P6, #1900).
 - `validityDays`: opcional, de 1 a 15 (padrão 15, decisão D5). O bot pode encurtar, nunca estender.
 - `firstName` (`infotravel` e `aereo`): nome do cliente, enviado pelo bot. A página mostra só a primeira palavra (D6). O contato da cotação é o agente, nunca o cliente.
+- `payment` (`infotravel` e `aereo`, opcional): a forma de pagamento da Anhangá para esta proposta, em uma linha de até 120 caracteres, como `"Pix ou cartão em até 10x sem juros"`. Aparece junto do preço, exatamente como enviada; sem o campo, nada aparece. O site não calcula parcela nem confere o texto: valor de parcela só entra se quem envia tiver a condição fechada. Nunca copiar as condições da operadora (D7). Num `infotravel` que caiu no redirect, o texto não é gravado.
 - Campos extras são recusados (400 `VALIDATION_ERROR`).
 
 Resposta 201:
@@ -178,6 +179,7 @@ Nota interna (`mail.mt_note`) no chatter do `crm.lead` do `leadId`, via `service
 Uma proposta guarda **ou** `redirectUrl` (redirect rastreado) **ou** `content` (página). O conteúdo segue `lib/proposal-content.ts`, revalidado a cada leitura, e é renderizado por `lib/proposal-template.ts`, sem JavaScript.
 
 - **O schema é uma allowlist.** Não há campo para valor por item, comissão, `booking_id`, idades, logo da companhia aérea ou formas de pagamento da operadora. Assim, D2 (só o total) e a regra de não expor dados da RCA valem por construção.
+- **Valor por pessoa (#2064):** o total dividido pelo número de viajantes, na moeda em destaque, só com dois ou mais viajantes e todos adultos. Com criança ou bebê a linha não aparece, porque a média enganaria. É calculado ao mostrar a página, então vale também para propostas já criadas.
 - **Primeiro nome (D6):** `firstName` guarda só a primeira palavra.
 - **Fotos (D4):** ficam nos servidores da operadora, só em `https` e só de `media.staticontent.com` e `media.infotravel.com.br`. A CSP libera exatamente esses hosts em `img-src`, e `Referrer-Policy: no-referrer` impede que eles recebam a URL da proposta.
 - **Fornecedor local:** o traslado mostra uma linha discreta "Operado por …" (decisão do Felipe, 22/10/2026). Descrições da operadora podem citar o fornecedor.

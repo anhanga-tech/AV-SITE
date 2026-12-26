@@ -201,7 +201,7 @@ test('an Infotravel link becomes a page proposal with the customer\'s first name
     const { deps } = setup(t);
     const api = operatorApi();
 
-    const response = await handleCreateProposal(create(INFOTRAVEL_BODY), { ...deps, infotravel: { fetch: api.fetch } });
+    const response = await handleCreateProposal(create({ ...INFOTRAVEL_BODY, payment: 'Pix ou cartão em até 10x sem juros' }), { ...deps, infotravel: { fetch: api.fetch } });
     const { data } = await response.json();
 
     assert.equal(response.status, 201);
@@ -219,6 +219,7 @@ test('an Infotravel link becomes a page proposal with the customer\'s first name
     assert.ok(text.includes('08/03/2027 será cobrado R$ 380,00'));
     assert.doesNotMatch(text, /às 00:00:00|BRL 380|Se você adquire ingressos com nossa empresa/);
     assert.ok(html.includes('R$ 6.633,45'));
+    assert.ok(html.includes('<p class="price-pay">Pix ou cartão em até 10x sem juros</p>'));
     assert.ok(!html.includes('Paula') && !html.includes('Souza'));
     assert.doesNotMatch(html, FORBIDDEN);
 });
