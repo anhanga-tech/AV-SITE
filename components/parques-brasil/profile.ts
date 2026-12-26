@@ -44,8 +44,6 @@ export const PARK_FIT: Record<string, ParkFit> = {
   'beto-carrero': { ages: ['ate6', 'de7a12', 'adolescentes'], days: ['doisATres', 'quatroOuMais'] },
   // "Adolescente, adulto e criança grande… para filho pequeno rende menos"; "1 dia resolve".
   'hopi-hari': { ages: ['de7a12', 'adolescentes', 'soAdultos'], days: ['umDia', 'doisATres'] },
-  // "Família que quer piscina o dia inteiro"; 2 a 3 dias.
-  'thermas-dos-laranjais': { ages: ['ate6', 'de7a12', 'adolescentes', 'soAdultos'], days: ['doisATres'] },
   // "Parque e praia na mesma viagem"; 4 a 5 dias.
   'beach-park': { ages: ['ate6', 'de7a12', 'adolescentes', 'soAdultos'], days: ['quatroOuMais'] },
   // "Casal ou família… parque com descanso"; 3 a 4 dias.

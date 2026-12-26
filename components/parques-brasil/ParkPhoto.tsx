@@ -1,5 +1,5 @@
 import React from 'react';
-import { Castle, Droplets, RollerCoaster, TreePalm, Waves, type LucideIcon } from 'lucide-react';
+import { Castle, RollerCoaster, TreePalm, Waves, type LucideIcon } from 'lucide-react';
 import { optimizeRemoteImageUrl } from '../../data/mediaConfig';
 import type { Park } from './constants';
 
@@ -17,7 +17,6 @@ import type { Park } from './constants';
 const PLACEHOLDER_ICON: Record<string, LucideIcon> = {
   'beto-carrero': Castle,
   'hopi-hari': RollerCoaster,
-  'thermas-dos-laranjais': Droplets,
   'beach-park': TreePalm,
   'hot-park': Waves,
 };

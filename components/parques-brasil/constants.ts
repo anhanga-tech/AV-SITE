@@ -113,35 +113,6 @@ export const PARKS: Park[] = [
     short: { tagline: 'O parque radical de São Paulo. Cabe num bate-volta.', age: '7 anos ou mais', days: '1', when: 'Dia de semana' },
   },
   {
-    slug: 'thermas-dos-laranjais',
-    name: 'Thermas dos Laranjais',
-    city: 'Olímpia',
-    state: 'SP',
-    tier: 'pacote',
-    kind: 'Parque aquático',
-    claim:
-      'É o parque aquático mais visitado da América Latina no levantamento anual da TEA/AECOM. A água é termal: sai quente do subsolo, sem aquecimento artificial.',
-    bestFor:
-      'Família que quer piscina o dia inteiro sem depender do sol aparecer.',
-    days: '2 a 3 dias',
-    when: 'O ano todo. É o único parque aquático daqui que não perde a graça em julho.',
-    highlight: 'Água termal natural',
-    // CC BY-SA 4.0, publicada pela conta oficial do parque no Commons:
-    // crédito visível e, em PhotoCredits, link para a origem e a licença.
-    image: {
-      src: `${PARK_PHOTO_BASE}/thermas-laranjais.jpg`,
-      alt: 'Piscina de ondas do Thermas dos Laranjais, em Olímpia (SP), vista de drone',
-      credit: 'Foto: Thermas dos Laranjais / CC BY-SA 4.0',
-      source: 'https://commons.wikimedia.org/wiki/File:THERMAS_DOS_LARANJAIS_AGO_22_-_DRONE_(13).jpg',
-      license: {
-        name: 'CC BY-SA 4.0',
-        url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt',
-        author: 'Thermas dos Laranjais',
-      },
-    },
-    short: { tagline: 'Piscina de água quente o dia todo, faça sol ou não.', age: 'Todas', days: '2 a 3', when: 'O ano todo' },
-  },
-  {
     slug: 'beach-park',
     name: 'Beach Park',
     city: 'Aquiraz',
@@ -149,7 +120,7 @@ export const PARKS: Park[] = [
     tier: 'pacote',
     kind: 'Parque aquático',
     claim:
-      'Complexo aquático colado no litoral cearense, a meia hora de Fortaleza, com resorts dentro da própria estrutura.',
+      'Complexo aquático colado no litoral cearense, a meia hora de Fortaleza, com resorts dentro da própria estrutura. O grupo tem ainda o Arvorar, em Aquiraz: um parque de natureza com aviários, trilhas suspensas e casa na árvore.',
     bestFor:
       'Quem quer parque e praia na mesma viagem sem trocar de cidade nem pegar estrada.',
     days: '4 a 5 dias',
@@ -234,7 +205,7 @@ export const PARQUES_FAQ_ITEMS = [
   {
     question: 'A Anhangá é credenciada nos parques?',
     answer:
-      'Somos agente credenciado do Beto Carrero World e do Hopi Hari — o credenciamento é o que permite emitir ingresso oficial desses dois parques, com suporte direto. Nos parques aquáticos (Thermas dos Laranjais, Beach Park e Hot Park) não temos credenciamento: montamos a viagem completa com aéreo, hospedagem, transfer e ingresso, como fazemos para qualquer destino.',
+      'Somos agente credenciado do Beto Carrero World e do Hopi Hari — o credenciamento é o que permite emitir ingresso oficial desses dois parques, com suporte direto. Nos parques aquáticos (Beach Park e Hot Park) não temos credenciamento: montamos a viagem completa com aéreo, hospedagem, transfer e ingresso, como fazemos para qualquer destino. Em Aquiraz, dá para incluir o ingresso do Aqua Park, o parque aquático do Beach Park, e o do Arvorar, o parque de natureza do mesmo grupo.',
   },
   {
     question: 'Qual a melhor época para visitar parques no Brasil?',

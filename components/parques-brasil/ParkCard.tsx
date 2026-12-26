@@ -126,7 +126,7 @@ export const ParkCard: React.FC<ParkCardProps> = ({ park, matched, tilt, as = 'a
               onClick={() => openParquesContact(park, profile)}
               className="inline-flex min-h-[44px] items-center rounded-xl bg-anhanga-dark px-6 py-3 font-semibold text-white shadow-hard-yellow transition-transform duration-150 ease-out hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-anhanga-action"
             >
-              {/* Nome em sr-only: cinco botões "Pedir orçamento" idênticos seriam
+              {/* Nome em sr-only: quatro botões "Pedir orçamento" idênticos seriam
                   indistinguíveis para leitor de tela. */}
               Pedir orçamento<span className="sr-only"> do {park.name}</span>
             </button>
