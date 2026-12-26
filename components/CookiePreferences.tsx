@@ -54,7 +54,7 @@ export const CookiePreferences = ({ buttonClass }: { buttonClass: string }) => {
         />
         <Category
           title="Medição de audiência"
-          description="Mostra quais páginas são visitadas, para melhorarmos o site."
+          description="Mostra quais páginas são visitadas, para melhorarmos o site. Mesmo se você desligar, estatísticas da Cloudflare, uma delas com cookie, continuam ativas."
           control={(id) => (
             <input
               type="checkbox"
