@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setConsent } from '../lib/consent.ts';
+import { clearAnalyticsTrackingIdentifiers } from '../lib/marketing-tracking.ts';
 
 const trackingCookies = [
     ['JSON com click ID', JSON.stringify({ utm_source: 'google', fbclid: 'legacy-click-id' }), undefined],
@@ -110,6 +111,49 @@ for (const [format, trackingCookie, expectedCookie] of trackingCookies) test(`re
             ['document', originalDocument],
             ['window', originalWindow],
         ] as const) {
+            if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+            else Reflect.deleteProperty(globalThis, key);
+        }
+    }
+});
+
+test('recusar a medição apaga os identificadores do GA4 e preserva campanha e indicação', () => {
+    const keys = ['sessionStorage', 'document', 'window'] as const;
+    const originals = keys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+    const jar: Record<string, string> = {
+        tracking_data: encodeURIComponent(JSON.stringify({ ref: 'amigo', utm_source: 'google', cid: '1.2', sid: '3' })),
+        anhanga_ga_cid: '1.2',
+        _ga: 'GA1.1.1.2',
+        _ga_QDBT5PM4KP: 'GS1.1.3',
+        _fbp: 'fb.1.2.3',
+    };
+    const session: Record<string, string> = { anhanga_tracking_data: JSON.stringify({ gclid: 'click', cid: '1.2', sid: '3' }) };
+    const fixtures = {
+        sessionStorage: {
+            getItem: (key: string) => session[key] ?? null,
+            setItem: (key: string, value: string) => { session[key] = value; },
+            removeItem: (key: string) => { delete session[key]; },
+        },
+        document: {
+            get cookie() { return Object.entries(jar).map(([key, value]) => `${key}=${value}`).join('; '); },
+            set cookie(value: string) {
+                const [pair] = value.split(';');
+                const separator = pair.indexOf('=');
+                if (/Max-Age=0/i.test(value)) delete jar[pair.slice(0, separator)];
+                else jar[pair.slice(0, separator)] = pair.slice(separator + 1);
+            },
+        },
+        window: { location: { protocol: 'https:', hostname: 'www.anhanga.tur.br' } },
+    };
+    for (const key of keys) Object.defineProperty(globalThis, key, { configurable: true, value: fixtures[key] });
+
+    try {
+        clearAnalyticsTrackingIdentifiers();
+        assert.deepEqual(Object.keys(jar).sort(), ['_fbp', 'tracking_data']);
+        assert.deepEqual(JSON.parse(decodeURIComponent(jar.tracking_data)), { ref: 'amigo', utm_source: 'google' });
+        assert.deepEqual(JSON.parse(session.anhanga_tracking_data), { gclid: 'click' });
+    } finally {
+        for (const [key, descriptor] of originals) {
             if (descriptor) Object.defineProperty(globalThis, key, descriptor);
             else Reflect.deleteProperty(globalThis, key);
         }

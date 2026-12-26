@@ -58,6 +58,7 @@ const WEB_SERVER_COMMAND = process.env.PLAYWRIGHT_WEB_SERVER_COMMAND
   ?? `GOOGLE_REVIEWS_FIXTURE=tests/e2e/fixtures/google-reviews.json VITE_DEV_HOST=${PLAYWRIGHT_HOST} VITE_DEV_PORT=${PLAYWRIGHT_PORT} VITE_DEV_STRICT_PORT=true pnpm dev`;
 
 export const PLAYWRIGHT_TRACKING_RESOLVER_RULES = [
+  'MAP www.anhanga.tur.br ~NOTFOUND',
   'MAP analytics-collect.anhanga.tur.br ~NOTFOUND',
   'MAP mkt.anhanga.tur.br ~NOTFOUND',
   'MAP load.sst.anhanga.tur.br ~NOTFOUND',

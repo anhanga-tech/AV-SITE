@@ -207,19 +207,26 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     expect(value).toBe('essential');
   });
 
-  test('após recusar, recarregar não mostra o banner', async ({ page }) => {
+  test('após recusar, a página recarrega sem o banner', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Recusar' }).click();
-    await page.reload();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Recusar' }).click(),
+    ]);
     await expect(page.getByRole('dialog', { name: 'Preferências de cookies' })).not.toBeVisible();
   });
 
-  test('recusar não bloqueia GTM/analytics (legítimo interesse)', async ({ page }) => {
+  test('"Recusar" também desliga a medição e apaga o identificador analítico', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Recusar' }).click();
-
-    const hasDataLayer = await page.evaluate(() => Array.isArray(window.dataLayer));
-    expect(hasDataLayer).toBe(true);
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Recusar' }).click(),
+    ]);
+    // utm-tracking.js roda 1,5 s depois do load; o cid não pode voltar por ele.
+    await page.waitForFunction(() => sessionStorage.getItem('anhanga_tracking_data') !== null);
+    const cookies = await page.evaluate(() => document.cookie);
+    expect(cookies).toContain('anhanga_analytics_optout=1');
+    expect(cookies).not.toContain('anhanga_ga_cid=');
   });
 
   // --- Apresentação determinística (#1605) ---
@@ -366,7 +373,7 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     await page.keyboard.press('Enter');
     const modal = page.locator('#cookie-consent-banner:modal');
     await expect(modal).toBeVisible();
-    await modal.getByRole('button', { name: 'Recusar' }).press('Enter');
+    await modal.getByRole('button', { name: 'Voltar sem alterar' }).press('Enter');
     await expect(manage).toBeFocused();
   });
 
@@ -376,13 +383,17 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     const manage = page.getByRole('button', { name: 'Gerenciar cookies' });
     await manage.focus();
     await page.keyboard.press('Enter');
-    const accept = page.locator('#cookie-consent-banner:modal').getByRole('button', { name: 'Aceitar' });
+    const modal = page.locator('#cookie-consent-banner:modal');
+    const ads = modal.getByRole('checkbox', { name: 'Anúncios personalizados' });
+    const save = modal.getByRole('button', { name: 'Salvar escolhas' });
     const failed = page.waitForResponse((res) => res.url().endsWith('/api/consent') && res.status() === 503);
-    await accept.press('Enter');
+    await ads.check();
+    await save.press('Enter');
     await failed;
     await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), CHOICE_KEY)).toBeNull();
-    await expect(accept).toBeVisible();
-    await accept.press('Enter');
+    await expect(ads).not.toBeChecked();
+    await ads.check();
+    await save.press('Enter');
     await waitForRegisteredAdsConsent(page);
     await expect(manage).toBeFocused();
   });
@@ -513,9 +524,11 @@ test.describe('Cookie Consent Banner (CMP)', () => {
         });
       });
       await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
+      // Só os anúncios: "Recusar tudo" também apagaria o identificador analítico.
+      await page.getByRole('checkbox', { name: 'Anúncios personalizados' }).uncheck();
       await Promise.all([
         page.waitForEvent('framenavigated'),
-        page.getByRole('button', { name: 'Recusar' }).click(),
+        page.getByRole('button', { name: 'Salvar escolhas' }).click(),
       ]);
       expect(await readClick()).toBeUndefined();
       expect(await page.evaluate(() => document.cookie)).not.toMatch(/(?:^|; )_fb[cp]=|click-id/);
@@ -523,6 +536,137 @@ test.describe('Cookie Consent Banner (CMP)', () => {
       expect(snapshot).toEqual({ cookieHasClick: false, meta: false, pending: false, analytics: true });
     });
   }
+
+  // --- Medição de audiência (#1663, #1859) ---
+
+  const OPT_OUT = 'anhanga_analytics_optout=1';
+  const readCookies = (page: Page) => page.evaluate(() => document.cookie);
+
+  async function stubAnalyticsOptOut(page: Page): Promise<() => number> {
+    let calls = 0;
+    await page.route('**/api/analytics-opt-out', async (route) => {
+      calls += 1;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    return () => calls;
+  }
+
+  test('desligar só a medição no painel persiste, apaga os identificadores e mantém os anúncios', async ({ page }) => {
+    const serverCalls = await stubAnalyticsOptOut(page);
+    await page.goto('/?utm_source=google');
+    await page.getByRole('button', { name: 'Aceitar' }).click();
+    await waitForRegisteredAdsConsent(page);
+    await expect.poll(() => readCookies(page)).toContain('anhanga_ga_cid=');
+
+    await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
+    const panel = page.getByRole('dialog', { name: 'Preferências de cookies' });
+    await expect(panel.getByRole('checkbox', { name: 'Essenciais' })).toBeDisabled();
+    await expect(panel.getByRole('checkbox', { name: 'Anúncios personalizados' })).toBeChecked();
+    await panel.getByRole('checkbox', { name: 'Medição de audiência' }).uncheck();
+    await Promise.all([
+      page.waitForEvent('load'),
+      panel.getByRole('button', { name: 'Salvar escolhas' }).click(),
+    ]);
+
+    await expect.poll(serverCalls).toBeGreaterThan(0);
+    // utm-tracking.js roda 1,5 s depois do load; o cid não pode voltar por ele.
+    await page.waitForFunction(() => sessionStorage.getItem('anhanga_tracking_data') !== null);
+    const cookies = await readCookies(page);
+    expect(cookies).toContain(OPT_OUT);
+    expect(cookies).not.toContain('anhanga_ga_cid=');
+    expect(await page.evaluate((key) => localStorage.getItem(key), CHOICE_KEY)).toBe('marketing');
+
+    await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
+    await expect(panel.getByRole('checkbox', { name: 'Medição de audiência' })).not.toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: 'Anúncios personalizados' })).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect(panel).not.toBeVisible();
+    expect(await readCookies(page)).toContain(OPT_OUT);
+  });
+
+  test('primeira visita: "Recusar tudo" nas categorias desliga anúncios e medição', async ({ page }) => {
+    await stubAnalyticsOptOut(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Escolher por categoria' }).click();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Recusar tudo' }).click(),
+    ]);
+    await expect(page.getByRole('dialog', { name: 'Preferências de cookies' })).not.toBeVisible();
+    expect(await page.evaluate((key) => localStorage.getItem(key), CHOICE_KEY)).toBe('essential');
+    expect(await readCookies(page)).toContain(OPT_OUT);
+  });
+
+  test('voltar sem alterar na primeira visita retorna ao aviso, sem registrar escolha', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Escolher por categoria' }).click();
+    await expect(page.getByRole('form', { name: 'Categorias de cookies' })).toBeFocused();
+    await page.getByRole('button', { name: 'Voltar sem alterar' }).click();
+    await expect(page.getByRole('button', { name: 'Aceitar' })).toBeVisible();
+    expect(await page.evaluate((key) => localStorage.getItem(key), CHOICE_KEY)).toBeNull();
+    expect(await readCookies(page)).not.toContain(OPT_OUT);
+  });
+
+  test('em produção, o Traks carrega por padrão, para depois da recusa e volta se religado', async ({ page, baseURL }) => {
+    test.setTimeout(45000);
+    // O gate só injeta o coletor no host de produção: serve o app local sob esse host, sem
+    // que nenhuma requisição saia para a internet.
+    const origin = 'https://www.anhanga.tur.br';
+    await page.context().route(`${origin}/**`, async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.startsWith('/api/')) {
+        await route.fulfill({ status: 503 });
+        return;
+      }
+      try {
+        await route.fulfill({ response: await route.fetch({ url: `${baseURL}${url.pathname}${url.search}` }) });
+      } catch {
+        // O reload que o painel dispara cancela os pedidos em andamento do documento anterior.
+      }
+    });
+    await stubAnalyticsOptOut(page);
+    let traksLoads = 0;
+    await page.context().route('https://analytics-collect.anhanga.tur.br/**', async (route) => {
+      traksLoads += 1;
+      await route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
+    });
+    const panel = page.getByRole('dialog', { name: 'Preferências de cookies' });
+    const measurement = panel.getByRole('checkbox', { name: 'Medição de audiência' });
+    const save = async () => {
+      await Promise.all([
+        page.waitForEvent('load'),
+        panel.getByRole('button', { name: 'Salvar escolhas' }).click(),
+      ]);
+    };
+
+    await page.goto(`${origin}/`);
+    await expect.poll(() => traksLoads).toBe(1);
+    const otherTab = await page.context().newPage();
+    await otherTab.goto(`${origin}/`);
+    await expect.poll(() => traksLoads).toBe(2);
+    await page.getByRole('button', { name: 'Escolher por categoria' }).click();
+    await measurement.uncheck();
+    await save();
+    await page.goto(`${origin}/sobre/`);
+    await expect(page.getByRole('button', { name: 'Gerenciar cookies' })).toBeVisible();
+    expect(traksLoads).toBe(2);
+
+    // A outra aba ainda tem o coletor: o próximo link interno precisa abrir um documento novo.
+    await otherTab.getByRole('button', { name: 'Recusar', exact: true }).click();
+    await expect(otherTab.locator('script[src*="analytics-collect"]')).toHaveCount(1);
+    await Promise.all([
+      otherTab.waitForEvent('load'),
+      otherTab.locator('footer a[href^="/sobre"]').first().click(),
+    ]);
+    await expect(otherTab.locator('script[src*="analytics-collect"]')).toHaveCount(0);
+    expect(traksLoads).toBe(2);
+
+    await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
+    await measurement.check();
+    await save();
+    await expect.poll(() => traksLoads).toBe(3);
+    expect(await readCookies(page)).not.toContain('anhanga_analytics_optout');
+  });
 
   // --- Ponte de consentimento com o Zaraz ---
 

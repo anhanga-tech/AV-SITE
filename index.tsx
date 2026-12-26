@@ -5,7 +5,7 @@ import './src/index.css';
 import App from './App';
 import { isNotFoundPrerenderMarker, shouldHydratePrerenderedRoute } from './lib/hydration';
 import { initClientErrorTracking } from './lib/sentry-client';
-import { installTraksWhatsAppClickListener } from './utils/traks';
+import { installOptedOutNavigation, installTraksWhatsAppClickListener } from './utils/traks';
 import { handleStaleChunkPreloadError } from './lib/stale-chunk-recovery';
 import { preloadBlogPostMdxForUrl } from './lib/blog-mdx';
 
@@ -19,6 +19,7 @@ window.addEventListener('vite:preloadError', (event: Event & { payload?: unknown
 
 initClientErrorTracking();
 installTraksWhatsAppClickListener();
+installOptedOutNavigation();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

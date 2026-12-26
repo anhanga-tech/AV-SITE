@@ -9,7 +9,7 @@ import path from 'node:path';
   1. /orlando/: a 420px ou menos a .nav-links cabia numa linha com a fonte de fallback
      e quebrava em duas com a Space Mono, empurrando o hero 44px (~0,12 de CLS).
   2. Banner de cookies: o parágrafo ganhava uma linha com a Poppins entre 390 e 640px.
-  As reservas abaixo são o contrato; mudar a copy do banner exige rever a de 4 linhas.
+  As reservas abaixo são o contrato; mudar a copy do banner exige medir as linhas de novo.
 */
 
 const root = process.cwd();
@@ -25,9 +25,9 @@ test('/orlando/ reserva as duas linhas da nav no mobile estreito', () => {
   assert.match(navRule[1], /min-height:\s*88px/);
 });
 
-test('parágrafo do banner de cookies reserva as linhas do mobile (5 abaixo de 360px, 4 até o sm)', () => {
+test('parágrafo do banner de cookies reserva as linhas do mobile', () => {
   const source = read('components/CookieConsentBanner.tsx');
 
-  // 5 linhas abaixo de 360px: ali o Poppins Fallback (#1972) quebra numa linha a mais.
-  assert.match(source, /<p className="min-h-\[5lh\] min-\[360px\]:min-h-\[4lh\] sm:min-h-0 /);
+  // Medido com a copy de 26/12/2026: 8 linhas até 379px, 7 até 429px e 6 até o sm.
+  assert.match(source, /<p className="min-h-\[8lh\] min-\[380px\]:min-h-\[7lh\] min-\[430px\]:min-h-\[6lh\] sm:min-h-0 /);
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ANALYTICS_OPT_OUT_COOKIE } from '../lib/analytics-opt-out.ts';
 
 const indexHtmlPath = path.resolve(process.cwd(), 'index.html');
 const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
@@ -416,4 +417,11 @@ test('Traks só injeta o coletor em host de produção (prévias *.pages.dev fic
   assert.equal(injects('dev-x.av-site-8ex.pages.dev'), false);
   assert.equal(injects('localhost'), false);
   assert.equal(injects('anhanga.tur.br.evil.com'), false);
+});
+
+test('os scripts estáticos leem o mesmo cookie de recusa que lib/analytics-opt-out.ts grava', () => {
+  // index.html e utm-tracking.js não importam módulos: renomear o cookie só na lib religaria
+  // o Traks e o client id de quem recusou, sem erro nenhum.
+  assert.ok(indexHtml.includes(`${ANALYTICS_OPT_OUT_COOKIE}=1(?:;|$)`));
+  assert.ok(utmTrackingScript.includes(`${ANALYTICS_OPT_OUT_COOKIE}=1(?:;|$)`));
 });

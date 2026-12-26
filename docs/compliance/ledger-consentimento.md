@@ -49,7 +49,8 @@ id, subjectKey, purpose, action, noticeVersion, origin, occurredAt, recordedAt
 | Odoo `x_lgpd_consent` | `writePartnerConsent(id, false)` quando o e-mail já tem parceiro. Não cria contato vazio. O write normal do formulário não consegue apagar `true` (`PROTECTED_SCALAR_FIELDS`) |
 | Odoo, identificadores de campanha | Envios futuros saem sem UTM/click ID. Descrições já gravadas não são reescritas |
 | Meta/TikTok via Zaraz | A purpose deixa de ser concedida, então as chamadas de marketing param |
-| GA4, Traks, Web Analytics, Sentry | Não são desligados. São legítimo interesse; a oposição continua manual (#1663 para o opt-out durável) |
+| GA4 e Traks | Não dependem deste ledger. São legítimo interesse, com oposição própria: "Recusar" no aviso ou o painel de cookies (`docs/ops/analytics-opt-out.md`) |
+| Web Analytics e Sentry | Não são desligados. São legítimo interesse; a oposição é por e-mail |
 | Customer Match / Mautic | Inativos. Nada a propagar |
 
 A resposta de `POST /api/consent` não inclui se o Odoo sincronizou nem se o e-mail existe. Isso fica só no log (`CONSENT`, campo `sync`: `recorded` ou `pending`).
