@@ -13,6 +13,8 @@ import {
   markConsentRegistered,
   setConsent,
 } from './consent';
+import { hasAnalyticsOptOut, persistAnalyticsOptOut, writeAnalyticsOptOut } from './analytics-opt-out';
+import { clearAnalyticsTrackingIdentifiers } from './marketing-tracking';
 import { registerAdsConsent } from './consent-registration';
 import { clearPendingRevocation, resendPendingRevocation, revokeAdsConsent } from './pending-revocation';
 
@@ -40,6 +42,8 @@ let resetRequested = false;
 // fecham o banner. Sem ela, a leitura de volta continuaria `null` e o overlay fixo ficaria
 // impossível de dispensar exatamente para quem não consegue persistir a escolha.
 let dismissed = false;
+// Categorias abertas a partir do banner de primeira visita. Pelo rodapé, `resetRequested` basta.
+let customizing = false;
 const storeListeners = new Set<() => void>();
 
 const notifyStore = (): void => {
@@ -87,20 +91,42 @@ export const getBannerVisibility = (): boolean => {
 export const getManualBannerVisibility = (): boolean => resetRequested;
 export const getServerBannerVisibility = (): boolean => true;
 
+/** Painel por categoria, em vez do aviso com Recusar/Aceitar. */
+export const getPreferencesVisibility = (): boolean => resetRequested || customizing;
+
+export const openPreferences = (): void => {
+  customizing = true;
+  notifyStore();
+};
+
 let consentEpoch = 0;
 // Aceite desta aba ainda sem resposta. Não dá para usar a escolha do localStorage: ela
 // sobrevive a um aceite abandonado no meio e bloquearia o reenvio da recusa para sempre.
 let grantInFlight = false;
+// O Traks já carregado não descarrega: ligar ou desligar a medição só vale num documento novo.
+let analyticsReloadPending = false;
+
+const closeBanner = (): void => {
+  dismissed = true;
+  resetRequested = false;
+  customizing = false;
+  notifyStore();
+};
+
+const reloadIfAnalyticsChanged = (): void => {
+  if (!analyticsReloadPending) return;
+  analyticsReloadPending = false;
+  window.location.reload();
+};
 
 const handleChoice = (choice: ConsentChoice): void => {
   const epoch = ++consentEpoch;
   const openedManually = resetRequested;
+  const hadMarketing = getConsent() === 'marketing';
   const occurredAt = new Date().toISOString();
   const subjectKey = getOrCreateConsentSubject();
   setConsent(choice);
-  dismissed = true;
-  resetRequested = false;
-  notifyStore();
+  closeBanner();
 
   grantInFlight = choice === 'marketing';
   if (choice === 'marketing') {
@@ -116,24 +142,68 @@ const handleChoice = (choice: ConsentChoice): void => {
           if (openedManually) resetRequested = true;
           dismissed = false;
           notifyStore();
+          // Sem recarregar aqui: o painel reaberto se perderia. O próximo fechamento recarrega.
+          return;
         }
+        reloadIfAnalyticsChanged();
         return;
       }
       // Outra aba recusou enquanto este aceite corria: a escolha mais nova vale, e a
       // pendência dela precisa continuar guardada.
-      if (getConsent() !== 'marketing') return;
-      markConsentRegistered(receipt);
-      clearPendingRevocation();
+      if (getConsent() === 'marketing') {
+        markConsentRegistered(receipt);
+        clearPendingRevocation();
+      }
+      reloadIfAnalyticsChanged();
     });
     return;
   }
 
   revokeAdsConsent({ subjectKey, occurredAt });
+  // Revogar um aceite já recarrega (index.html), depois de avisar o Zaraz. Recarregar aqui
+  // atropelaria esse aviso.
+  if (!hadMarketing) reloadIfAnalyticsChanged();
 };
 
 export const acceptConsent = (): void => handleChoice('marketing');
 
 export const declineConsent = (): void => handleChoice('essential');
+
+const setAnalyticsAllowed = (allowed: boolean): void => {
+  if (allowed === !hasAnalyticsOptOut()) return;
+  writeAnalyticsOptOut(!allowed);
+  if (!allowed) clearAnalyticsTrackingIdentifiers();
+  analyticsReloadPending = true;
+};
+
+export const savePreferences = ({ ads, analytics }: { ads: boolean; analytics: boolean }): void => {
+  // Antes da escolha de anúncios: revogá-la pode recarregar a página na hora.
+  setAnalyticsAllowed(analytics);
+  const adsUnchanged = ads ? hasRegisteredAdsConsent() : getConsent() === 'essential';
+  if (!adsUnchanged) {
+    handleChoice(ads ? 'marketing' : 'essential');
+    return;
+  }
+  closePreferences();
+};
+
+/** Fecha sem mudar a escolha. Quem ainda não decidiu volta ao aviso de primeira visita. */
+export const closePreferences = (): void => {
+  const decided = getConsent() === 'essential' || hasRegisteredAdsConsent();
+  if (decided) {
+    closeBanner();
+  } else {
+    resetRequested = false;
+    customizing = false;
+    notifyStore();
+  }
+  reloadIfAnalyticsChanged();
+};
+
+/** Renova a recusa da medição a cada visita (ver persistAnalyticsOptOut). */
+export const renewAnalyticsOptOut = (): void => {
+  void persistAnalyticsOptOut();
+};
 
 /**
  * Não reenvia por cima de um aceite em andamento: o servidor troca um `occurredAt` no
@@ -152,6 +222,7 @@ export const drainPreHydrationChoice = (): void => {
   if (typeof handoff !== 'function') return;
   const choice = handoff();
   if (choice === 'marketing' || choice === 'essential') handleChoice(choice);
+  else if (choice === 'customize') openPreferences();
 };
 
 // Apenas para testes (tests/cookie-banner-prehydration.test.ts): o estado de visibilidade é de
@@ -159,6 +230,8 @@ export const drainPreHydrationChoice = (): void => {
 export function _resetBannerVisibilityStateForTests(): void {
   resetRequested = false;
   dismissed = false;
+  customizing = false;
+  analyticsReloadPending = false;
   grantInFlight = false;
   consentEpoch += 1;
 }

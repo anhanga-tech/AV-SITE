@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { isSafeTrackingValue } from './piiRedaction';
+import { hasAnalyticsOptOut } from '../lib/analytics-opt-out';
 import { hasRegisteredAdsConsent } from '../lib/consent';
 import {
     isSearchEngineHost,
@@ -347,10 +348,17 @@ function mergeUrlTrackingData(trackingData: TrackingData, urlParams: URLSearchPa
 }
 
 function mergeAnalyticsTrackingData(trackingData: TrackingData): { cid: string | null; sid: string | null } {
-    const cid = getGA4ClientId();
+    const optedOut = hasAnalyticsOptOut();
+    if (optedOut) {
+        // Podem ter voltado do cookie ou do sessionStorage nas etapas anteriores.
+        delete trackingData.cid;
+        delete trackingData.sid;
+    }
+
+    const cid = optedOut ? null : getGA4ClientId();
     if (cid) trackingData.cid = cid;
 
-    const sid = getGA4SessionId();
+    const sid = optedOut ? null : getGA4SessionId();
     if (sid) trackingData.sid = sid;
 
     if (!hasRegisteredAdsConsent()) return { cid, sid };

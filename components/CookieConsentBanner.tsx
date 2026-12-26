@@ -1,14 +1,19 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ADS_NOTICE_TEXT } from '@/lib/consent-notices';
 import { registerConsentBannerListener } from '@/lib/consent';
+import { CookiePreferences } from './CookiePreferences';
 import {
   acceptConsent,
+  closePreferences,
   declineConsent,
   drainPreHydrationChoice,
   getBannerVisibility,
   getManualBannerVisibility,
+  getPreferencesVisibility,
   getServerBannerVisibility,
+  openPreferences,
   releasePrepaintGate,
+  renewAnalyticsOptOut,
   resendUnconfirmedRefusal,
   subscribeToBannerVisibility,
 } from '@/lib/cookie-banner-visibility';
@@ -21,6 +26,7 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
     manualOnly ? getManualBannerVisibility : getBannerVisibility,
     manualOnly ? () => false : getServerBannerVisibility
   );
+  const showPreferences = useSyncExternalStore(subscribeToBannerVisibility, getPreferencesVisibility, () => false);
   const bannerRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -38,6 +44,7 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
 
   // Depois do drain acima: um aceite recém-drenado impede o reenvio da recusa antiga.
   useEffect(() => {
+    renewAnalyticsOptOut();
     resendUnconfirmedRefusal();
     window.addEventListener('online', resendUnconfirmedRefusal);
     return () => window.removeEventListener('online', resendUnconfirmedRefusal);
@@ -96,12 +103,16 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
       open
       aria-label="Preferências de cookies"
       aria-describedby="cookie-description"
-      onCancel={(event) => event.preventDefault()}
+      onCancel={(event) => {
+        // No aviso, Esc não vale como escolha. No painel, só fecha sem alterar.
+        event.preventDefault();
+        if (showPreferences) closePreferences();
+      }}
       className="fixed inset-x-0 top-auto bottom-0 z-[10000] mx-auto my-0 max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-white/15 bg-anhanga-dark p-0 text-white shadow-2xl backdrop:bg-black/65 sm:bottom-6 sm:rounded-3xl"
     >
       <div className="p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-7">
         <h2 className="mb-2 text-xl font-semibold">Sua privacidade, sua escolha</h2>
-        <p className="min-h-[5lh] min-[360px]:min-h-[4lh] sm:min-h-0 whitespace-pre-line text-sm leading-relaxed text-zinc-200" id="cookie-description">
+        <p className="min-h-[8lh] min-[380px]:min-h-[7lh] min-[430px]:min-h-[6lh] sm:min-h-0 whitespace-pre-line text-sm leading-relaxed text-zinc-200" id="cookie-description">
           {ADS_NOTICE_TEXT}{' '}Saiba mais na{' '}
           <a
             href="/politica-privacidade/#cookies"
@@ -114,24 +125,36 @@ const CookieConsentBanner = ({ manualOnly = false }: { manualOnly?: boolean }) =
           </a>
           .
         </p>
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={declineConsent}
-            data-consent-choice="essential"
-            className={choiceClass}
-          >
-            Recusar
-          </button>
-          <button
-            type="button"
-            onClick={acceptConsent}
-            data-consent-choice="marketing"
-            className={choiceClass}
-          >
-            Aceitar
-          </button>
-        </div>
+        {showPreferences ? <CookiePreferences buttonClass={choiceClass} /> : (
+          <>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={declineConsent}
+                data-consent-choice="essential"
+                className={choiceClass}
+              >
+                Recusar
+              </button>
+              <button
+                type="button"
+                onClick={acceptConsent}
+                data-consent-choice="marketing"
+                className={choiceClass}
+              >
+                Aceitar
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={openPreferences}
+              data-consent-choice="customize"
+              className="mt-2 min-h-11 w-full text-sm underline underline-offset-2 hover:text-anhanga-yellow"
+            >
+              Escolher por categoria
+            </button>
+          </>
+        )}
       </div>
     </dialog>
   );

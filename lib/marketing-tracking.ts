@@ -15,11 +15,21 @@ const MARKETING_TRACKING_KEYS = new Set([
   'fbp',
 ]);
 
+// Client id e sessão do GA4 (utils/whatsapp.ts e public/utm-tracking.js).
+const ANALYTICS_TRACKING_KEYS = new Set(['cid', 'sid']);
+const ANALYTICS_COOKIES = ['anhanga_ga_cid', '_ga', '_ga_QDBT5PM4KP'];
+
 const TRACKING_COOKIE = 'tracking_data';
 const TRACKING_COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
 
+type KeyMatcher = (key: string) => boolean;
+
 function isMarketingTrackingKey(key: string): boolean {
   return MARKETING_TRACKING_KEYS.has(key) || key.startsWith('hsa_');
+}
+
+function isAnalyticsTrackingKey(key: string): boolean {
+  return ANALYTICS_TRACKING_KEYS.has(key);
 }
 
 function removeCookie(name: string): void {
@@ -82,7 +92,7 @@ function stripMarketingParamsFromUrl(): void {
   }
 }
 
-function stripStoredMarketingFields(): void {
+function stripStoredFields(shouldStrip: KeyMatcher): void {
   try {
     const stored = sessionStorage.getItem('anhanga_tracking_data');
     if (!stored) return;
@@ -96,7 +106,7 @@ function stripStoredMarketingFields(): void {
     const tracking = parsed as Record<string, unknown>;
     let changed = false;
     for (const key of Object.keys(tracking)) {
-      if (!isMarketingTrackingKey(key)) continue;
+      if (!shouldStrip(key)) continue;
       delete tracking[key];
       changed = true;
     }
@@ -143,8 +153,8 @@ function parseTrackingCookie(rawValue: string): Record<string, unknown> | null {
   return fields;
 }
 
-/** Strips marketing fields from the shared cookie; `ref`, cid and sid do not depend on ads consent. */
-function stripTrackingCookieMarketingFields(): void {
+/** Strips only the matched fields from the shared cookie; `ref` depends on neither choice. */
+function stripTrackingCookieFields(shouldStrip: KeyMatcher): void {
   if (typeof document === 'undefined') return;
 
   try {
@@ -155,13 +165,13 @@ function stripTrackingCookieMarketingFields(): void {
     if (!rawValues.length) return;
 
     const parsedValues = rawValues.map(parseTrackingCookie);
-    const needsCleanup = parsedValues.some((fields) => !fields || Object.keys(fields).some(isMarketingTrackingKey));
+    const needsCleanup = parsedValues.some((fields) => !fields || Object.keys(fields).some(shouldStrip));
     if (!needsCleanup) return;
 
     // Browsers list the most specific cookie first; it wins over domain-wide duplicates.
     const remaining = Object.fromEntries(
       parsedValues.reverse().flatMap((fields) => Object.entries(fields ?? {}))
-        .filter(([key]) => !isMarketingTrackingKey(key)),
+        .filter(([key]) => !shouldStrip(key)),
     );
     removeCookie(TRACKING_COOKIE);
     if (!Object.keys(remaining).length) return;
@@ -176,10 +186,17 @@ function stripTrackingCookieMarketingFields(): void {
 
 /** Removes UTMs and ad identifiers while retaining analytics IDs and the referral code. */
 export function clearMarketingTrackingIdentifiers(): void {
-  stripStoredMarketingFields();
-  stripTrackingCookieMarketingFields();
+  stripStoredFields(isMarketingTrackingKey);
+  stripTrackingCookieFields(isMarketingTrackingKey);
   removeCookie('_fbp');
   removeCookie('_fbc');
   stripMarketingParamsFromUrl();
   if (typeof window !== 'undefined') delete window.__anhangaPendingAttribution;
+}
+
+/** Removes the GA4 client and session ids after the visitor opts out of audience measurement. */
+export function clearAnalyticsTrackingIdentifiers(): void {
+  stripStoredFields(isAnalyticsTrackingKey);
+  stripTrackingCookieFields(isAnalyticsTrackingKey);
+  ANALYTICS_COOKIES.forEach(removeCookie);
 }

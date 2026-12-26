@@ -28,6 +28,7 @@ const DEV_API_ROUTES: Record<string, () => Promise<{ default: ApiHandler }>> = {
   '/api/submit-nps': () => import('./api/submit-nps.ts'),
   '/api/submit-contact': () => import('./api/submit-contact.ts'),
   '/api/submit-quiz': () => import('./api/submit-quiz.ts'),
+  '/api/analytics-opt-out': () => import('./api/analytics-opt-out.ts'),
   '/api/consent': () => import('./api/consent.ts'),
   '/api/create-offer-link': () => import('./api/create-offer-link.ts'),
   '/api/offer-link-stats': () => import('./api/offer-link-stats.ts'),

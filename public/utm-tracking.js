@@ -16,7 +16,13 @@
     // quando não existe nenhum, em vez de depender de um script do Google que
     // não roda mais.
     function getGACid(callback) {
+        if (hasAnalyticsOptOut()) return;
         callback(getCookieCid() || getOrCreateOwnCid());
+    }
+
+    // Mesmo cookie de lib/analytics-opt-out.ts; este arquivo estático não importa módulos.
+    function hasAnalyticsOptOut() {
+        return /(?:^|;\s*)anhanga_analytics_optout=1(?:;|$)/.test(document.cookie);
     }
 
     function getCookieCid() {

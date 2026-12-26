@@ -101,6 +101,8 @@
           : null;
         if (!target) return;
         pendingChoice = target.getAttribute('data-consent-choice');
+        // Abrir as categorias não é uma escolha: o banner continua na tela.
+        if (pendingChoice === 'customize') return;
         document.documentElement.setAttribute('data-cookie-consent', 'set');
         // Zera junto com o gate: a reserva de altura mais abaixo já preencheu
         // --cookie-banner-h, e mantê-la até a hidratação deixaria uma faixa vazia do tamanho
@@ -193,6 +195,9 @@
       if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === '0.0.0.0' || h.endsWith('.local') || h.endsWith('.test')) return;
       if (h !== 'anhanga.tur.br' && !h.endsWith('.anhanga.tur.br')) return;
       var injectTraks = function () {
+        // Recusa da medição de audiência (lib/analytics-opt-out.ts). Lida na hora de
+        // injetar: sem o coletor, os eventos ficam na fila do stub e nunca saem.
+        if (/(?:^|;\s*)anhanga_analytics_optout=1(?:;|$)/.test(document.cookie)) return;
         var script = document.createElement('script');
         // async = false (não .defer, que scripts criados via createElement ignoram)
         // dá execução em ordem, mas sozinho não replica a garantia de defer de
