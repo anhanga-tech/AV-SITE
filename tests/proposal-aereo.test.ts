@@ -249,3 +249,15 @@ test('times without an offset are accepted; with offsets, arrival must still fol
     assert.ok(proposalContentSchema.safeParse({ ...base, flights: [{ ...flight, departure: '2026-12-10T10:00', arrival: '2026-12-10T09:30' }] }).success);
     assert.ok(!proposalContentSchema.safeParse({ ...base, flights: [{ ...flight, departure: '2026-12-10T10:00:00-03:00', arrival: '2026-12-10T09:30:00-03:00' }] }).success);
 });
+
+test('the payment terms the bot sends reach the page; without them there is no line (#2064)', async (t) => {
+    const { deps } = setup(t);
+    const pageFor = async (body: Record<string, unknown>) => {
+        const { data } = await (await handleCreateProposal(create(body), deps)).json();
+        return (await handleProposalRequest(openPage(data.url), data.id, deps)).text();
+    };
+
+    const withTerms = await pageFor({ ...AEREO_BODY, payment: 'Pix ou cartão em até 10x sem juros' });
+    assert.equal(withTerms.match(/<p class="price-pay">Pix ou cartão em até 10x sem juros<\/p>/g)?.length, 2);
+    assert.ok(!(await pageFor(AEREO_BODY)).includes('class="price-pay"'));
+});

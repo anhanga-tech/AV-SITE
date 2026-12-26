@@ -90,7 +90,7 @@ function list(values: string[] | null | undefined): string[] {
     return (values ?? []).map((value) => clean(value)).filter((value): value is string => value !== undefined);
 }
 
-export function fromInfotravelNormalized(input: unknown, options: { firstName?: string } = {}): ProposalContent {
+export function fromInfotravelNormalized(input: unknown, options: { firstName?: string; payment?: string } = {}): ProposalContent {
     const source = normalizedSchema.parse(input);
     const { hotel, quarto } = source;
     // A hotel without its room (or the reverse) would drop the stay from the
@@ -144,6 +144,6 @@ export function fromInfotravelNormalized(input: unknown, options: { firstName?: 
             date: extra.data ? calendarDay(extra.data) : undefined,
             description: cleanDescription(extra.descricao),
         })),
-        total: { amount: source.total.amount, currency: source.total.currency },
+        total: { amount: source.total.amount, currency: source.total.currency, payment: options.payment },
     });
 }

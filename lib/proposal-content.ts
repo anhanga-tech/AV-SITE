@@ -4,7 +4,8 @@
  *
  * The schema is an allowlist, so the epic's rules hold by construction:
  * - D2: only the total. There is no field for a per-item price, so neither
- *   an item value nor the commission it would reveal can be stored;
+ *   an item value nor the commission it would reveal can be stored. The value
+ *   per person (#2064) is the total divided on the page, never stored;
  * - D6: only the first name (`firstName` keeps the first word);
  * - no operator internals: no booking id, agent, CNPJ or the operator's
  *   payment terms (the page shows the Anhangá's own conditions). The local
@@ -44,6 +45,9 @@ export function isAllowedProposalPhoto(value: string): boolean {
 }
 
 const photoUrl = z.string().max(500).refine(isAllowedProposalPhoto);
+
+/** One short line, e.g. "Pix ou cartão em até 10x sem juros". */
+export const paymentTerms = text(120).refine((terms) => !/\p{Cc}/u.test(terms), { message: 'payment terms must be a single line' });
 
 export const proposalContentSchema = z.strictObject({
     // First word only (D6), whatever the caller sends.
@@ -112,6 +116,9 @@ export const proposalContentSchema = z.strictObject({
         }).optional(),
         // Shown with the price: e.g. that an air fare is only final when booked.
         note: text(300).optional(),
+        // The Anhangá's own payment terms for this proposal, as the bot sent
+        // them (#2064). Never the operator's (D7), never computed here.
+        payment: paymentTerms.optional(),
     }),
     // "Bom saber": the Anhangá's own remarks, never the operator's terms (D7).
     // Up to 8 of the quotation's remarks plus the local-time, exchange and total notes.

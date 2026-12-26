@@ -87,7 +87,9 @@ a:focus-visible,summary:focus-visible,.gallery:focus-visible{outline:3px solid #
 .price .label{color:var(--deep-accent)}
 .amount{overflow-wrap:anywhere;margin:6px 0 2px;font-size:clamp(2.25rem,10vw,3rem);font-weight:900;line-height:1.05;letter-spacing:-.02em;color:#fff}
 .amount-alt{margin:0 0 4px;font-size:1.125rem;font-weight:700;color:#fff}
+.price-each{margin:6px 0 0;font-weight:700;color:#fff}
 .price-for{margin:6px 0 20px;color:var(--deep-muted)}
+.price-pay{overflow-wrap:anywhere;margin:-12px 0 20px;font-weight:700;color:#fff}
 .cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:14px 18px;border-radius:16px;font-weight:700;font-size:1rem;line-height:1.3;text-align:center;text-wrap:balance;color:#0f172a;text-decoration:none;background:#FFD600;box-shadow:4px 4px 0 0 #7dd3fc;transition:transform .15s var(--ease),box-shadow .15s var(--ease),background-color .15s}
 .cta:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 0 #7dd3fc;background:#E5C000}
 .cta:active{transform:translate(4px,4px);box-shadow:none}

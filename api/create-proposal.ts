@@ -29,7 +29,7 @@ import { createProposalPreviewSignature, getProposalPreviewSecret, PROPOSAL_PREV
 import { parseAllowedRedirectUrl } from '../lib/proposal-redirect';
 import { InfotravelNormalizeError, normalizeInfotravelQuotation } from '../lib/infotravel-normalize';
 import { buildProposalSentNote, postProposalNote, type ProposalOdooNotesDeps } from '../lib/proposal-odoo-notes';
-import type { ProposalContent } from '../lib/proposal-content';
+import { paymentTerms, type ProposalContent } from '../lib/proposal-content';
 import { fromInfotravelNormalized } from '../lib/proposal-infotravel';
 import { fromAereoQuotation } from '../lib/proposal-aereo';
 import { fetchInfotravelQuotation, InfotravelError, type InfotravelDeps } from '../services/infotravel';
@@ -55,6 +55,9 @@ const leadId = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 // The customer's name comes from the bot only. The page keeps just the first word (D6).
 const firstName = z.string().trim().min(1).max(300).optional();
 
+// The Anhangá's payment terms for this proposal, shown with the price (#2064).
+const payment = paymentTerms.optional();
+
 const commonFields = {
     redirectUrl: z.string().min(1).max(4096),
     leadId,
@@ -69,12 +72,14 @@ const BodySchema = z.discriminatedUnion('type', [
         ...commonFields,
         // The quotation's contact is the agent, not the customer.
         firstName,
+        payment,
     }),
     z.strictObject({
         type: z.literal('aereo'),
         leadId,
         validityDays: z.number().int().min(1).max(AEREO_VALIDITY_DAYS).optional(),
         firstName,
+        payment,
         // 1-based, as the skill numbers them; required when there are several.
         option: z.number().int().min(1).max(10).optional(),
         // Shape checked by lib/proposal-aereo.ts, which keeps only what the page shows.
@@ -93,7 +98,7 @@ function arePagesEnabled(): boolean {
 /** The Infotravel quotation as page content, or why it falls back to the redirect. */
 async function buildInfotravelContent(
     link: string,
-    firstName: string | undefined,
+    page: { firstName?: string; payment?: string },
     deps: InfotravelDeps,
 ): Promise<{ content: ProposalContent; quotationExpiresAt?: number } | { fallbackReason: FallbackReason }> {
     if (!arePagesEnabled()) return { fallbackReason: 'pages_disabled' };
@@ -102,7 +107,7 @@ async function buildInfotravelContent(
         const normalized = normalizeInfotravelQuotation(quotation);
         const expiration = typeof normalized.validade === 'string' ? Date.parse(normalized.validade) : Number.NaN;
         return {
-            content: fromInfotravelNormalized(normalized, { firstName }),
+            content: fromInfotravelNormalized(normalized, page),
             quotationExpiresAt: Number.isNaN(expiration) ? undefined : expiration,
         };
     } catch (error) {
@@ -185,7 +190,7 @@ async function planOperatorProposal(
     }
 
     // The link as the bot sent it is what the operator's own page sends as `clientUrl`.
-    const built = body.type === 'infotravel' ? await buildInfotravelContent(body.redirectUrl, body.firstName, deps.infotravel ?? {}) : null;
+    const built = body.type === 'infotravel' ? await buildInfotravelContent(body.redirectUrl, { firstName: body.firstName, payment: body.payment }, deps.infotravel ?? {}) : null;
     // Measured after the operator calls, on the clock saveProposal uses: the
     // page never says "válida até" past the operator's own quotation deadline.
     const now = (deps.now ?? Date.now)();
@@ -212,7 +217,7 @@ function planAereoProposal(body: Extract<CreateProposalBody, { type: 'aereo' }>,
         logger.warn('CREATE_PROPOSAL', { requestId, stage: 'pages_disabled' });
         return fail(requestId, 503, 'PAGES_DISABLED', 'Páginas de proposta desligadas.');
     }
-    const mapped = fromAereoQuotation(body.quotation, { option: body.option, firstName: body.firstName });
+    const mapped = fromAereoQuotation(body.quotation, { option: body.option, firstName: body.firstName, payment: body.payment });
     if ('error' in mapped) {
         // The reason only: the quotation holds prices and the commission.
         logger.warn('CREATE_PROPOSAL', { requestId, stage: 'aereo_invalid', reason: mapped.error });

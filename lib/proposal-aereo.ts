@@ -140,7 +140,7 @@ const plain = (value: string) => value.replace(/\*\*(.+?)\*\*/g, '$1').trim();
  */
 export function fromAereoQuotation(
     input: unknown,
-    options: { option?: number; firstName?: string },
+    options: { option?: number; firstName?: string; payment?: string },
 ): { content: ProposalContent } | { error: AereoQuotationError } {
     const parsed = quotationSchema.safeParse(input);
     if (!parsed.success) return { error: 'invalid_quotation' };
@@ -202,6 +202,7 @@ export function fromAereoQuotation(
             currency: 'BRL',
             ...(usd ? { usd: { amount: usd.amount, primary: shown[0] === 'USD' } } : {}),
             note: AEREO_PRICE_NOTE,
+            payment: options.payment,
         },
         notes,
     });
