@@ -128,8 +128,9 @@ test('religar a medição cancela a renovação da recusa ainda em curso', async
 test('recusa feita em outra aba tira os identificadores do cache e do sessionStorage desta', () => {
   assert.ok(getTrackingDataObject()?.cid);
   // A outra aba grava a recusa e limpa os cookies; o sessionStorage e o cache são desta.
-  document.cookie = 'anhanga_ga_cid=; Max-Age=0; Path=/';
-  document.cookie = 'tracking_data=; Max-Age=0; Path=/';
+  // Data no passado, e não Max-Age=0: o happy-dom ainda mostra o cookie no mesmo milissegundo.
+  document.cookie = 'anhanga_ga_cid=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/';
+  document.cookie = 'tracking_data=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/';
   writeAnalyticsOptOut(true);
 
   assert.equal(getTrackingDataObject()?.cid, undefined);
