@@ -1,6 +1,6 @@
 # Recusa da medição de audiência
 
-O visitante desliga a medição em **Gerenciar cookies → Medição de audiência**. A escolha fica no cookie `anhanga_analytics_optout=1`, em `.anhanga.tur.br`, por 400 dias, renovada a cada visita por `POST /api/analytics-opt-out`. O servidor regrava o cookie porque o Safari apaga em 7 dias os criados por JavaScript.
+O visitante desliga a medição com **Recusar** no aviso de primeira visita (que também recusa os anúncios) ou em **Gerenciar cookies → Medição de audiência**. Quem recusou antes de 26/12/2026 recusou só os anúncios, e a medição continua até desligá-la no painel. A escolha fica no cookie `anhanga_analytics_optout=1`, em `.anhanga.tur.br`, por 400 dias, renovada a cada visita por `POST /api/analytics-opt-out`. O servidor regrava o cookie porque o Safari apaga em 7 dias os criados por JavaScript.
 
 | Coletor | Como para |
 |---|---|

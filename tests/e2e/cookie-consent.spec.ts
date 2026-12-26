@@ -207,19 +207,26 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     expect(value).toBe('essential');
   });
 
-  test('após recusar, recarregar não mostra o banner', async ({ page }) => {
+  test('após recusar, a página recarrega sem o banner', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Recusar' }).click();
-    await page.reload();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Recusar' }).click(),
+    ]);
     await expect(page.getByRole('dialog', { name: 'Preferências de cookies' })).not.toBeVisible();
   });
 
-  test('recusar não bloqueia GTM/analytics (legítimo interesse)', async ({ page }) => {
+  test('"Recusar" também desliga a medição e apaga o identificador analítico', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Recusar' }).click();
-
-    const hasDataLayer = await page.evaluate(() => Array.isArray(window.dataLayer));
-    expect(hasDataLayer).toBe(true);
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Recusar' }).click(),
+    ]);
+    // utm-tracking.js roda 1,5 s depois do load; o cid não pode voltar por ele.
+    await page.waitForFunction(() => sessionStorage.getItem('anhanga_tracking_data') !== null);
+    const cookies = await page.evaluate(() => document.cookie);
+    expect(cookies).toContain('anhanga_analytics_optout=1');
+    expect(cookies).not.toContain('anhanga_ga_cid=');
   });
 
   // --- Apresentação determinística (#1605) ---

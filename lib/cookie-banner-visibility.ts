@@ -168,13 +168,17 @@ const handleChoice = (choice: ConsentChoice): void => {
 
 export const acceptConsent = (): void => handleChoice('marketing');
 
-export const declineConsent = (): void => handleChoice('essential');
-
 const setAnalyticsAllowed = (allowed: boolean): void => {
   if (allowed === !hasAnalyticsOptOut()) return;
   writeAnalyticsOptOut(!allowed);
   if (!allowed) clearAnalyticsTrackingIdentifiers();
   analyticsReloadPending = true;
+};
+
+/** "Recusar" do aviso: vale para tudo o que não é essencial, inclusive a medição. */
+export const declineConsent = (): void => {
+  setAnalyticsAllowed(false);
+  handleChoice('essential');
 };
 
 export const savePreferences = ({ ads, analytics }: { ads: boolean; analytics: boolean }): void => {
@@ -222,7 +226,8 @@ export const drainPreHydrationChoice = (): void => {
   const handoff = window.__anhangaConsentHandoff;
   if (typeof handoff !== 'function') return;
   const choice = handoff();
-  if (choice === 'marketing' || choice === 'essential') handleChoice(choice);
+  if (choice === 'marketing') acceptConsent();
+  else if (choice === 'essential') declineConsent();
   else if (choice === 'customize') openPreferences();
 };
 

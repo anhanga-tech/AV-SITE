@@ -7,7 +7,10 @@ test.describe('/shows-em-sao-paulo', () => {
       route.fulfill({ path: 'tests/e2e/fixtures/background-video.webm', contentType: 'video/webm' }));
     await page.goto('/shows-em-sao-paulo/');
     const decline = page.getByRole('button', { name: 'Recusar' });
-    if (await decline.isVisible().catch(() => false)) await decline.click();
+    if (await decline.isVisible().catch(() => false)) {
+      // Recusar desliga a medição, e isso recarrega a página.
+      await Promise.all([page.waitForEvent('load'), decline.click()]);
+    }
   });
 
   test('formulário leva show e cidade de origem até o envio do contato', async ({ page }) => {

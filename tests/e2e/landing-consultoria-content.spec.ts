@@ -26,13 +26,6 @@ async function waitForStableBoxes(locators: Locator[]): Promise<void> {
 test.describe('CTA do hero em mobile curto após a escolha de cookies', () => {
   test.use({ viewport: { width: 375, height: 667 } }); // iPhone SE — o mobile mais curto testado no critique
 
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.removeItem('anhanga_cookie_consent');
-      localStorage.removeItem('anhanga_cookie_consent_meta');
-    });
-  });
-
   test('CTA "Agendar consultoria" e a sub-linha cabem na primeira tela', async ({ page }) => {
     await page.goto('/consultoria-de-viagem');
 
@@ -43,7 +36,8 @@ test.describe('CTA do hero em mobile curto após a escolha de cookies', () => {
     const decline = banner.getByRole('button', { name: 'Recusar' });
     await expect(decline).toBeInViewport({ ratio: 1 });
     await expect(banner.getByRole('button', { name: 'Aceitar' })).toBeInViewport({ ratio: 1 });
-    await decline.click();
+    // Recusar desliga a medição, e isso recarrega a página.
+    await Promise.all([page.waitForEvent('load'), decline.click()]);
     await expect(banner).toBeHidden();
 
     const cta = page.locator('[data-tracking="hero-consultoria-viagem"]');

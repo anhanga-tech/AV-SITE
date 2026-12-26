@@ -9,7 +9,7 @@ export const ADS_NOTICE_BY_VERSION = {
     '2026-10-13': 'Usamos cookies de marketing para te mostrar ofertas de viagem mais relevantes. Analytics continua ativo por interesse legítimo.',
     '2026-12-14': 'Com sua permissão, personalizamos anúncios de viagens e medimos os resultados das campanhas. Mesmo se você recusar, continuamos analisando o uso do site por legítimo interesse.',
     '2026-12-14-v2': 'Usamos cookies para personalizar anúncios e mostrar ofertas de viagens que combinam com você.\n\nMesmo ao recusar, continuamos analisando o uso do site.',
-    '2026-12-26': 'Usamos cookies para personalizar anúncios e mostrar ofertas de viagens que combinam com você.\n\nMesmo ao recusar, continuamos medindo o uso do site, a não ser que você desligue essa medição.',
+    '2026-12-26': 'Usamos cookies para personalizar anúncios e mostrar ofertas de viagens que combinam com você.\n\nTambém medimos o uso do site. Se você recusar, desligamos essa medição e os anúncios personalizados.',
 } as const;
 
 export const ADS_NOTICE_TEXT = ADS_NOTICE_BY_VERSION[ADS_NOTICE_VERSION];

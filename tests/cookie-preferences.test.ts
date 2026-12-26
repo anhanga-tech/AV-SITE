@@ -8,6 +8,8 @@ import { getConsent, markConsentRegistered } from '../lib/consent.ts';
 import {
   _resetBannerVisibilityStateForTests,
   closePreferences,
+  declineConsent,
+  drainPreHydrationChoice,
   getBannerVisibility,
   openPreferences,
   savePreferences,
@@ -79,6 +81,23 @@ test('recusar tudo na primeira visita guarda a recusa antes de recarregar', () =
   savePreferences({ ads: false, analytics: false });
   assert.equal(reload.mock.callCount(), 1);
   assert.ok(pendingAtReload);
+});
+
+test('"Recusar" do aviso desliga anúncios e medição, também no clique anterior à hidratação', () => {
+  const viaBridge = () => {
+    window.__anhangaConsentHandoff = () => 'essential';
+    drainPreHydrationChoice();
+    delete window.__anhangaConsentHandoff;
+  };
+  [declineConsent, viaBridge].forEach((decline, index) => {
+    writeAnalyticsOptOut(false);
+    localStorage.clear();
+    _resetBannerVisibilityStateForTests();
+    decline();
+    assert.equal(getConsent(), 'essential');
+    assert.equal(hasAnalyticsOptOut(), true);
+    assert.equal(reload.mock.callCount(), index + 1);
+  });
 });
 
 test('aceitar anúncios e desligar a medição só recarrega depois do recibo', async () => {
