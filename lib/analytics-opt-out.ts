@@ -12,14 +12,19 @@ export const ANALYTICS_OPT_OUT_COOKIE = 'anhanga_analytics_optout';
 const MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 const ROOT_DOMAIN = 'anhanga.tur.br';
 
+/** Domínio comum aos subdomínios de produção, ou null em dev e nas prévias. */
+export function sharedCookieDomain(hostname: string): string | null {
+  return hostname === ROOT_DOMAIN || hostname.endsWith(`.${ROOT_DOMAIN}`) ? ROOT_DOMAIN : null;
+}
+
 /** Serve ao navegador e ao servidor: os dois precisam gravar o mesmo cookie. */
 export function analyticsOptOutCookie(optedOut: boolean, hostname: string, secure: boolean): string {
-  const shared = hostname === ROOT_DOMAIN || hostname.endsWith(`.${ROOT_DOMAIN}`);
+  const domain = sharedCookieDomain(hostname);
   return [
     `${ANALYTICS_OPT_OUT_COOKIE}=${optedOut ? '1' : ''}`,
     `Max-Age=${optedOut ? MAX_AGE_SECONDS : 0}`,
     'Path=/',
-    ...(shared ? [`Domain=${ROOT_DOMAIN}`] : []),
+    ...(domain ? [`Domain=${domain}`] : []),
     'SameSite=Lax',
     ...(secure ? ['Secure'] : []),
   ].join('; ');

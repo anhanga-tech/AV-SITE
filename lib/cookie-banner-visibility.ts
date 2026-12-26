@@ -161,7 +161,8 @@ const handleChoice = (choice: ConsentChoice): void => {
 
   revokeAdsConsent({ subjectKey, occurredAt });
   // Revogar um aceite já recarrega (index.html), depois de avisar o Zaraz. Recarregar aqui
-  // atropelaria esse aviso.
+  // atropelaria esse aviso. Nos outros casos o reload é seguro: revokeAdsConsent grava a
+  // pendência antes do envio, e a próxima carga reenvia o que não foi confirmado.
   if (!hadMarketing) reloadIfAnalyticsChanged();
 };
 

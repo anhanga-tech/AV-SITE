@@ -30,6 +30,10 @@ test('o servidor grava a recusa por 400 dias, legível pelo gate do Traks', asyn
 
 test('o servidor apaga só os cookies do GA4 no Zaraz', async () => {
   const response = await post('cfz_google-analytics_v4=abc; cfzs_google-analytics_v4=def; cfz_facebook-pixel=x; zaraz-consent=y; tracking_data=z');
+  const cookies = response.headers.getSetCookie().join('\n');
+  for (const domain of ['', '; Domain=www.anhanga.tur.br', '; Domain=anhanga.tur.br']) {
+    assert.ok(cookies.includes(`cfz_google-analytics_v4=; Max-Age=0; Path=/${domain}; HttpOnly`), domain || 'host-only');
+  }
   const names = response.headers.getSetCookie().slice(1).map((cookie) => {
     assert.match(cookie, /Max-Age=0; Path=\//);
     return cookie.split('=')[0];
@@ -43,4 +47,13 @@ test('só aceita POST e nunca religa a medição', async () => {
   assert.equal(response.headers.getSetCookie().length, 0);
   const forged = await handler(new Request('https://www.anhanga.tur.br/api/analytics-opt-out?optedOut=false', { method: 'POST', body: '{"optedOut":false}' }));
   assert.ok(forged.headers.getSetCookie()[0].startsWith(`${ANALYTICS_OPT_OUT_COOKIE}=1;`));
+});
+
+test('recusa pedido vindo de outro site', async () => {
+  const response = await handler(new Request('https://www.anhanga.tur.br/api/analytics-opt-out', {
+    method: 'POST',
+    headers: { 'sec-fetch-site': 'cross-site' },
+  }));
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.getSetCookie().length, 0);
 });
