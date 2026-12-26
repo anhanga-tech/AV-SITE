@@ -25,6 +25,8 @@ async function waitForStableBoxes(locators: Locator[]): Promise<void> {
 
 test.describe('CTA do hero em mobile curto após a escolha de cookies', () => {
   test.use({ viewport: { width: 375, height: 667 } }); // iPhone SE — o mobile mais curto testado no critique
+  // Sem a escolha de cookies que o playwright.config.ts semeia. Limpar a cada carga reabriria o aviso depois da recusa.
+  test.use({ storageState: { cookies: [], origins: [] } });
 
   test('CTA "Agendar consultoria" e a sub-linha cabem na primeira tela', async ({ page }) => {
     await page.goto('/consultoria-de-viagem');
