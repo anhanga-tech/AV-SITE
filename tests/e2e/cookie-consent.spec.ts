@@ -605,7 +605,7 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     // O gate só injeta o coletor no host de produção: serve o app local sob esse host, sem
     // que nenhuma requisição saia para a internet.
     const origin = 'https://www.anhanga.tur.br';
-    await page.route(`${origin}/**`, async (route) => {
+    await page.context().route(`${origin}/**`, async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname.startsWith('/api/')) {
         await route.fulfill({ status: 503 });
@@ -619,7 +619,7 @@ test.describe('Cookie Consent Banner (CMP)', () => {
     });
     await stubAnalyticsOptOut(page);
     let traksLoads = 0;
-    await page.route('https://analytics-collect.anhanga.tur.br/**', async (route) => {
+    await page.context().route('https://analytics-collect.anhanga.tur.br/**', async (route) => {
       traksLoads += 1;
       await route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
     });
@@ -634,17 +634,30 @@ test.describe('Cookie Consent Banner (CMP)', () => {
 
     await page.goto(`${origin}/`);
     await expect.poll(() => traksLoads).toBe(1);
+    const otherTab = await page.context().newPage();
+    await otherTab.goto(`${origin}/`);
+    await expect.poll(() => traksLoads).toBe(2);
     await page.getByRole('button', { name: 'Escolher por categoria' }).click();
     await measurement.uncheck();
     await save();
     await page.goto(`${origin}/sobre/`);
     await expect(page.getByRole('button', { name: 'Gerenciar cookies' })).toBeVisible();
-    expect(traksLoads).toBe(1);
+    expect(traksLoads).toBe(2);
+
+    // A outra aba ainda tem o coletor: o próximo link interno precisa abrir um documento novo.
+    await otherTab.getByRole('button', { name: 'Recusar', exact: true }).click();
+    await expect(otherTab.locator('script[src*="analytics-collect"]')).toHaveCount(1);
+    await Promise.all([
+      otherTab.waitForEvent('load'),
+      otherTab.locator('footer a[href^="/sobre"]').first().click(),
+    ]);
+    await expect(otherTab.locator('script[src*="analytics-collect"]')).toHaveCount(0);
+    expect(traksLoads).toBe(2);
 
     await page.getByRole('button', { name: 'Gerenciar cookies' }).click();
     await measurement.check();
     await save();
-    await expect.poll(() => traksLoads).toBe(2);
+    await expect.poll(() => traksLoads).toBe(3);
     expect(await readCookies(page)).not.toContain('anhanga_analytics_optout');
   });
 

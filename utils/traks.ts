@@ -7,12 +7,16 @@
  * consistentes com os goals configurados no dashboard.
  */
 
+import { hasAnalyticsOptOut } from '../lib/analytics-opt-out';
+
 export type TraksProps = Record<string, string | number | boolean>;
 
 export function trackTraks(name: string, props?: TraksProps): void {
     if (typeof window === 'undefined' || typeof window.traks !== 'function') {
         return;
     }
+    // A recusa pode ter vindo de outra aba, com o coletor já carregado nesta.
+    if (hasAnalyticsOptOut()) return;
 
     // Falha do provedor externo jamais pode quebrar o fluxo do produto
     // (ex.: abrir WhatsApp/submeter lead depois de um pushGenerateLead...).
@@ -84,6 +88,28 @@ export function installTraksWhatsAppClickListener(): void {
 
     document.addEventListener('click', handleActivation, { passive: true });
     document.addEventListener('auxclick', handleActivation, { passive: true });
+}
+
+const TRAKS_SCRIPT_SELECTOR = 'script[src^="https://analytics-collect.anhanga.tur.br/"]';
+
+/**
+ * Recusa feita em outra aba: o coletor já carregado nesta não descarrega e ainda veria as
+ * trocas de rota da SPA. Em vez de recarregar na hora, o que perderia um formulário em
+ * preenchimento, o próximo link interno abre um documento novo, onde o Traks não é injetado.
+ */
+function handleOptedOutNavigation(event: MouseEvent): void {
+    if (!hasAnalyticsOptOut() || !document.querySelector(TRAKS_SCRIPT_SELECTOR)) return;
+    const target = event.target as { closest?: unknown } | null;
+    if (!target || typeof target.closest !== 'function') return;
+    const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+    if (!anchor) return;
+    if (anchor.origin !== window.location.origin || anchor.pathname === window.location.pathname) return;
+    // Na captura, antes do React Router: sem o preventDefault dele, o navegador segue o link.
+    event.stopPropagation();
+}
+
+export function installOptedOutNavigation(): void {
+    document.addEventListener('click', handleOptedOutNavigation, { capture: true });
 }
 
 /**

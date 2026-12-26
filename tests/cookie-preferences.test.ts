@@ -12,6 +12,7 @@ import {
   openPreferences,
   savePreferences,
 } from '../lib/cookie-banner-visibility.ts';
+import { installOptedOutNavigation, trackTraks } from '../utils/traks.ts';
 import { getTrackingDataObject } from '../utils/whatsapp.ts';
 
 const receipt = { eventId: 'ads_evt_preferences', subjectKey: 'anon:13131313-1313-4131-8131-131313131313' };
@@ -136,4 +137,37 @@ test('recusa feita em outra aba tira os identificadores do cache e do sessionSto
   assert.equal(getTrackingDataObject()?.cid, undefined);
   assert.doesNotMatch(sessionStorage.getItem('anhanga_tracking_data') ?? '', /cid/);
   assert.doesNotMatch(document.cookie, /anhanga_ga_cid/);
+});
+
+test('recusa feita em outra aba cala o Traks já carregado e abre documento novo no próximo link', () => {
+  const sent: string[] = [];
+  window.traks = ((name: string) => { sent.push(name); }) as typeof window.traks;
+  // type inerte: o happy-dom não tenta buscar o script.
+  document.body.innerHTML = '<script type="text/plain" src="https://analytics-collect.anhanga.tur.br/t.js"></script>'
+    + '<div id="app"><a id="rota" href="/rota-de-teste/">Rota</a><a id="ancora" href="#topo">Topo</a></div>';
+  installOptedOutNavigation();
+  let routerClicks = 0;
+  document.getElementById('app')?.addEventListener('click', (event) => {
+    routerClicks += 1;
+    event.preventDefault();
+  });
+  const click = (id: string) => document.getElementById(id)?.dispatchEvent(
+    new window.MouseEvent('click', { bubbles: true, cancelable: true }),
+  );
+
+  trackTraks('antes');
+  click('rota');
+  assert.deepEqual(sent, ['antes']);
+  assert.equal(routerClicks, 1);
+
+  writeAnalyticsOptOut(true);
+  trackTraks('depois');
+  assert.deepEqual(sent, ['antes']);
+  click('rota');
+  assert.equal(routerClicks, 1, 'o roteador da SPA não pode tratar o clique');
+  click('ancora');
+  assert.equal(routerClicks, 2, 'âncora na mesma página segue normal');
+
+  document.body.innerHTML = '';
+  delete window.traks;
 });

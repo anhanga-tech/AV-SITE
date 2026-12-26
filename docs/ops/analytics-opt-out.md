@@ -4,7 +4,7 @@ O visitante desliga a medição em **Gerenciar cookies → Medição de audiênc
 
 | Coletor | Como para |
 |---|---|
-| Traks | `index.html` não injeta o `t.js` |
+| Traks | `index.html` não injeta o `t.js`. Em outra aba já aberta, os eventos param na hora e o próximo link interno carrega um documento novo, sem o coletor (`utils/traks.ts`) |
 | GA4 no Zaraz | Gatilho de bloqueio na Cloudflare (abaixo). **O código não faz isso sozinho** |
 | Client id próprio (`anhanga_ga_cid`, `cid`, `sid`) | Apagado e não recriado. Sem ele, os envios de conversão pelo servidor ao GA4 também não saem |
 | Web Analytics e Sentry | Não param. Oposição por e-mail (política, seção 9.4) |
