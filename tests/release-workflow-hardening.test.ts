@@ -61,3 +61,10 @@ test('semantic-release and its plugins are exact-pinned devDependencies', async 
     assert.match(version, /^\d+\.\d+\.\d+/, `${name} must be pinned to an exact version, got "${version}"`);
   }
 });
+
+test('release dry-run also runs when only the lockfile changes', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/release-dry-run.yml', import.meta.url), 'utf8');
+
+  // Um bump transitivo só no lockfile também pode quebrar os plugins de release.
+  assert.match(workflow, /^\s+- pnpm-lock\.yaml$/m);
+});
