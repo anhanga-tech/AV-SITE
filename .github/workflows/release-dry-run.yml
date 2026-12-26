@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - package.json
+      - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/release*.yml
 
