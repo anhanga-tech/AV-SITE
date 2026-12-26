@@ -37,8 +37,8 @@ importers:
   .:
     dependencies:
       '@google/genai':
-        specifier: ^3.11.1
-        version: 3.11.1(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))
+        specifier: ^3.12.0
+        version: 3.12.0(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))
       '@mdx-js/react':
         specifier: ^3.1.1
         version: 3.1.1(@types/react@19.3.0)(react@19.3.1)
@@ -714,8 +714,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@google/genai@3.11.1':
-    resolution: {integrity: sha512-IhazjUofhgDthSIZ5ngWjjplLOKUnRO4O4yN6znAfyQiVA68EvssL0igPNWeYbkSdY06KbaTdcBfSIvJaiCfjA==}
+  '@google/genai@3.12.0':
+    resolution: {integrity: sha512-q3R6b2ROsL2NBT+JJkYwGdLPgrdozU9JX7qZXBfjwKWX6M6+zLI7P37etxrbR9EIHOo9UR0+kVyrIrPUq/virg==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.25.2
@@ -6509,18 +6509,6 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.3:
-    resolution: {integrity: sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.4:
     resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
@@ -7154,12 +7142,12 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@google/genai@3.11.1(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))':
+  '@google/genai@3.12.0(@modelcontextprotocol/sdk@1.32.3(zod@4.6.7))':
     dependencies:
       google-auth-library: 10.9.1
       p-retry: 4.6.2
       protobufjs: 7.6.6
-      ws: 8.23.3
+      ws: 8.23.4
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
     transitivePeerDependencies:
@@ -10365,7 +10353,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.3
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -13298,8 +13286,6 @@ snapshots:
       strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
-
-  ws@8.23.3: {}
 
   ws@8.23.4: {}
 
