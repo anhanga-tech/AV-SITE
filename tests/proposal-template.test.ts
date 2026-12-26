@@ -108,6 +108,25 @@ test('the operator\'s ALL-CAPS names are toned down for display only', () => {
     assert.equal(value.extras[0].name, 'PASSEIO AO BETO CARRERO WORLD (sem ingresso) - Saindo dos hotéis de Balneário Camboriú');
 });
 
+test('a title replaces the catalog name everywhere, and only the internal preview shows both (#2065)', () => {
+    const value = content();
+    const titled = {
+        ...value,
+        transfers: [{ ...value.transfers[0], title: 'Aeroporto de Navegantes ⇄ hotel' }],
+        extras: [value.extras[0], { ...value.extras[1], title: 'Passaporte <Beto Carrero> - 1 dia' }],
+    };
+    const text = pageText(render(titled));
+    assert.ok(text.includes('1 traslado Aeroporto de Navegantes ⇄ hotel'));
+    assert.ok(text.includes('Passeio ao Beto Carrero World (sem ingresso) · Passaporte'));
+    assert.doesNotMatch(text, /2º Lote|Dia Antecipado|IDA \(IN\)|nome na operadora/i);
+    // As sent: not split at " - ", and escaped.
+    assert.ok(render(titled).includes('<h3 class="title">Passaporte &lt;Beto Carrero&gt; - 1 dia</h3>'));
+
+    const preview = pageText(render(titled, true));
+    assert.ok(preview.includes('nome na operadora: P. 01 DIA ANTECIPADO - 2º Lote'));
+    assert.equal(preview.match(/nome na operadora/g)?.length, 2);
+});
+
 test('a long hotel description is cut at a sentence, with the rest behind "Ler mais"', () => {
     const html = render();
 

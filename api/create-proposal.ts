@@ -12,7 +12,9 @@
  * - `infotravel`: reads the Infotravel quotation behind the link and stores a
  *   page (#1906). Any failure — API down, unexpected data, a total that doesn't
  *   add up — or pages switched off (PROPOSAL_PAGES_ENABLED) falls back to the
- *   tracked redirect for the same link; `mode` and `fallbackReason` say which;
+ *   tracked redirect for the same link; `mode` and `fallbackReason` say which.
+ *   `titles` renames transfers and extras for the customer (#2065), and
+ *   `dryRun` lists their catalog names without creating anything;
  * - `aereo`: the JSON of the air quotation skill, for one chosen option, stored
  *   as a page (#1905). There is no operator link to fall back to, so an invalid
  *   quotation or pages switched off is an error. Valid for 3 days at most.
@@ -31,6 +33,7 @@ import { InfotravelNormalizeError, normalizeInfotravelQuotation } from '../lib/i
 import { buildProposalSentNote, postProposalNote, type ProposalOdooNotesDeps } from '../lib/proposal-odoo-notes';
 import { paymentTerms, type ProposalContent } from '../lib/proposal-content';
 import { fromInfotravelNormalized } from '../lib/proposal-infotravel';
+import { applyItemTitles, itemTitlesSchema, listProposalItems, type ItemTitles, type ProposalItem } from '../lib/proposal-item-titles';
 import { fromAereoQuotation } from '../lib/proposal-aereo';
 import { fetchInfotravelQuotation, InfotravelError, type InfotravelDeps } from '../services/infotravel';
 import { PROPOSAL_VALIDITY_SECONDS, saveProposal, type ProposalStoreDeps } from '../lib/proposal-store';
@@ -73,6 +76,8 @@ const BodySchema = z.discriminatedUnion('type', [
         // The quotation's contact is the agent, not the customer.
         firstName,
         payment,
+        titles: itemTitlesSchema.optional(),
+        dryRun: z.boolean().optional(),
     }),
     z.strictObject({
         type: z.literal('aereo'),
@@ -131,6 +136,7 @@ type ErrorCode =
     | 'REDIRECT_NOT_ALLOWED'
     | 'QUOTATION_EXPIRED'
     | 'INVALID_QUOTATION'
+    | 'UNKNOWN_ITEM'
     | 'PAGES_DISABLED'
     | 'STORE_UNAVAILABLE';
 
@@ -138,8 +144,8 @@ function json(body: Record<string, unknown>, status: number, requestId: string, 
     return buildJsonResponse(body, status, { ...RESPONSE_HEADERS, ...headers }, { requestId });
 }
 
-function fail(requestId: string, status: number, code: ErrorCode, error: string, headers?: Record<string, string>, reason?: string): Response {
-    return json({ ok: false, requestId, code, error, ...(reason ? { reason } : {}) }, status, requestId, headers);
+function fail(requestId: string, status: number, code: ErrorCode, error: string, headers?: Record<string, string>, details: { reason?: string; items?: ProposalItem[] } = {}): Response {
+    return json({ ok: false, requestId, code, error, ...details }, status, requestId, headers);
 }
 
 function getApiSecret(): string | null {
@@ -203,7 +209,14 @@ async function planOperatorProposal(
         logger.warn('CREATE_PROPOSAL', { requestId, stage: 'quotation_expired' });
         return fail(requestId, 409, 'QUOTATION_EXPIRED', 'A cotação da operadora já venceu.');
     }
-    const content = built && 'content' in built ? built.content : undefined;
+    const read = built && 'content' in built ? built.content : undefined;
+    const titles: ItemTitles = body.type === 'infotravel' ? body.titles ?? [] : [];
+    const content = read && applyItemTitles(read, titles);
+    if (read && !content) {
+        // Nothing is stored: a second try must not leave a second link on the lead.
+        logger.warn('CREATE_PROPOSAL', { requestId, stage: 'unknown_item' });
+        return fail(requestId, 400, 'UNKNOWN_ITEM', 'Título para um item que não está na cotação.', undefined, { items: listProposalItems(read) });
+    }
     return {
         ...(content ? { content } : { redirectUrl }),
         validitySeconds: Math.min(requestedSeconds, remainingSeconds),
@@ -221,7 +234,7 @@ function planAereoProposal(body: Extract<CreateProposalBody, { type: 'aereo' }>,
     if ('error' in mapped) {
         // The reason only: the quotation holds prices and the commission.
         logger.warn('CREATE_PROPOSAL', { requestId, stage: 'aereo_invalid', reason: mapped.error });
-        return fail(requestId, 400, 'INVALID_QUOTATION', 'Cotação aérea inválida.', undefined, mapped.error);
+        return fail(requestId, 400, 'INVALID_QUOTATION', 'Cotação aérea inválida.', undefined, { reason: mapped.error });
     }
     return { content: mapped.content, validitySeconds: (body.validityDays ?? AEREO_VALIDITY_DAYS) * 24 * 60 * 60 };
 }
@@ -287,6 +300,15 @@ export async function handleCreateProposal(request: Request, deps: CreateProposa
     if (plan instanceof Response) return plan;
     const { content, redirectUrl, validitySeconds, fallbackReason } = plan;
     const mode = content ? 'page' : 'redirect';
+
+    if (body.type === 'infotravel' && body.dryRun) {
+        logger.info('CREATE_PROPOSAL', { requestId, stage: 'dry_run', type: body.type, mode, fallbackReason });
+        return json({
+            ok: true,
+            requestId,
+            data: { mode, ...(fallbackReason ? { fallbackReason } : {}), items: content ? listProposalItems(content) : [] },
+        }, 200, requestId);
+    }
 
     let saved: { id: string; expiresAt: number };
     try {

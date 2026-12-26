@@ -208,6 +208,11 @@ test('malformed bodies and types not yet supported are refused', async (t) => {
         // A redirect has no page to show the payment terms on (#2064).
         { ...VALID_BODY, payment: 'Pix ou cartão' },
         { ...VALID_BODY, type: 'infotravel', payment: '' },
+        // Item titles (#2065) are for pages, one line each, one per item.
+        { ...VALID_BODY, dryRun: true },
+        { ...VALID_BODY, titles: [{ item: 'A', title: 'B' }] },
+        { ...VALID_BODY, type: 'infotravel', titles: [{ item: 'A', title: 'B\nC' }] },
+        { ...VALID_BODY, type: 'infotravel', titles: [{ item: 'A', title: 'B' }, { item: 'a ', title: 'C' }] },
         { ...VALID_BODY, type: 'infotravel', payment: 'x'.repeat(121) },
         { ...VALID_BODY, type: 'infotravel', payment: 'Pix ou cartão\nem até 10x' },
         [],

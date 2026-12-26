@@ -224,6 +224,39 @@ test('an Infotravel link becomes a page proposal with the customer\'s first name
     assert.doesNotMatch(html, FORBIDDEN);
 });
 
+test('a dry run lists the catalog names and creates nothing; titles then rename the items (#2065)', async (t) => {
+    const { deps, strings } = setup(t);
+    const send = async (extra: Record<string, unknown>) => {
+        const response = await handleCreateProposal(create({ ...INFOTRAVEL_BODY, ...extra }), { ...deps, infotravel: { fetch: operatorApi().fetch } });
+        return { status: response.status, body: await response.json() };
+    };
+
+    const dry = await send({ dryRun: true });
+    assert.equal(dry.status, 200);
+    assert.equal(dry.body.data.mode, 'page');
+    assert.equal(dry.body.data.url, undefined);
+    const items: Array<{ kind: string; name: string }> = dry.body.data.items;
+    assert.deepEqual(items.map((item) => item.kind), ['transfer', 'extra', 'extra']);
+    assert.equal(strings.size, 0);
+
+    // A title for something not in the quotation is refused before any link exists.
+    const typo = await send({ titles: [{ item: 'Outro passeio', title: 'Passeio' }] });
+    assert.equal(typo.status, 400);
+    assert.equal(typo.body.code, 'UNKNOWN_ITEM');
+    assert.deepEqual(typo.body.items, items);
+    assert.equal(strings.size, 0);
+
+    // Case and spacing don't matter.
+    const ticket = items[2].name;
+    const created = await send({ titles: [{ item: ` ${ticket.toLowerCase().replace(' ', '  ')}`, title: 'Passaporte Beto Carrero World: 1 dia' }] });
+    assert.equal(created.status, 201);
+    const stored = await loadProposal(created.body.data.id, deps);
+    assert.ok(stored.status === 'active' && stored.proposal.content);
+    assert.equal(stored.proposal.content.extras[1].title, 'Passaporte Beto Carrero World: 1 dia');
+    assert.equal(stored.proposal.content.extras[1].name, ticket);
+    assert.equal(stored.proposal.content.extras[0].title, undefined);
+});
+
 test('the page never outlives the operator\'s quotation deadline', async (t) => {
     const { deps, clock } = setup(t);
     const lapsesIn = (ms: number) => trpc({ ...BOOKING, expirationDate: new Date(clock.now + ms).toISOString() });
