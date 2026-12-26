@@ -47,7 +47,7 @@ export function isAllowedProposalPhoto(value: string): boolean {
 const photoUrl = z.string().max(500).refine(isAllowedProposalPhoto);
 
 /** One short line, e.g. "Pix ou cartão em até 10x sem juros". */
-export const paymentTerms = text(120);
+export const paymentTerms = text(120).refine((terms) => !/\p{Cc}/u.test(terms), { message: 'payment terms must be a single line' });
 
 export const proposalContentSchema = z.strictObject({
     // First word only (D6), whatever the caller sends.

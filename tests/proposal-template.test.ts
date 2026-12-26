@@ -487,6 +487,10 @@ test('a group of adults sees the value per person in both price blocks (#2064)',
     const quotation = content();
 
     assert.deepEqual(perPersonLines(quotation), ['R$ 3.316,73 por pessoa', 'R$ 3.316,73 por pessoa']);
+    // Half a cent rounds up even where the float product falls short.
+    quotation.total.amount = 1024.09;
+    assert.equal(perPersonLines(quotation)[0], 'R$ 512,05 por pessoa');
+    quotation.total.amount = 6633.45;
     quotation.total.usd = { amount: 1200, primary: true };
     assert.deepEqual(perPersonLines(quotation), ['US$ 600,00 por pessoa', 'US$ 600,00 por pessoa']);
     quotation.total.usd.primary = false;

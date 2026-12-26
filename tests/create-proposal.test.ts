@@ -209,6 +209,7 @@ test('malformed bodies and types not yet supported are refused', async (t) => {
         { ...VALID_BODY, payment: 'Pix ou cartão' },
         { ...VALID_BODY, type: 'infotravel', payment: '' },
         { ...VALID_BODY, type: 'infotravel', payment: 'x'.repeat(121) },
+        { ...VALID_BODY, type: 'infotravel', payment: 'Pix ou cartão\nem até 10x' },
         [],
         'x',
     ]) {

@@ -266,7 +266,8 @@ function totalAmount(total: ProposalContent['total']): string {
 function perPerson({ total, travelers }: ProposalContent): string {
     if (travelers.adults < 2 || travelers.children || travelers.infants) return '';
     const [format, amount] = total.usd?.primary ? [USD, total.usd.amount] : [BRL, total.amount];
-    const share = Math.round((amount * 100) / travelers.adults) / 100;
+    // Whole cents before dividing: 1024.09 * 100 is 102408.99…, a cent short when halved.
+    const share = Math.round(Math.round(amount * 100) / travelers.adults) / 100;
     return `<p class="price-each">${escapeHtml(format.format(share))} por pessoa</p>\n`;
 }
 
