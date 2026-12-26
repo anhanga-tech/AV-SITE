@@ -347,10 +347,12 @@ function mergeUrlTrackingData(trackingData: TrackingData, urlParams: URLSearchPa
     return foundInUrl;
 }
 
-function mergeAnalyticsTrackingData(trackingData: TrackingData): { cid: string | null; sid: string | null } {
+function mergeAnalyticsTrackingData(trackingData: TrackingData): { cid: string | null; sid: string | null; analyticsCleared: boolean } {
     const optedOut = hasAnalyticsOptOut();
+    const analyticsCleared = optedOut && ('cid' in trackingData || 'sid' in trackingData);
     if (optedOut) {
-        // Podem ter voltado do cookie ou do sessionStorage nas etapas anteriores.
+        // A recusa pode ter vindo de outra aba: o cache e o sessionStorage desta ainda têm os IDs.
+        cachedTrackingObject = null;
         delete trackingData.cid;
         delete trackingData.sid;
     }
@@ -361,7 +363,7 @@ function mergeAnalyticsTrackingData(trackingData: TrackingData): { cid: string |
     const sid = optedOut ? null : getGA4SessionId();
     if (sid) trackingData.sid = sid;
 
-    if (!hasRegisteredAdsConsent()) return { cid, sid };
+    if (!hasRegisteredAdsConsent()) return { cid, sid, analyticsCleared };
 
     if (trackingData.fbclid && !trackingData.fbc) {
         trackingData.fbc = `fb.1.${Date.now()}.${trackingData.fbclid}`;
@@ -370,7 +372,7 @@ function mergeAnalyticsTrackingData(trackingData: TrackingData): { cid: string |
     const fbp = getFbp();
     if (fbp) trackingData.fbp = fbp;
 
-    return { cid, sid };
+    return { cid, sid, analyticsCleared };
 }
 
 function persistTrackingData(trackingData: TrackingData): TrackingData | null {
@@ -417,10 +419,10 @@ const captureTrackingDataObject = (): TrackingData | null => {
     const foundInUrl = mergeUrlTrackingData(trackingData, urlParams);
     const landingCleared = resolveLandingChannel(trackingData, foundInUrl);
     mergePendingAttribution(trackingData);
-    const { cid, sid } = mergeAnalyticsTrackingData(trackingData);
+    const { cid, sid, analyticsCleared } = mergeAnalyticsTrackingData(trackingData);
     dropUnconsentedMarketing(trackingData);
 
-    if (foundInUrl || cid || sid || landingCleared || Object.keys(trackingData).length > 0) {
+    if (foundInUrl || cid || sid || landingCleared || analyticsCleared || Object.keys(trackingData).length > 0) {
         return persistTrackingData(trackingData);
     }
 

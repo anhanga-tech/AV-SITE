@@ -3,7 +3,7 @@ import './helpers/dom-setup.ts';
 import test, { afterEach, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { hasAnalyticsOptOut, writeAnalyticsOptOut } from '../lib/analytics-opt-out.ts';
+import { hasAnalyticsOptOut, persistAnalyticsOptOut, writeAnalyticsOptOut } from '../lib/analytics-opt-out.ts';
 import { getConsent, markConsentRegistered } from '../lib/consent.ts';
 import {
   _resetBannerVisibilityStateForTests,
@@ -12,6 +12,7 @@ import {
   openPreferences,
   savePreferences,
 } from '../lib/cookie-banner-visibility.ts';
+import { getTrackingDataObject } from '../utils/whatsapp.ts';
 
 const receipt = { eventId: 'ads_evt_preferences', subjectKey: 'anon:13131313-1313-4131-8131-131313131313' };
 const originalFetch = globalThis.fetch;
@@ -102,4 +103,36 @@ test('fechar sem escolha prévia volta ao aviso', () => {
   closePreferences();
   assert.equal(getBannerVisibility(), true);
   assert.equal(getConsent(), null);
+});
+
+test('religar a medição cancela a renovação da recusa ainda em curso', async () => {
+  writeAnalyticsOptOut(true);
+  let signal: AbortSignal | null | undefined;
+  let keepalive: boolean | undefined;
+  globalThis.fetch = (_url, init) => {
+    signal = init?.signal;
+    keepalive = init?.keepalive;
+    return new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+  };
+  const renewal = persistAnalyticsOptOut();
+  assert.equal(signal?.aborted, false);
+  assert.ok(!keepalive, 'keepalive sobreviveria ao reload e regravaria a recusa');
+
+  markConsentRegistered(receipt);
+  savePreferences({ ads: true, analytics: true });
+  assert.equal(signal?.aborted, true);
+  assert.equal(hasAnalyticsOptOut(), false);
+  await renewal;
+});
+
+test('recusa feita em outra aba tira os identificadores do cache e do sessionStorage desta', () => {
+  assert.ok(getTrackingDataObject()?.cid);
+  // A outra aba grava a recusa e limpa os cookies; o sessionStorage e o cache são desta.
+  document.cookie = 'anhanga_ga_cid=; Max-Age=0; Path=/';
+  document.cookie = 'tracking_data=; Max-Age=0; Path=/';
+  writeAnalyticsOptOut(true);
+
+  assert.equal(getTrackingDataObject()?.cid, undefined);
+  assert.doesNotMatch(sessionStorage.getItem('anhanga_tracking_data') ?? '', /cid/);
+  assert.doesNotMatch(document.cookie, /anhanga_ga_cid/);
 });

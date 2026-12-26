@@ -35,7 +35,11 @@ export function hasAnalyticsOptOut(): boolean {
   return (document.cookie ?? '').split(';').some((cookie) => cookie.trim() === `${ANALYTICS_OPT_OUT_COOKIE}=1`);
 }
 
+let renewal: AbortController | null = null;
+
 export function writeAnalyticsOptOut(optedOut: boolean): void {
+  // Uma renovação ainda em curso regravaria a recusa por cima da escolha nova.
+  renewal?.abort();
   document.cookie = analyticsOptOutCookie(optedOut, window.location.hostname, window.location.protocol === 'https:');
 }
 
@@ -45,8 +49,11 @@ export function writeAnalyticsOptOut(optedOut: boolean): void {
  */
 export async function persistAnalyticsOptOut(): Promise<void> {
   if (!hasAnalyticsOptOut()) return;
+  renewal?.abort();
+  renewal = new AbortController();
   try {
-    await fetch('/api/analytics-opt-out', { method: 'POST', keepalive: true });
+    // Sem keepalive: a renovação precisa morrer com a página, pelo mesmo motivo do abort.
+    await fetch('/api/analytics-opt-out', { method: 'POST', signal: renewal.signal });
   } catch {
     // O cookie local já vale; a próxima visita tenta de novo.
   }
