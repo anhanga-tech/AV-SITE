@@ -77,10 +77,6 @@ suporte a viagens já compradas com outra agência, ou perguntas sem relação c
 Feed RSS: https://www.anhanga.tur.br/feed.xml
 Versão markdown de qualquer página: https://www.anhanga.tur.br/api/markdown?path=/blog/{slug}/
 
-- [Julho em família em 2027: quanto custa a viagem inteira?](https://www.anhanga.tur.br/blog/ferias-julho-2027-em-familia-quanto-custa/) (2027-01-11)
-- [Resort all inclusive no Nordeste com crianças: como escolher sem surpresa](https://www.anhanga.tur.br/blog/resort-all-inclusive-nordeste-criancas/) (2026-12-28)
-- [Como se locomover em São Paulo com segurança em dia de show](https://www.anhanga.tur.br/blog/como-se-locomover-em-sao-paulo-shows/) (2026-12-21)
-- [Criança em voo nacional: quais documentos levar](https://www.anhanga.tur.br/blog/crianca-voo-nacional-documentos/) (2026-12-21)
 - [Réveillon em Copacabana: guia para passar a virada no Rio](https://www.anhanga.tur.br/blog/reveillon-copacabana/) (2026-12-14)
 - [Primeiro cruzeiro: quanto custa, como funciona e o que levar](https://www.anhanga.tur.br/blog/primeiro-cruzeiro/) (2026-12-07)
 - [Roteiro Machu Picchu: Peru em 7 a 10 dias](https://www.anhanga.tur.br/blog/roteiro-machu-picchu/) (2026-11-30)
@@ -106,7 +102,7 @@ Versão markdown de qualquer página: https://www.anhanga.tur.br/api/markdown?pa
 - [Onde Fica o Beto Carrero World e Como Chegar de Qualquer Lugar do Brasil](https://www.anhanga.tur.br/blog/onde-fica-beto-carrero-como-chegar/) (2026-07-26)
 - [Como Saber se uma Agência de Viagens é Confiável (Cadastur e CNPJ)](https://www.anhanga.tur.br/blog/agencia-de-viagens-confiavel-cadastur/) (2026-07-22)
 - [Beto Carrero World 2026: Quantos Dias, Quanto Custa e Vale a Pena?](https://www.anhanga.tur.br/blog/quanto-custa-beto-carrero-world-2026/) (2026-07-22)
-- [Quanto Custa uma Viagem para a Disney em 2027? Planilha Real, Item por Item](https://www.anhanga.tur.br/blog/quanto-custa-viagem-disney-2026/) (2026-07-21)
+- [Quanto Custa uma Viagem para a Disney em 2026? Planilha Real, Item por Item](https://www.anhanga.tur.br/blog/quanto-custa-viagem-disney-2026/) (2026-07-21)
 - [Como Planejar uma Viagem para Orlando Sob Medida: o Guia Completo](https://www.anhanga.tur.br/blog/como-planejar-viagem-orlando-sob-medida/) (2026-07-10)
 - [Melhor Época para Viajar para Orlando: Guia por Perfil de Viajante](https://www.anhanga.tur.br/blog/melhor-epoca-viajar-orlando-guia-perfil-viajante/) (2026-07-10)
 - [Cancún, Punta Cana ou Aruba para Lua de Mel? Comparação Honesta](https://www.anhanga.tur.br/blog/cancun-punta-cana-aruba-lua-de-mel/) (2026-07-04)
