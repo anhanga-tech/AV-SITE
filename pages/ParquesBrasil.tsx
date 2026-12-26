@@ -28,7 +28,7 @@ const ParquesBrasil: React.FC = () => {
     <ParquesProfileProvider>
       <Seo
         title="Parques do Brasil: qual escolher"
-        description="Beto Carrero, Hopi Hari, Thermas dos Laranjais, Beach Park e Hot Park comparados por perfil, duração e época. Agente credenciado Beto Carrero e Hopi Hari."
+        description="Beto Carrero, Hopi Hari, Beach Park e Hot Park comparados por perfil, duração e época. Agente credenciado Beto Carrero e Hopi Hari."
         canonical={PAGE_URL}
       />
       <BreadcrumbSchema

@@ -237,3 +237,12 @@ test('links internos do hub já terminam em barra (sem 308 no crawl)', () => {
     assert.match(park.href as string, /\/$/, `${park.name}: ${park.href}`);
   }
 });
+
+test('o hub só oferece os aquáticos que a agência vende (#1331)', () => {
+  const waterParks = PARKS.filter((park) => park.kind === 'Parque aquático').map((park) => park.name);
+  assert.deepEqual(waterParks, ['Beach Park', 'Hot Park']);
+
+  const credentialAnswer = PARQUES_FAQ_ITEMS.find((item) => item.question.includes('credenciada'))?.answer ?? '';
+  assert.match(credentialAnswer, /ingresso do Aqua Park/);
+  assert.match(credentialAnswer, /Arvorar/);
+});

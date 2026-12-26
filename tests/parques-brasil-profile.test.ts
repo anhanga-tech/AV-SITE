@@ -48,10 +48,9 @@ test('um dia só deixa o Hopi Hari, o único bate-volta', () => {
   assert.deepEqual(matchParks({ ages: [], days: 'umDia' }, SLUGS), ['hopi-hari']);
 });
 
-test('criança até 6 e 2 a 3 dias: Beto Carrero, Thermas e Hot Park', () => {
+test('criança até 6 e 2 a 3 dias: Beto Carrero e Hot Park', () => {
   assert.deepEqual(matchParks({ ages: ['ate6'], days: 'doisATres' }, SLUGS), [
     'beto-carrero',
-    'thermas-dos-laranjais',
     'hot-park',
   ]);
 });
@@ -119,12 +118,12 @@ test('escolher o perfil destaca os parques e o card leva o perfil ao modal', () 
   const recommended = screen.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('#parque-'));
   assert.deepEqual(
     recommended.map((link) => link.getAttribute('href')),
-    ['#parque-beto-carrero', '#parque-thermas-dos-laranjais', '#parque-hot-park'],
+    ['#parque-beto-carrero', '#parque-hot-park'],
   );
   for (const href of recommended.map((link) => link.getAttribute('href') ?? '')) {
     assert.ok(document.getElementById(href.slice(1)), `âncora ${href} sem card`);
   }
-  assert.equal(screen.getAllByText('Combina com a sua família').length, 3);
+  assert.equal(screen.getAllByText('Combina com a sua família').length, 2);
 
   const detail = clickAndCaptureModalDetail(screen.getByRole('button', { name: 'Pedir orçamento do Beach Park' }));
   assert.match(detail.destination ?? '', /Beach Park/);
@@ -133,16 +132,16 @@ test('escolher o perfil destaca os parques e o card leva o perfil ao modal', () 
 
 test('na lista dos aquáticos, os que combinam sobem', () => {
   renderHub();
-  fireEvent.click(screen.getByRole('button', { name: '4 dias ou mais' }));
+  fireEvent.click(screen.getByRole('button', { name: '2 a 3 dias' }));
   const items = Array.from(document.querySelectorAll('li[id^="parque-"]')).map((li) => li.id);
-  assert.deepEqual(items, ['parque-beach-park', 'parque-hot-park', 'parque-thermas-dos-laranjais']);
+  assert.deepEqual(items, ['parque-hot-park', 'parque-beach-park']);
 });
 
 test('perfil sem encaixe mostra a saída pelo consultor', () => {
   renderHub();
   fireEvent.click(screen.getByRole('button', { name: 'Crianças até 6 anos' }));
   fireEvent.click(screen.getByRole('button', { name: '1 dia' }));
-  assert.ok(screen.getByText(/Nenhum dos cinco encaixa/));
+  assert.ok(screen.getByText(/Nenhum dos quatro encaixa/));
   assert.ok(screen.getByRole('button', { name: 'Pedir orçamento com esse perfil' }));
 });
 

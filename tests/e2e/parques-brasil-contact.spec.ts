@@ -8,7 +8,7 @@ import type { SubmitContactRequest } from '../../types/contactCapture';
   final promete usar.
 */
 
-const PARKS = ['Beto Carrero World', 'Hopi Hari', 'Thermas dos Laranjais', 'Beach Park', 'Hot Park'];
+const PARKS = ['Beto Carrero World', 'Hopi Hari', 'Beach Park', 'Hot Park'];
 
 async function mockSubmitContact(page: Page): Promise<SubmitContactRequest[]> {
   const captured: SubmitContactRequest[] = [];

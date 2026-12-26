@@ -45,7 +45,7 @@ test.describe('layout do hub /parques-brasil', () => {
       page.getByRole('heading', { level: 1 }),
       page.getByRole('heading', { level: 2, name: 'Onde emitimos o ingresso oficial' }),
       page.getByRole('heading', { level: 2, name: 'Os aquáticos, com a viagem inteira montada' }),
-      page.getByRole('heading', { level: 2, name: 'Os cinco lado a lado' }),
+      page.getByRole('heading', { level: 2, name: 'Os quatro lado a lado' }),
       page.getByRole('heading', { level: 2, name: /^Cacau Park, em Itu/ }),
     ];
 
@@ -68,7 +68,7 @@ test.describe('layout do hub /parques-brasil', () => {
 
     // Os cards de parque já mostram cidade, dias e época no celular; a
     // comparação repetia tudo e a tabela pedia rolagem lateral de 44rem.
-    await expect(page.getByRole('heading', { name: 'Os cinco lado a lado' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Os quatro lado a lado' })).toBeHidden();
     await expect(page.locator('table')).toBeHidden();
 
     const hasHorizontalOverflow = await page.evaluate(
@@ -157,7 +157,7 @@ test.describe('layout do hub /parques-brasil', () => {
     await page.goto('/parques-brasil/');
 
     // Nome acessível medido no Chromium real: o sr-only precisa compor
-    // "Pedir orçamento do <parque>", senão os cinco botões ficam iguais.
+    // "Pedir orçamento do <parque>", senão os quatro botões ficam iguais.
     await page.getByRole('button', { name: 'Pedir orçamento do Beach Park' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Fale com um consultor' });

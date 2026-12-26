@@ -119,7 +119,7 @@ export const ProfileSelector: React.FC = () => {
           </div>
         ) : (
           <p className="text-sm leading-relaxed text-zinc-700">
-            Nenhum dos cinco encaixa direito nesse perfil. Conte pra gente: o consultor sugere a melhor saída, mesmo
+            Nenhum dos quatro encaixa direito nesse perfil. Conte pra gente: o consultor sugere a melhor saída, mesmo
             que seja outro destino.
           </p>
         )}

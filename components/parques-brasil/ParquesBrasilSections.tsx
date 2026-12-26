@@ -132,7 +132,7 @@ export const CredentialedSection: React.FC = () => {
 
 export const PackageSection: React.FC = () => {
   const matchedSlugs = useMatchedSlugs();
-  // Os que combinam sobem: no celular são três telas de rolagem, e o parque
+  // Os que combinam sobem: no celular são duas telas de rolagem, e o parque
   // recomendado não pode ficar por último. sort é estável.
   const parks = [...PACKAGE_PARKS].sort(
     (a, b) => Number(matchedSlugs.has(b.slug)) - Number(matchedSlugs.has(a.slug)),
@@ -147,7 +147,7 @@ export const PackageSection: React.FC = () => {
           Aqui não temos credenciamento. Montamos aéreo, hotel, transfer e ingresso, com um consultor do começo ao fim.
         </p>
 
-        <ul className="mt-12 grid gap-12 md:grid-cols-3 md:gap-6">
+        <ul className="mt-12 grid gap-12 md:grid-cols-2 md:gap-8">
           {parks.map((park, index) => (
             <ParkCard
               key={park.slug}
@@ -165,14 +165,14 @@ export const PackageSection: React.FC = () => {
 };
 
 // Só a partir de md. No celular os cards de parque logo acima já mostram
-// cidade, dias e época, um embaixo do outro; repetir os cinco em formato de
+// cidade, dias e época, um embaixo do outro; repetir os quatro em formato de
 // comparação somava ~1.900px de rolagem sem informação nova, e a tabela
 // pedia rolagem lateral de 44rem.
 export const ComparisonSection: React.FC = () => (
   <section className="hidden bg-white py-16 sm:py-24 md:block">
     <div className="container mx-auto px-6 max-w-5xl">
       <h2 className="font-display text-3xl sm:text-4xl font-extrabold leading-tight text-anhanga-dark">
-        Os cinco lado a lado
+        Os quatro lado a lado
       </h2>
       <p className="mt-4 text-lg leading-relaxed text-zinc-700 max-w-[65ch]">
         A comparação que costuma decidir a viagem numa conversa de WhatsApp.
