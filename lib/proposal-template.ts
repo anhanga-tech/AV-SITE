@@ -125,6 +125,19 @@ function titled(value: string, tag: 'h3' | 'p', className: string): string {
     return `<${tag} class="${className}">${escapeHtml(title)}</${tag}>${subtitle ? `<p class="subtitle">${escapeHtml(subtitle)}</p>` : ''}`;
 }
 
+type NamedItem = { name: string; title?: string };
+
+/** The bot's title as sent (#2065), or the head of the operator's catalog name. */
+function itemHeading(item: NamedItem): string {
+    return item.title ?? splitTitle(displayCase(item.name)).title;
+}
+
+/** With a title, only the internal preview shows the catalog name, so a wrong title is caught before sending. */
+function itemTitled(item: NamedItem, internalPreview: boolean): string {
+    if (!item.title) return titled(item.name, 'h3', 'title');
+    return `<h3 class="title">${escapeHtml(item.title)}</h3>${internalPreview ? `<p class="fine">Só na prévia · nome na operadora: ${escapeHtml(item.name)}</p>` : ''}`;
+}
+
 /** A connection: next flight from the same city within a day, in the same leg. */
 function isConnection(previous: Flight, next: Flight): boolean {
     if (previous.leg !== next.leg || !sameCity(previous.to, next.from)) return false;
@@ -241,10 +254,10 @@ function summaryItems(content: ProposalContent, flights: { roundTrip: boolean; j
         });
     }
     if (transfers.length) {
-        items.push({ icon: 'car', title: plural(transfers.length, 'traslado', 'traslados'), detail: transfers.length === 1 ? splitTitle(displayCase(transfers[0].name)).title : undefined });
+        items.push({ icon: 'car', title: plural(transfers.length, 'traslado', 'traslados'), detail: transfers.length === 1 ? itemHeading(transfers[0]) : undefined });
     }
     if (extras.length) {
-        const names = extras.map((extra) => splitTitle(displayCase(extra.name)).title);
+        const names = extras.map(itemHeading);
         items.push({ icon: 'ticket', title: plural(extras.length, 'passeio ou ingresso', 'passeios e ingressos'), detail: names.length <= 3 ? names.join(' · ') : undefined });
     }
     return items;
@@ -420,9 +433,9 @@ ${journeys.map((journey, i) => boardingPass(journey, i === journeys.length - 1 ?
 </section>`;
 }
 
-function transfersSection(transfers: ProposalContent['transfers']): string {
+function transfersSection(transfers: ProposalContent['transfers'], internalPreview: boolean): string {
     if (transfers.length === 0) return '';
-    const cards = transfers.map((transfer) => `<div class="box">${titled(transfer.name, 'h3', 'title')}${transfer.provider ? `<p class="fine">Operado por ${name(transfer.provider)}</p>` : ''}${list(transfer.cancellation.map(penalty), 'fine')}</div>`);
+    const cards = transfers.map((transfer) => `<div class="box">${itemTitled(transfer, internalPreview)}${transfer.provider ? `<p class="fine">Operado por ${name(transfer.provider)}</p>` : ''}${list(transfer.cancellation.map(penalty), 'fine')}</div>`);
     return `<section class="section" aria-labelledby="traslados"><h2 id="traslados">${icon('car')}Traslados</h2>${cards.join('')}</section>`;
 }
 
@@ -431,10 +444,10 @@ function extraDetails(description: string): string {
     return `${intro ? `<p>${escapeHtml(intro)}</p>` : ''}${list(items)}`;
 }
 
-function extrasSection(extras: ProposalContent['extras']): string {
+function extrasSection(extras: ProposalContent['extras'], internalPreview: boolean): string {
     if (extras.length === 0) return '';
     const cards = extras.map((extra) => `<div class="box">
-${extra.date ? `<p class="when">${icon('calendar')}${shortDay(extra.date)}</p>` : ''}${titled(extra.name, 'h3', 'title')}
+${extra.date ? `<p class="when">${icon('calendar')}${shortDay(extra.date)}</p>` : ''}${itemTitled(extra, internalPreview)}
 ${extra.description ? disclosure('Detalhes', extraDetails(extra.description)) : ''}
 </div>`);
     return `<section class="section" aria-labelledby="extras"><h2 id="extras">${icon('ticket')}Passeios e ingressos</h2>${cards.join('')}</section>`;
@@ -462,7 +475,7 @@ function conditionsSection(content: ProposalContent, airportNote?: string): stri
         if (!transfer.cancellation.length) continue;
         items.push({
             icon: 'car',
-            title: content.transfers.length === 1 ? 'Cancelamento do traslado' : `Traslado ${index + 1} · ${splitTitle(displayCase(transfer.name)).title}`,
+            title: content.transfers.length === 1 ? 'Cancelamento do traslado' : `Traslado ${index + 1} · ${itemHeading(transfer)}`,
             detail: transfer.cancellation.map(penalty).join(' '),
         });
     }
@@ -516,8 +529,8 @@ ${hero(content, flights.journeys)}
 ${voucher(content, flights, priceBlock(content, validUntil, links))}
 ${content.hotel ? hotelSection(content.hotel) : ''}
 ${flightsSection(flights.journeys, airportNote)}
-${transfersSection(content.transfers)}
-${extrasSection(content.extras)}
+${transfersSection(content.transfers, Boolean(options.internalPreview))}
+${extrasSection(content.extras, Boolean(options.internalPreview))}
 ${notesSection(content.notes)}
 ${conditionsSection(content, airportNote)}
 ${priceBlock(content, validUntil, links, true)}

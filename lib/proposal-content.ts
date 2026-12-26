@@ -46,8 +46,12 @@ export function isAllowedProposalPhoto(value: string): boolean {
 
 const photoUrl = z.string().max(500).refine(isAllowedProposalPhoto);
 
+const singleLine = (max: number) => text(max).refine((value) => !/\p{Cc}/u.test(value), { message: 'must be a single line' });
+
 /** One short line, e.g. "Pix ou cartão em até 10x sem juros". */
-export const paymentTerms = text(120).refine((terms) => !/\p{Cc}/u.test(terms), { message: 'payment terms must be a single line' });
+export const paymentTerms = singleLine(120);
+/** A clear name for a transfer or extra, e.g. "Passaporte Beto Carrero World: 1 dia" (#2065). */
+export const itemTitle = singleLine(120);
 
 export const proposalContentSchema = z.strictObject({
     // First word only (D6), whatever the caller sends.
@@ -98,11 +102,14 @@ export const proposalContentSchema = z.strictObject({
     )).max(12),
     transfers: z.array(z.strictObject({
         name: text(200),
+        // Shown instead of the operator's catalog name (#2065).
+        title: itemTitle.optional(),
         provider: text(120).optional(),
         cancellation: z.array(text(400)).max(10),
     })).max(10),
     extras: z.array(z.strictObject({
         name: text(200),
+        title: itemTitle.optional(),
         date: calendarDate.optional(),
         description: text(2000).optional(),
     })).max(20),

@@ -78,6 +78,8 @@ Content-Type: application/json
 - `validityDays`: opcional, de 1 a 15 (padrão 15, decisão D5). O bot pode encurtar, nunca estender.
 - `firstName` (`infotravel` e `aereo`): nome do cliente, enviado pelo bot. A página mostra só a primeira palavra (D6). O contato da cotação é o agente, nunca o cliente.
 - `payment` (`infotravel` e `aereo`, opcional): a forma de pagamento da Anhangá para esta proposta, em uma linha de até 120 caracteres, como `"Pix ou cartão em até 10x sem juros"`. Aparece junto do preço, exatamente como enviada; sem o campo, nada aparece. O site não calcula parcela nem confere o texto: valor de parcela só entra se quem envia tiver a condição fechada. Nunca copiar as condições da operadora (D7). Num `infotravel` que caiu no redirect, o texto não é gravado.
+- `titles` (`infotravel`, opcional): nome claro para traslados, passeios e ingressos; ver "Nomes dos itens".
+- `dryRun` (`infotravel`, opcional): com `true`, lê a cotação e responde 200 com os itens, sem criar link nem nota no Odoo.
 - Campos extras são recusados (400 `VALIDATION_ERROR`).
 
 Resposta 201:
@@ -94,6 +96,7 @@ Resposta 201:
 | 405 | `METHOD_NOT_ALLOWED` | Método diferente de POST |
 | 400 | `VALIDATION_ERROR` / `REDIRECT_NOT_ALLOWED` | Corpo inválido / link fora da allowlist |
 | 400 | `INVALID_QUOTATION` | `type: "aereo"` e a cotação não serve; `reason` diz o motivo (ver "Proposta aérea (P10)") |
+| 400 | `UNKNOWN_ITEM` | `titles` cita um item que não está na cotação (nada é gravado); `items` traz os nomes certos |
 | 409 | `QUOTATION_EXPIRED` | `type: "infotravel"` e a operadora diz que a cotação já venceu (nada é gravado): pedir cotação nova |
 | 429 | `RATE_LIMIT_EXCEEDED` | Mais de 30 pedidos por minuto do mesmo IP |
 | 500 | `CONFIG_ERROR` | Falta `PROPOSAL_API_SECRET` ou `PROPOSAL_PREVIEW_SECRET` (nada é gravado) |
@@ -103,6 +106,22 @@ Resposta 201:
 **Configurar no Cloudflare Pages:** `PROPOSAL_API_SECRET` (gerar com `openssl rand -hex 32`), em Production e Preview, e o mesmo valor no bot. Sem ele, o endpoint responde 500 e não cria nada.
 
 Os logs (`CREATE_PROPOSAL`) trazem só `requestId`, etapa e tipo. Nunca o corpo, o id, o `leadId` ou o link da operadora; em erro de validação, só o caminho dos campos.
+
+### Nomes dos itens (#2065)
+
+O nome de catálogo da operadora pode não dizer nada ao cliente ("P. 01 DIA ANTECIPADO - 2º Lote" é o passaporte do Beto Carrero World). Cada operadora tem o próprio padrão, então quem cria a proposta escreve o título. Código em `lib/proposal-item-titles.ts`.
+
+1. Mandar o pedido com `"dryRun": true`. A resposta 200 traz `data.items`, com `kind` (`transfer` ou `extra`), `name` (nome na operadora) e, se houver, `date`. Sem página, `mode` vem `redirect` e `items` vazio.
+2. Mandar o pedido de verdade, sem `dryRun`, com um título para cada nome confuso:
+
+```json
+"titles": [{ "item": "P. 01 DIA ANTECIPADO - 2º Lote", "title": "Passaporte Beto Carrero World: 1 dia" }]
+```
+
+- `item` é o `name` do passo 1. Maiúsculas, acentos e espaços não contam. Se dois itens têm o mesmo nome, o título vale para os dois.
+- `title` tem uma linha de até 120 caracteres e aparece exatamente como enviado, no lugar do nome e do subtítulo. Sem título, a página mostra o nome da operadora, como antes.
+- O nome original continua gravado. A prévia interna mostra os dois, para conferir antes de enviar ao cliente; a página do cliente mostra só o título.
+- Num `infotravel` que caiu no redirect, os títulos não são gravados nem conferidos.
 
 ## Webhook de abertura (P6)
 
