@@ -251,12 +251,25 @@ Os logs trazem só o `reason`, nunca valores da cotação.
 
 `type: "infotravel"` com o link do orçamento em `redirectUrl` (`https://premium.infotravel.com.br/orcamento-web/pt/link?token=…`):
 
-1. O token sai da query bruta do link; o `companyCode` sai do próprio token (base64 de `RCA | <reserva> | <hash>`).
-2. `services/infotravel.ts` faz os mesmos dois GETs públicos que a página da operadora faz, sem login: `main.getBooking` (`{token, clientUrl}`) e `main.getHotel` (`{companyCode, hotelKey}`), em `https://premium.infotravel.com.br/orcamento-web/api/trpc/…?batch=1&input=…`. Host fixo, prazo total de 6 s.
+1. O token sai da query bruta do link e segue para a operadora como veio. O conteúdo dele não é interpretado: a RCA já mudou o formato uma vez, de `RCA | <reserva> | <hash>` para `1|RCA|<reserva>|<assinatura>` (#2128).
+2. `services/infotravel.ts` faz os mesmos dois GETs públicos que a página da operadora faz, sem login: `main.getBooking` (`{token, clientUrl}`) e `main.getHotel` (`{token, hotelKey, clientUrl}`), em `https://premium.infotravel.com.br/orcamento-web/api/trpc/…?batch=1&input=…`. Host fixo, prazo total de 6 s.
 3. `lib/infotravel-normalize.ts` monta o JSON normalizado e confere: um pacote, um quarto, tudo em BRL, `status: QUOTATION`, nenhuma categoria que a página não mostra (seguro, carro, trem, cruzeiro… no pacote ou na raiz da reserva) e **total = soma de todos os preços ao centavo** (inclui o ajuste de comissão, que nunca aparece).
 4. `fromInfotravelNormalized` (P9) gera o conteúdo, e a proposta é salva como página.
 
 Qualquer falha cai no **redirect rastreado** para o mesmo link (P2). A resposta traz `mode: "page" | "redirect"` e, no redirect, `fallbackReason`: `pages_disabled`, `invalid_token`, `timeout`, `http_error`, `unexpected_response`, `unexpected_shape`, `unsupported_quotation`, `total_mismatch` ou `invalid_content`.
+
+Dois campos opcionais, na resposta (com ou sem `dryRun`) e no log, dizem mais sobre a falha (#2128) sem citar o link nem o token. `upstreamStatus` acompanha `http_error` quando a operadora respondeu, com o status HTTP. `linkProblem` acompanha `invalid_token`, que é sempre um problema do link recebido (a operadora nem chega a ser chamada, então não significa token vencido):
+
+| `linkProblem` | O que aconteceu com o link |
+|---|---|
+| `missing` | Não tem o parâmetro `token` |
+| `encoding` | Codificação `%` quebrada, em geral link cortado |
+| `length` | Token vazio, cortado (menos de 8 caracteres) ou longo demais (mais de 512) |
+| `characters` | Caracteres fora do base64: token mascarado (`***`), com reticências ou codificado duas vezes |
+
+Em todos, copiar de novo o link inteiro da operadora.
+
+**Situação em 27/12/2026:** num teste fora da produção, a RCA respondeu `403 FORBIDDEN` ao `main.getBooking` chamado como o adaptador chama, embora o mesmo orçamento abra na página dela. Se a produção receber o mesmo, todo `infotravel` vira redirect com `fallbackReason: "http_error"` e `upstreamStatus: 403`. O adaptador não imita a página da operadora para passar por esse bloqueio: a liberação depende de acordo com a RCA (#2128).
 
 Se a cotação informar `expirationDate`, a página nunca vale além dela: a validade é o menor entre o pedido (padrão 15 dias) e o prazo da operadora. Uma cotação já vencida é recusada com 409 `QUOTATION_EXPIRED`, sem redirect: o redirect manteria o token da reserva ativo por 15 dias depois do fim da cotação (#1925).
 

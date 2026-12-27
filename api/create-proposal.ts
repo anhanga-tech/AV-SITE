@@ -35,7 +35,7 @@ import { paymentTerms, type ProposalContent } from '../lib/proposal-content';
 import { fromInfotravelNormalized } from '../lib/proposal-infotravel';
 import { applyItemTitles, itemTitlesSchema, listProposalItems, type ItemTitles, type ProposalItem } from '../lib/proposal-item-titles';
 import { fromAereoQuotation } from '../lib/proposal-aereo';
-import { fetchInfotravelQuotation, InfotravelError, type InfotravelDeps } from '../services/infotravel';
+import { fetchInfotravelQuotation, InfotravelError, type InfotravelDeps, type InfotravelLinkProblem } from '../services/infotravel';
 import { PROPOSAL_VALIDITY_SECONDS, saveProposal, type ProposalStoreDeps } from '../lib/proposal-store';
 import { timingSafeEqual } from '../lib/security';
 
@@ -95,6 +95,13 @@ const BodySchema = z.discriminatedUnion('type', [
 type FallbackReason = 'pages_disabled' | 'invalid_token' | 'timeout' | 'http_error' | 'unexpected_response'
     | 'unexpected_shape' | 'unsupported_quotation' | 'total_mismatch' | 'invalid_content';
 
+/** Why there's no page. `linkProblem` and `upstreamStatus` narrow it down (#2128), without link data. */
+interface Fallback {
+    fallbackReason: FallbackReason;
+    linkProblem?: InfotravelLinkProblem;
+    upstreamStatus?: number;
+}
+
 /** Default off until the privacy policy covers proposal pages (#1925). */
 function arePagesEnabled(): boolean {
     return process.env.PROPOSAL_PAGES_ENABLED?.trim().toLowerCase() === 'true';
@@ -105,7 +112,7 @@ async function buildInfotravelContent(
     link: string,
     page: { firstName?: string; payment?: string },
     deps: InfotravelDeps,
-): Promise<{ content: ProposalContent; quotationExpiresAt?: number } | { fallbackReason: FallbackReason }> {
+): Promise<{ content: ProposalContent; quotationExpiresAt?: number } | Fallback> {
     if (!arePagesEnabled()) return { fallbackReason: 'pages_disabled' };
     try {
         const quotation = await fetchInfotravelQuotation(link, deps);
@@ -116,7 +123,10 @@ async function buildInfotravelContent(
             quotationExpiresAt: Number.isNaN(expiration) ? undefined : expiration,
         };
     } catch (error) {
-        if (error instanceof InfotravelError || error instanceof InfotravelNormalizeError) return { fallbackReason: error.reason };
+        if (error instanceof InfotravelError) {
+            return { fallbackReason: error.reason, linkProblem: error.linkProblem, upstreamStatus: error.status };
+        }
+        if (error instanceof InfotravelNormalizeError) return { fallbackReason: error.reason };
         // Class only: the message can carry the link (and its token) or quotation data.
         logger.error('CREATE_PROPOSAL', {
             stage: 'infotravel_content_failed',
@@ -179,7 +189,7 @@ interface ProposalPlan {
     content?: ProposalContent;
     redirectUrl?: string;
     validitySeconds: number;
-    fallbackReason?: FallbackReason;
+    fallback?: Fallback;
 }
 
 /** `redirect` and `infotravel`: the operator link, read as a page when possible. */
@@ -220,7 +230,7 @@ async function planOperatorProposal(
     return {
         ...(content ? { content } : { redirectUrl }),
         validitySeconds: Math.min(requestedSeconds, remainingSeconds),
-        fallbackReason: built && 'fallbackReason' in built ? built.fallbackReason : undefined,
+        fallback: built && 'fallbackReason' in built ? built : undefined,
     };
 }
 
@@ -298,15 +308,15 @@ export async function handleCreateProposal(request: Request, deps: CreateProposa
     const body = parsed.data;
     const plan = body.type === 'aereo' ? planAereoProposal(body, requestId) : await planOperatorProposal(body, requestId, deps);
     if (plan instanceof Response) return plan;
-    const { content, redirectUrl, validitySeconds, fallbackReason } = plan;
+    const { content, redirectUrl, validitySeconds, fallback } = plan;
     const mode = content ? 'page' : 'redirect';
 
     if (body.type === 'infotravel' && body.dryRun) {
-        logger.info('CREATE_PROPOSAL', { requestId, stage: 'dry_run', type: body.type, mode, fallbackReason });
+        logger.info('CREATE_PROPOSAL', { requestId, stage: 'dry_run', type: body.type, mode, ...fallback });
         return json({
             ok: true,
             requestId,
-            data: { mode, ...(fallbackReason ? { fallbackReason } : {}), items: content ? listProposalItems(content) : [] },
+            data: { mode, ...fallback, items: content ? listProposalItems(content) : [] },
         }, 200, requestId);
     }
 
@@ -336,7 +346,7 @@ export async function handleCreateProposal(request: Request, deps: CreateProposa
     // The proposal exists either way: a CRM failure is reported, not fatal (#1904).
     const crmNote = await postProposalNote(body.leadId, buildProposalSentNote({ url, expiresAt: saved.expiresAt }), deps.odoo);
 
-    logger.info('CREATE_PROPOSAL', { requestId, stage: 'created', type: body.type, mode, fallbackReason, crmNote });
+    logger.info('CREATE_PROPOSAL', { requestId, stage: 'created', type: body.type, mode, ...fallback, crmNote });
 
     return json({
         ok: true,
@@ -347,7 +357,7 @@ export async function handleCreateProposal(request: Request, deps: CreateProposa
             previewUrl,
             expiresAt: new Date(saved.expiresAt).toISOString(),
             mode,
-            ...(fallbackReason ? { fallbackReason } : {}),
+            ...fallback,
             crmNote,
         },
     }, 201, requestId);
