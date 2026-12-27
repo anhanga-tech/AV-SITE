@@ -7,7 +7,7 @@ import { scrubSensitiveUrl } from '../lib/error-tracking.ts';
 import { htmlToText, normalizeInfotravelQuotation } from '../lib/infotravel-normalize.ts';
 import { handleProposalRequest } from '../lib/proposal-page.ts';
 import { loadProposal } from '../lib/proposal-store.ts';
-import { companyCodeFromToken, extractInfotravelToken, fetchInfotravelQuotation } from '../services/infotravel.ts';
+import { fetchInfotravelQuotation, readInfotravelToken } from '../services/infotravel.ts';
 import { createFakeProposalRedis } from './helpers/fake-proposal-redis.ts';
 import { pageText } from './helpers/page-text.ts';
 
@@ -93,13 +93,10 @@ function withFirstFlight(changes: Record<string, unknown>) {
 const INFOTRAVEL_BODY = { type: 'infotravel', redirectUrl: LINK, leadId: 987654321, firstName: 'Ana Paula Souza' };
 
 test('the token is read from the raw query, base64 padding and plus signs intact', () => {
-    assert.equal(extractInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?token=ab+cd/ef==&shouldShowPay=true'), 'ab+cd/ef==');
-    assert.equal(extractInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?x=1&token=ab%2Bcd%2Fef%3D%3D'), 'ab+cd/ef==');
-    assert.equal(extractInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?tokens=abcdefgh'), null);
-    assert.equal(extractInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?token=%E0%A4%A'), null);
-    assert.equal(companyCodeFromToken(TOKEN), 'RCA');
-    assert.equal(companyCodeFromToken(Buffer.from('rca; drop | 1').toString('base64')), null);
-    assert.equal(companyCodeFromToken('!!!'), null);
+    assert.deepEqual(readInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?token=ab+cd/ef==&shouldShowPay=true'), { token: 'ab+cd/ef==' });
+    assert.deepEqual(readInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?x=1&token=ab%2Bcd%2Fef%3D%3D'), { token: 'ab+cd/ef==' });
+    assert.deepEqual(readInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?tokens=abcdefgh'), { problem: 'missing' });
+    assert.deepEqual(readInfotravelToken('https://premium.infotravel.com.br/orcamento-web/pt/link?token=%E0%A4%A'), { problem: 'encoding' });
 });
 
 test('the client makes the operator page\'s own two GETs, on the fixed API host', async () => {
@@ -116,7 +113,7 @@ test('the client makes the operator page\'s own two GETs, on the fixed API host'
     assert.equal(api.calls[0].pathname, '/orcamento-web/api/trpc/main.getBooking');
     assert.deepEqual(api.input(api.calls[0]), { token: TOKEN, clientUrl: LINK });
     assert.equal(api.calls[1].pathname, '/orcamento-web/api/trpc/main.getHotel');
-    assert.deepEqual(api.input(api.calls[1]), { companyCode: 'RCA', hotelKey: BOOKING.bookingPackages[0].bookingHotels[0].hotel.keyDetail, clientUrl: LINK });
+    assert.deepEqual(api.input(api.calls[1]), { token: TOKEN, hotelKey: BOOKING.bookingPackages[0].bookingHotels[0].hotel.keyDetail, clientUrl: LINK });
 });
 
 test('API failures are typed, never echoing the upstream body', async () => {
@@ -308,6 +305,58 @@ test('any extraction failure falls back to the tracked redirect for the same lin
         assert.equal(redirect.status, 302);
         assert.equal(redirect.headers.get('Location'), LINK.replace('shouldShowPay=true', 'shouldShowPay=false'));
     }
+});
+
+test('a token in the format RCA adopted by December 2026 is sent to the operator as it came (#2128)', async () => {
+    // `1|RCA|<booking>|<16 raw bytes>`, unpadded; made up, like the one above.
+    const token = Buffer.concat([Buffer.from('1|RCA|7654321|'), Buffer.alloc(16, 0xc0)]).toString('base64url');
+    const link = `https://premium.infotravel.com.br/orcamento-web/pt/link?token=${token}`;
+    const api = operatorApi();
+
+    assert.deepEqual(await fetchInfotravelQuotation(link, { fetch: api.fetch }), { booking: BOOKING, hotel: HOTEL });
+    assert.deepEqual(api.calls.map((url) => api.input(url).token), [token, token]);
+});
+
+test('an unreadable token says where the reading stopped, in the response and the log, without calling the operator', async (t) => {
+    const { deps } = setup(t);
+    const logged: string[] = [];
+    for (const method of ['log', 'info', 'warn', 'error'] as const) {
+        t.mock.method(console, method, (...args: unknown[]) => {
+            logged.push(args.map((arg) => JSON.stringify(arg) ?? String(arg)).join(' '));
+        });
+    }
+    const base = 'https://premium.infotravel.com.br/orcamento-web/pt/link';
+    const cases: Array<[string, string]> = [
+        [`${base}?shouldShowPay=true`, 'missing'],
+        [`${base}?token=${TOKEN.slice(0, 6)}`, 'length'],
+        [`${base}?token=${TOKEN.slice(0, 10)}***`, 'characters'],
+        [`${base}?token=${encodeURIComponent(encodeURIComponent(`${TOKEN}+=`))}`, 'characters'],
+    ];
+    for (const [redirectUrl, problem] of cases) {
+        for (const dryRun of [true, false]) {
+            logged.length = 0;
+            const api = operatorApi();
+            const { data } = await (await handleCreateProposal(create({ ...INFOTRAVEL_BODY, redirectUrl, dryRun }), { ...deps, infotravel: { fetch: api.fetch } })).json();
+            assert.equal(data.mode, 'redirect', problem);
+            assert.equal(data.fallbackReason, 'invalid_token', problem);
+            assert.equal(data.linkProblem, problem);
+            assert.equal(api.calls.length, 0);
+            const output = logged.join('\n');
+            assert.ok(output.includes(`"linkProblem":"${problem}"`), `${problem} not logged`);
+            assert.ok(!output.includes(TOKEN.slice(0, 10)));
+        }
+    }
+});
+
+test('an operator refusal reports its HTTP status next to the reason', async (t) => {
+    const { deps } = setup(t);
+    const api = operatorApi({ booking: () => new Response(null, { status: 403 }) });
+
+    const { data } = await (await handleCreateProposal(create(INFOTRAVEL_BODY), { ...deps, infotravel: { fetch: api.fetch } })).json();
+
+    assert.equal(data.fallbackReason, 'http_error');
+    assert.equal(data.upstreamStatus, 403);
+    assert.ok(!('linkProblem' in data));
 });
 
 test('the booking token never reaches the logs, and the tRPC input is redacted in Sentry URLs', async (t) => {

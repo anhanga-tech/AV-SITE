@@ -4,7 +4,7 @@
  * only the link token — no login, no cookie.
  *
  * - `main.getBooking` `{token, clientUrl}` → the quotation (items, prices);
- * - `main.getHotel` `{companyCode, hotelKey}` → the hotel's photos, amenities
+ * - `main.getHotel` `{token, hotelKey, clientUrl}` → the hotel's photos, amenities
  *   and description.
  *
  * The base URL is fixed: the caller's link never chooses the host. Both calls
@@ -21,8 +21,23 @@ const TOTAL_DEADLINE_MS = 6000;
 
 export type InfotravelFailureReason = 'invalid_token' | 'timeout' | 'http_error' | 'unexpected_response';
 
+/**
+ * Why a link's token can't be used (#2128). Fixed labels: they say where the
+ * reading stopped and never quote the link or the token.
+ */
+export type InfotravelLinkProblem =
+    | 'missing' // no `token` parameter in the link
+    | 'encoding' // broken percent-encoding
+    | 'length' // empty, cut short or far too long
+    | 'characters'; // not base64: masked, or percent-encoded twice
+
 export class InfotravelError extends Error {
-    constructor(readonly reason: InfotravelFailureReason, readonly status?: number) {
+    constructor(
+        readonly reason: InfotravelFailureReason,
+        readonly status?: number,
+        /** Set with `invalid_token` only. */
+        readonly linkProblem?: InfotravelLinkProblem,
+    ) {
         super(`INFOTRAVEL:${reason}${status ? `:${status}` : ''}`);
         this.name = 'InfotravelError';
     }
@@ -46,38 +61,34 @@ const bookingHotelKeySchema = z.object({
     })).min(1),
 });
 
+type TokenReading = { token: string } | { problem: InfotravelLinkProblem };
+
 /**
  * The token from the operator link, read from the raw query: `searchParams`
- * would turn a base64 `+` into a space.
+ * would turn a base64 `+` into a space. Opaque on purpose: the operator changed
+ * what it encodes once already, and every link failed until we noticed (#2128).
  */
-export function extractInfotravelToken(link: string): string | null {
+export function readInfotravelToken(link: string): TokenReading {
     let search: string;
     try {
         search = new URL(link).search;
     } catch {
-        return null;
+        return { problem: 'missing' };
     }
     for (const pair of search.replace(/^\?/, '').split('&')) {
         const separator = pair.indexOf('=');
         if (separator <= 0 || pair.slice(0, separator) !== 'token') continue;
+        let token: string;
         try {
-            const token = decodeURIComponent(pair.slice(separator + 1));
-            return /^[A-Za-z0-9+/=_-]{8,512}$/.test(token) ? token : null;
+            token = decodeURIComponent(pair.slice(separator + 1));
         } catch {
-            return null;
+            return { problem: 'encoding' };
         }
+        if (!/^[A-Za-z0-9+/=_-]*$/.test(token)) return { problem: 'characters' };
+        if (token.length < 8 || token.length > 512) return { problem: 'length' };
+        return { token };
     }
-    return null;
-}
-
-/** The token is base64 of `RCA | <booking> | <hash>`; the first part is the company code. */
-export function companyCodeFromToken(token: string): string | null {
-    try {
-        const [company] = atob(token.replace(/-/g, '+').replace(/_/g, '/')).split(' | ');
-        return /^[A-Z0-9]{2,10}$/.test(company ?? '') ? company : null;
-    } catch {
-        return null;
-    }
+    return { problem: 'missing' };
 }
 
 async function callProcedure(
@@ -118,9 +129,9 @@ async function callProcedure(
 
 /** Fetches the quotation behind an operator link. Throws InfotravelError. */
 export async function fetchInfotravelQuotation(link: string, deps: InfotravelDeps = {}): Promise<InfotravelQuotation> {
-    const token = extractInfotravelToken(link);
-    const companyCode = token ? companyCodeFromToken(token) : null;
-    if (!token || !companyCode) throw new InfotravelError('invalid_token');
+    const reading = readInfotravelToken(link);
+    if ('problem' in reading) throw new InfotravelError('invalid_token', undefined, reading.problem);
+    const { token } = reading;
 
     const deadline = (deps.now ?? Date.now)() + TOTAL_DEADLINE_MS;
     const booking = await callProcedure('main.getBooking', { token, clientUrl: link }, deadline, deps);
@@ -129,7 +140,7 @@ export async function fetchInfotravelQuotation(link: string, deps: InfotravelDep
     if (!keys.success) throw new InfotravelError('unexpected_response');
     const hotelKey = keys.data.bookingPackages[0].bookingHotels?.[0]?.hotel.keyDetail;
     const hotel = hotelKey
-        ? await callProcedure('main.getHotel', { companyCode, hotelKey, clientUrl: link }, deadline, deps)
+        ? await callProcedure('main.getHotel', { token, hotelKey, clientUrl: link }, deadline, deps)
         : null;
 
     return { booking, hotel };
