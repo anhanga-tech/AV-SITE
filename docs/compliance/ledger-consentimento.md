@@ -21,7 +21,7 @@ id, subjectKey, purpose, action, noticeVersion, origin, occurredAt, recordedAt
 
 - `occurredAt` é o momento do ato do titular e ordena o estado efetivo.
 - `recordedAt` é o carimbo do servidor e serve de desempate e de trilha.
-- O texto do aviso fica em `lib/consent-notices.ts`, versão `2026-10-13`. O evento guarda a versão, não o texto inteiro.
+- O texto do aviso fica em `lib/consent-notices.ts`, versão em `ADS_NOTICE_VERSION`. O evento guarda a versão, não o texto inteiro.
 - O mesmo `id` é replay: não duplica e não muda o carimbo original. Se a tentativa anterior gravou o evento mas não a lista do sujeito, o replay completa a lista.
 - Um grant com `occurredAt` anterior a uma revogação entra no histórico e não restaura o consentimento. Um grant novo, com ato mais recente, restaura.
 - Lead e contato reutilizam o `eventId` da tentativa, então o retry daquele envio é replay. Quiz e waitlist não mandam id: cada envio recebe um id opaco novo, sem o e-mail na chave. Reenviar o checkbox depois da revogação restaura.

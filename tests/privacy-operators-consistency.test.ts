@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ADS_NOTICE_TEXT } from '../lib/consent-notices.ts';
 
 // A Política de Privacidade precisa bater com a matriz de operadores
 // (docs/compliance/transferencias-internacionais.md, issue #1542). Achado LGPD-04:
@@ -139,4 +140,14 @@ test('seção 10 não afirma garantias de transferência sem evidência', () => 
 test('página de exclusão de dados não cita sistemas aposentados', () => {
   const deletionPage = read('pages/ExclusaoDados.tsx');
   assert.doesNotMatch(deletionPage, /Salesforce|HubSpot|\bGTM\b|Google Tag Manager/);
+});
+
+test('aviso, painel e política dizem que as estatísticas da Cloudflare continuam após a recusa', () => {
+  const stays = 'statísticas da Cloudflare, uma delas com cookie, continuam ativas.';
+
+  assert.ok(ADS_NOTICE_TEXT.includes(stays));
+  assert.ok(read('components/CookiePreferences.tsx').includes(stays));
+  for (const section of ['PrivacySection4MetodosColeta', 'PrivacySection9Cookies']) {
+    assert.match(read(`components/privacy/${section}.tsx`), /cfz_zaraz-analytics/);
+  }
 });
