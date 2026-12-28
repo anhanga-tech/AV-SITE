@@ -6,12 +6,12 @@ import { formatSaoPauloDateTime } from '../lib/proposal-odoo-notes.ts';
 import { handleProposalRequest, type ProposalPageDeps } from '../lib/proposal-page.ts';
 import { createProposalPreviewSignature } from '../lib/proposal-preview.ts';
 import { saveProposal } from '../lib/proposal-store.ts';
-import { PROPOSAL_REOPEN_NOTIFY_GAP_MS } from '../lib/proposal-webhook.ts';
+import { PROPOSAL_REOPEN_NOTIFY_GAP_MS } from '../lib/proposal-opens.ts';
 import { createFakeProposalRedis } from './helpers/fake-proposal-redis.ts';
 import { clearOdooEnv, createOdooMock, setOdooEnv, type OdooMockOptions } from './odoo-mock.ts';
 
 // Issue #1904: internal notes on the Odoo lead when a proposal is sent and
-// when the customer opens it (the same opens that notify the sales bot).
+// when the customer opens it (the same opens that schedule the follow-up task).
 
 const ORIGIN = 'https://www.anhanga.tur.br';
 const API_SECRET = 'test-proposal-api-secret';

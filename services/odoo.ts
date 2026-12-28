@@ -187,6 +187,15 @@ export interface CreateLeadOptions {
     onCreated?: (leadId: number) => void;
 }
 
+export interface LeadActivity {
+    summary: string;
+    /** HTML: the caller escapes any value it interpolates. */
+    note: string;
+    /** `YYYY-MM-DD`. */
+    dateDeadline: string;
+    userId?: number;
+}
+
 export interface OdooSession {
     upsertPartner: (fields: OdooPartnerFields, options?: UpsertPartnerOptions) => Promise<number>;
     /**
@@ -221,6 +230,12 @@ export interface OdooSession {
      * team, never e-mailed to followers — so it can't reach the customer.
      */
     postLeadNote: (leadId: number, body: string) => Promise<void>;
+    /**
+     * Schedules a to-do on the lead, or updates the pending one with the same
+     * summary, so repeated events never pile up tasks (#2034). Without
+     * `userId`, Odoo assigns it to this session's user.
+     */
+    upsertLeadActivity: (leadId: number, activity: LeadActivity) => Promise<void>;
     /** Reads named fields of one `crm.lead` (archived included); `null` when the id doesn't exist. */
     readLead: (leadId: number, fields: readonly string[]) => Promise<Record<string, unknown> | null>;
     /** Writes fields on one `crm.lead` (the caller owns which fields; no public form reaches this). */
@@ -371,6 +386,35 @@ export async function openOdooSession(config: OdooConfig): Promise<OdooSession> 
                 deadline,
                 { body, message_type: 'comment', subtype_xmlid: 'mail.mt_note' },
             );
+        },
+        async upsertLeadActivity(leadId, { summary, note, dateDeadline, userId }) {
+            const pending = await executeKw<{ id: number }[]>(
+                config,
+                uid,
+                'mail.activity',
+                'search_read',
+                [[['res_model', '=', 'crm.lead'], ['res_id', '=', leadId], ['summary', '=', summary]], ['id']],
+                deadline,
+                { limit: 1, order: 'id asc' },
+            );
+            if (pending[0]) {
+                await executeKw<boolean>(
+                    config,
+                    uid,
+                    'mail.activity',
+                    'write',
+                    [[pending[0].id], { note, date_deadline: dateDeadline }],
+                    deadline,
+                );
+                return;
+            }
+            await executeKw<unknown>(config, uid, 'crm.lead', 'activity_schedule', [[leadId]], deadline, {
+                act_type_xmlid: 'mail.mail_activity_data_todo',
+                date_deadline: dateDeadline,
+                summary,
+                note,
+                ...(userId === undefined ? {} : { user_id: userId }),
+            });
         },
         async readLead(leadId, fields) {
             const rows = await executeKw<Record<string, unknown>[]>(

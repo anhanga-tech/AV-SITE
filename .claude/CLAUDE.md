@@ -75,9 +75,6 @@ PROPOSAL_PREVIEW_SECRET=      # HMAC-SHA256 key (lib/proposal-preview.ts) — ve
 PROPOSAL_API_SECRET=          # Bearer do bot comercial em /api/create-proposal — ver docs/ops/proposta-link.md
 OFFER_LINK_SECRET=            # Bearer de /api/create-offer-link e /api/offer-link-stats — ver docs/ops/oferta-link.md. Segredo novo, separado de PROPOSAL_API_SECRET
 PROPOSAL_PAGES_ENABLED=       # 'true' libera propostas com página (type infotravel); padrão desligado até a #1925
-PROPOSAL_WEBHOOK_URL=         # Receptor (https) do aviso de abertura de proposta (lib/proposal-webhook.ts)
-PROPOSAL_WEBHOOK_KEY=         # Bearer da automação receptora (chave de envio do painel da Clara)
-PROPOSAL_WEBHOOK_SECRET=      # HMAC-SHA256 do envelope do aviso de abertura; o mesmo valor no receptor
 OPENBOT_LEAD_WEBHOOK_URL=     # Receptor (https) do aviso de crm.lead novo para a agente Lis (lib/lead-created-webhook.ts)
 OPENBOT_LEAD_WEBHOOK_SECRET=  # HMAC-SHA256 do aviso de lead novo; o mesmo valor no receptor — ver docs/ops/lead-webhook-openbot.md
 

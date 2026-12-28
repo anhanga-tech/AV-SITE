@@ -8,9 +8,9 @@
 |---|---|
 | **Controlador (exportador)** | Anhangá Turismo Ltda. — CNPJ 37.036.732/0001-41 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva — privacidade@anhanga.tur.br |
-| **Versão** | 0.24 |
+| **Versão** | 0.27 |
 | **Data de elaboração** | 11/09/2026 |
-| **Última revisão** | 25/12/2026 |
+| **Última revisão** | 28/12/2026 |
 | **Status** | Rascunho — levantamento técnico feito a partir do código; evidências contratuais e revisão jurídica **pendentes** |
 | **Issue** | [#1542](https://github.com/anhanga-tech/AV-SITE/issues/1542) (achados LGPD-04 e LGPD-05 da auditoria de 28/08/2026) |
 | **Documentos relacionados** | [`ripd-legitimo-interesse.md`](./ripd-legitimo-interesse.md) · [`direitos-dos-titulares.md`](./direitos-dos-titulares.md) · Política de Privacidade (`components/privacy/`, seções 5 a 8 e 10) · `pages/ExclusaoDados.tsx` |
@@ -102,7 +102,7 @@ Exportador em todas as linhas: Anhangá Turismo Ltda. (Brasil).
 |---|---|
 | **Importador** | Odoo S.A. (Bélgica) |
 | **Serviços em uso** | Odoo Online — recebe os 5 formulários do site via JSON-RPC (`services/odoo.ts`) e as notas internas do link de proposta no `crm.lead` (`lib/proposal-odoo-notes.ts`) |
-| **Dados** | Nome, e-mail, telefone, perfil de viagem/BANT, **empresa, cargo e indicação** do formulário corporativo (`partner_name`, `function` e descrição do `crm.lead` — `lib/odoo-lead-mapping.ts`), UTMs e click IDs, `x_ga_client_id`, consentimento LGPD, nota NPS e **respostas livres do NPS** (motivo da nota e destaque da viagem, gravados no campo `comment` do parceiro — `lib/odoo-lead-mapping.ts`), que podem conter dados pessoais adicionais. Link de proposta (#1894): nota "Proposta enviada" com o link do cliente e a validade, e nota "Proposta aberta" com data, hora e número da abertura — `código` |
+| **Dados** | Nome, e-mail, telefone, perfil de viagem/BANT, **empresa, cargo e indicação** do formulário corporativo (`partner_name`, `function` e descrição do `crm.lead` — `lib/odoo-lead-mapping.ts`), UTMs e click IDs, `x_ga_client_id`, consentimento LGPD, nota NPS e **respostas livres do NPS** (motivo da nota e destaque da viagem, gravados no campo `comment` do parceiro — `lib/odoo-lead-mapping.ts`), que podem conter dados pessoais adicionais. Link de proposta (#1894): nota "Proposta enviada" com o link do cliente e a validade, nota "Proposta aberta" com data, hora e número da abertura, e tarefa de retorno com mensagem sugerida, primeiro nome e destino — `código` |
 | **Finalidade** | Gestão comercial de leads e relacionamento |
 | **Duração** | 5 anos após a última interação (política, seção 7.1) — aprovação da tabela de retenção em #1544 |
 | **País/região** | O IP do banco resolve para OVH em Montréal, Canadá — `indício técnico`. Região do datacenter do banco — `a confirmar` no painel da assinatura Odoo |
@@ -227,18 +227,18 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 | ONER Travel | Citado na política (seção 6.1), mas sem integração no código do site. Se houver transferência internacional no fluxo operacional (fora do site), registrar no ROPA (#1547) |
 | GitHub OAuth do Decap CMS | O login de `/admin` autentica por OAuth no GitHub (`api/auth.ts`) — dados de conta de colaboradores, não de clientes nem de visitantes. Registrar no ROPA (#1547). O GitHub como destinatário de dados de clientes está na 2.11; o carregamento do bundle do CMS, na 2.9 |
 
-### 2.14 Anysphere, Inc. — assistente comercial (Cursor / Grok Bot)
+### 2.14 Anysphere, Inc. — criação de links de proposta (Cursor / Grok Bot)
 
 | Campo | Detalhe |
 |---|---|
-| **Importador** | Anysphere, Inc. (EUA), que opera o Cursor e dá o acesso ao Grok Bot (produto da xAI distribuído com o Cursor) — `doc pública` (x.ai/legal/x-subscription-terms-of-service) |
-| **Serviços em uso** | A Clara é um agente do Grok Bot; o gatilho é uma automação ("rotina") do Cursor. O aviso ao Felipe, com nome, estágio, destino, datas e o link da nota "Proposta enviada", é entregue no chat do próprio Grok Bot, sem outro canal (Felipe, 23/10/2026). O site faz `POST` no gatilho da automação a cada abertura que gera aviso (`lib/proposal-webhook.ts`, #1900) |
-| **Dados** | Envelope assinado com `leadId` do Odoo, `proposalRef` (hash do id, sem o id), `openCount`, `isFirstOpen`, `openedAt` e `previousOpenAt`. Sem o link, o id, os dados da viagem ou dados de contato — `código`. **Fora do envelope:** o assistente lê o lead no Odoo para preparar o rascunho de retorno, e ali estão a nota "Proposta enviada" com o link do cliente e os dados de contato do lead. A Anysphere, portanto, tem acesso a esses dados pela leitura do CRM — escopo exato da leitura `a confirmar`. Restrição a uma lista de campos permitidos decidida em 23/10/2026, a configurar nas permissões do Odoo usadas pela Clara (`docs/ops/proposta-link.md`) |
-| **Finalidade** | Preparar o rascunho de retorno comercial para revisão de um consultor; nenhuma mensagem sai ao cliente sem aprovação humana (#1903) |
-| **Duração** | Retenção dos registros de execução da automação no Cursor — `a confirmar` |
-| **País/região** | EUA: os computadores do Grok Bot rodam nos EUA, e a residência de dados só nos EUA do Cursor não se aplica ao Grok Bot por padrão — `doc pública` (cursor.com/docs/grok-bot/security-faq). Os provedores de modelo podem processar em outras regiões: a lista de suboperadores (trust.cursor.com/subprocessors) indica, entre outras, UE, Canadá, Reino Unido, Singapura e Emirados Árabes — `não verificado` (página dinâmica, não lida diretamente); a documentação do Grok Bot não diz onde os modelos processam |
+| **Importador** | Anysphere, Inc. (EUA), que opera o Cursor e o Grok Bot. Desde agosto de 2026 é subsidiária da SpaceX — `indício técnico` (Wikipedia, lida em 28/12/2026). A documentação do Grok Bot passou para docs.grok.com |
+| **Serviços em uso** | A Clara é um agente do Grok Bot e pode criar links de proposta em `POST /api/create-proposal`. Até a decisão de 28/12/2026 ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)), também recebia um aviso a cada abertura relevante e lia o lead no Odoo para preparar o rascunho de retorno. O aviso saiu do código e deu lugar a uma tarefa no próprio Odoo (`lib/proposal-followup-activity.ts`) |
+| **Dados** | Na criação da proposta: número do lead, primeiro nome do cliente e cotação ou link da operadora — `código` (`api/create-proposal.ts`). **Encerrados pela decisão de 28/12/2026:** aviso de abertura e leitura do lead no Odoo. O que foi enviado antes permanece na plataforma até ser apagado |
+| **Finalidade** | Criar o link da proposta pedida pelo cliente |
+| **Duração** | Conversas, memória, agentes e rotinas ficam guardados; prazo não encontrado na documentação pública — `a confirmar` (#2035) |
+| **País/região** | EUA: conversas, memória e rotinas ficam em servidores nos EUA — `doc pública` (docs.grok.com/grok-bot/security, 28/12/2026). Onde os provedores de modelo processam — `a confirmar` |
 | **Suboperadores** | Cada pedido vai a um modelo da xAI ou de outro provedor da lista de suboperadores da Anysphere; a lista de modelos permitidos do time não se aplica ao Grok Bot — `doc pública` (cursor.com/docs/grok-bot/security). Privacy Mode ligado na conta (Felipe, 23/10/2026): nem a Anysphere nem os provedores de modelo, xAI incluída, treinam com os dados. O Grok Bot exige armazenamento de dados e não roda no Privacy Mode legado |
-| **Mecanismo art. 33** | `não verificado`. **Achado:** a conta é de plano individual (Felipe, 23/10/2026), e o DPA do Cursor (cursor.com/terms/dpa) não vale para planos individuais; vale só a política de privacidade da Anysphere (cursor.com/help/security-and-privacy/privacy). Sem DPA, não há cláusulas-padrão (Resolução CD/ANPD 19/2024) nem outro mecanismo do art. 33 verificado para este fluxo, cuja base é legítimo interesse (o art. 33, IX não se aplica). **Pendente:** estabelecer um mecanismo válido (por exemplo, plano de time com DPA que incorpore as cláusulas-padrão da ANPD) ou suspender a leitura de dados do lead pelo assistente. Aceitar o risco não supre o mecanismo |
+| **Mecanismo art. 33** | `não verificado`. A conta é de plano individual (Felipe, 23/10/2026), ao qual o DPA não se aplica. **Achado de 28/12/2026:** mudar de plano não basta. Os DPAs públicos do Cursor (cursor.com/terms/dpa, cópia de 27/10/2026) e da SpaceXSI (spacexsi.com/legal/data-processing-addendum, vigente desde 22/09/2026) trazem cláusulas da União Europeia e do Reino Unido (o segundo, também da Suíça), não as brasileiras, que a Resolução CD/ANPD 19/2024 exige na íntegra e sem alteração (art. 16). **Decisão do Encarregado (28/12/2026):** suspender a leitura do Odoo pelo assistente e o aviso de abertura. **Pendente:** a criação de propostas pelo assistente continua sem mecanismo |
 | **Evidência** | — |
 
 ## 3. Fornecedores aposentados
@@ -287,6 +287,7 @@ O que depende de acesso a painéis, contas e contratos — e portanto não sai d
 
 | Versão | Data | Alteração |
 |---|---|---|
+| 0.27 | 28/12/2026 | Assistente comercial (2.14): leitura do Odoo e aviso de abertura suspensos por decisão do Encarregado; aviso trocado por tarefa no Odoo; DPAs públicos sem cláusulas da ANPD; criação de propostas segue sem mecanismo ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |
 | 0.26 | 26/12/2026 | Estatística do próprio Zaraz e cookie `cfz_zaraz-analytics` declarados (2.1 e seção 5) |
 | 0.25 | 26/12/2026 | Oposição à medição de audiência por "Recusar" no aviso e pelo painel de cookies, com efeito no Traks e no GA4 (seção 5, [#1663](https://github.com/anhanga-tech/AV-SITE/issues/1663)) |
 | 0.24 | 25/12/2026 | Link do convite NPS passa a ser opaco (2.2) e o convite passa a ficar no Upstash com o primeiro nome e o id do contato no Odoo, sem e-mail (2.6) ([#1814](https://github.com/anhanga-tech/AV-SITE/issues/1814)) |

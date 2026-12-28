@@ -9,9 +9,9 @@
 | **Endereço** | Av. Dom Pedro I, 773, Vila Monumento, São Paulo-SP, CEP 01552-001 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva |
 | **E-mail DPO** | privacidade@anhanga.tur.br |
-| **Versão** | 1.17 |
+| **Versão** | 1.18 |
 | **Data de elaboração** | 02/06/2026 |
-| **Última revisão** | 13/12/2026 |
+| **Última revisão** | 28/12/2026 |
 | **Próxima revisão** | 03/06/2027 |
 | **Status** | Rascunho — pendente de revisão jurídica e aprovação do DPO |
 
@@ -27,7 +27,7 @@ O relatório cobre **sete atividades de tratamento** identificadas:
 2. Atribuição UTM e click IDs para mensuração de campanhas de tráfego pago
 3. Armazenamento de histórico de qualificação BANT no CRM para atendimento ao cliente
 4. Customer Match — criação de públicos personalizados no Google Ads e Meta Ads
-5. Registro de aberturas do link de proposta comercial e aviso ao assistente comercial
+5. Registro de aberturas do link de proposta comercial e tarefa de retorno no CRM
 6. Registro de cliques no link de oferta do canal, sem aviso ao CRM
 7. Segurança dos formulários e estabilidade do site
 
@@ -326,18 +326,18 @@ Contatos com `newsletterOptIn: false` ou com flag "Do Not Contact" no Mautic **n
 
 Épico [#1894](https://github.com/anhanga-tech/AV-SITE/issues/1894), issue [#1925](https://github.com/anhanga-tech/AV-SITE/issues/1925). Política de Privacidade, seção 5.10.
 
-A **exibição** da proposta tem base em procedimentos preliminares a contrato, a pedido do titular (Art. 7º, V): o cliente pediu o orçamento e recebe o link. Esta atividade avalia só o que vai além disso: **registrar as aberturas** e **avisar o assistente comercial**, com base em legítimo interesse.
+A **exibição** da proposta tem base em procedimentos preliminares a contrato, a pedido do titular (Art. 7º, V): o cliente pediu o orçamento e recebe o link. Esta atividade avalia só o que vai além disso: **registrar as aberturas** e **agendar a tarefa de retorno no CRM**, com base em legítimo interesse.
 
 ### 6.1 Descrição do tratamento
 
 | Campo | Detalhe |
 |---|---|
-| **Dados tratados** | Por abertura: só o instante (UTC) — `lib/proposal-opens.ts`. País, cidade, tipo de aparelho e hash do IP eram coletados até a v1.11 e saíram por minimização (ver 6.3). Derivados: contagem de aberturas e horários, que vão para a nota no Odoo e para o aviso ao assistente |
+| **Dados tratados** | Por abertura: só o instante (UTC) — `lib/proposal-opens.ts`. País, cidade, tipo de aparelho e hash do IP eram coletados até a v1.11 e saíram por minimização (ver 6.3). Derivados: contagem de aberturas e horários, que vão para a nota e a tarefa de retorno no Odoo |
 | **Titulares** | Clientes que receberam um link de proposta e o abriram. Terceiros que abram um link repassado pelo cliente também são registrados, sem identificação |
 | **Não registrado** | Prévias de link de aplicativos de mensagem, prefetch, `HEAD` e a prévia interna da equipe (`?previa=`) — `lib/proposal-page.ts` |
-| **Operadores** | Upstash, Inc. (registro), Odoo S.A. (nota no `crm.lead`), Anysphere, Inc. — Cursor e Grok Bot, com modelos da xAI ou de outros provedores contratados por ela, sem treino com os dados (Privacy Mode ligado) (automação do assistente comercial: o aviso leva só `leadId`, `proposalRef`, contagem e horários, mas o assistente depois lê o lead no Odoo, inclusive a nota com o link e os dados de contato) |
-| **Retenção** | Aberturas: 90 dias a partir da primeira abertura. Notas no Odoo: prazo dos dados de relacionamento (5 anos, política 7.1). Aviso no Cursor: `a confirmar` |
-| **Transferência internacional** | Anysphere, Inc. (EUA) — ver matriz de operadores, 2.14 |
+| **Operadores** | Upstash, Inc. (registro) e Odoo S.A. (nota e tarefa de retorno no `crm.lead`). Até 28/12/2026, também Anysphere, Inc. (Cursor e Grok Bot), que recebia o aviso de abertura e lia o lead para preparar o rascunho |
+| **Retenção** | Aberturas: 90 dias a partir da primeira abertura. Notas e tarefa no Odoo: prazo dos dados de relacionamento (5 anos, política 7.1). Avisos e conversas anteriores no Grok Bot: a apagar (6.6) |
+| **Transferência internacional** | Upstash (2.6) e Odoo (2.5), ver matriz de operadores. A transferência à Anysphere nesta atividade foi suspensa em 28/12/2026 (2.14) |
 
 ### 6.2 Interesse legítimo identificado
 
@@ -348,9 +348,9 @@ A **exibição** da proposta tem base em procedimentos preliminares a contrato, 
 
 **É necessário?** Sim. Sem o registro, a única forma de saber se a proposta foi vista é perguntar ao cliente, o que gera mais contatos, não menos.
 
-**É proporcional?** Sim. Cada abertura guarda só o instante: sem IP (nem hash dele), localização, aparelho ou user agent. O aviso ao assistente leva só identificadores e horários.
+**É proporcional?** Sim. Cada abertura guarda só o instante: sem IP (nem hash dele), localização, aparelho ou user agent. A tarefa no Odoo usa só o que o lead já tem, mais a hora e a contagem.
 
-**Poderia ser menos invasivo?** Não sem perder a finalidade: a contagem e os horários são o que a nota no Odoo e o aviso usam. Até a v1.11 também se coletavam país, cidade, tipo de aparelho e um hash do IP, que nenhum fluxo consumia. Em 23/10/2026 o Encarregado decidiu parar de coletá-los; a finalidade "distinguir reabertura do cliente de link repassado" saiu com eles. Os registros gravados antes disso foram reduzidos ao instante e os sais diários apagados numa limpeza única em 23/10/2026 (ver 6.6). Um campo novo só volta com a funcionalidade que o usa e com a revisão desta avaliação.
+**Poderia ser menos invasivo?** Não sem perder a finalidade: a contagem e os horários são o que a nota e a tarefa no Odoo usam. Até a v1.11 também se coletavam país, cidade, tipo de aparelho e um hash do IP, que nenhum fluxo consumia. Em 23/10/2026 o Encarregado decidiu parar de coletá-los; a finalidade "distinguir reabertura do cliente de link repassado" saiu com eles. Os registros gravados antes disso foram reduzidos ao instante e os sais diários apagados numa limpeza única em 23/10/2026 (ver 6.6). Um campo novo só volta com a funcionalidade que o usa e com a revisão desta avaliação.
 
 ### 6.4 Balancing test
 
@@ -358,7 +358,7 @@ A **exibição** da proposta tem base em procedimentos preliminares a contrato, 
 |---|---|
 | Natureza dos dados | Data e hora de acesso a um link pessoal; não sensíveis |
 | Expectativa razoável do titular | O cliente pediu a proposta e espera retorno da agência. O registro é informado no rodapé da própria página e na política, seção 5.10. **Ponto de atenção:** a primeira abertura é registrada antes de o cliente ler o rodapé, e no modo redirect o cliente nunca vê o rodapé: vai direto para a página da operadora |
-| Impacto sobre o titular | Baixo. Nenhuma decisão automatizada: o assistente só prepara um rascunho, e um consultor decide se e como contatar (#1903). Não há perfilamento além da própria proposta |
+| Impacto sobre o titular | Baixo. Nenhuma decisão automatizada: a tarefa traz um texto fixo, e um consultor decide se e como contatar. Não há perfilamento além da própria proposta |
 | Iniciativa do titular | Alta — o titular pediu o orçamento |
 | Salvaguardas | Ver 6.6 |
 
@@ -369,10 +369,10 @@ A **exibição** da proposta tem base em procedimentos preliminares a contrato, 
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
 | Link repassado ou vazado expõe a proposta (primeiro nome, roteiro, valor) | Média | Baixo | Id aleatório de 16 caracteres (cerca de 95 bits); validade de até 15 dias; página `noindex`, sem documentos nem contatos; só o primeiro nome |
-| Contato insistente a partir das aberturas | Baixa | Médio | Aviso só na 1ª abertura e em reaberturas com 30 min ou mais de intervalo; nenhuma mensagem sai sem aprovação de um consultor |
-| Aviso forjado ao assistente | Baixa | Baixo | Envelope assinado com HMAC-SHA256 e janela de 5 min; o assistente recusa assinatura inválida |
-| Retenção no Cursor além do necessário | `a confirmar` | Baixo | Payload mínimo, sem link nem contato. Confirmar a retenção dos registros de execução |
-| Dados do lead (nome, destino, datas, link) tratados pelo Grok Bot nos EUA e por provedores de modelo em outras regiões, sem DPA nem mecanismo do art. 33 (plano individual) | Média | Médio | Privacy Mode ligado (sem treino); aviso só ao Felipe. **Pendentes:** limite de campos nas permissões do Odoo (hoje a credencial da Clara alcança mais campos que os do retorno) e mecanismo de transferência válido ou suspensão (6.6) |
+| Contato insistente a partir das aberturas | Baixa | Médio | Tarefa só na 1ª abertura e em reaberturas com 30 min ou mais de intervalo; nenhuma mensagem sai sem aprovação de um consultor |
+| Tarefa de retorno repetida a cada abertura | Baixa | Baixo | Uma tarefa pendente por lead: nova abertura só a atualiza |
+| Avisos e conversas anteriores guardados no Grok Bot além do necessário | `a confirmar` | Médio | Apagar conversas e memória e pedir a exclusão do restante à plataforma (6.6) |
+| Dados do lead tratados nos EUA sem mecanismo do art. 33 | Eliminada nesta atividade com a suspensão | Médio | Leitura do Odoo e aviso ao assistente suspensos em 28/12/2026 (#2034). A criação de propostas pelo assistente é tratada na matriz, 2.14 |
 
 ### 6.6 Salvaguardas implementadas
 
@@ -380,15 +380,16 @@ A **exibição** da proposta tem base em procedimentos preliminares a contrato, 
 - [x] Limpeza única dos registros anteriores em 23/10/2026, depois do deploy: 7 aberturas em 6 propostas reduzidas ao instante e 2 sais apagados; a conferência seguinte deu 0 a reduzir e 0 ilegíveis
 - [x] Prévias de link, prefetch e prévia interna não contam abertura (`lib/proposal-page.ts`)
 - [x] Expiração automática por TTL: proposta em até 15 dias, aberturas em 90 dias
-- [x] Aviso ao assistente só com `leadId`, `proposalRef` (hash do id, que não abre a proposta), contagem e horários: sem o link, o id ou dados de contato; assinado (`lib/proposal-webhook.ts`)
-- [x] Logs sem id, `leadId`, link da operadora ou URL do webhook
+- [x] Aviso ao assistente retirado; no lugar, tarefa no Odoo com texto fixo, sem IA e sem novo destinatário (`lib/proposal-followup-activity.ts`, #2034)
+- [x] Logs sem id, `leadId`, link da operadora ou texto da tarefa
 - [x] Aviso no rodapé da página com link para a política
 - [x] Seção 5.10 da política aprovada pelo Encarregado e publicada (#1929, 22/10/2026)
 - [x] Suboperadores do assistente identificados: Grok Bot nos EUA, modelos da xAI ou de outros provedores da Anysphere, Privacy Mode ligado (matriz 2.14)
-- [ ] **Pendente:** confirmar a retenção dos registros de execução e do chat no Grok Bot
-- [ ] **Pendente (Encarregado):** a conta é de plano individual, sem DPA com a Anysphere e sem mecanismo do art. 33 verificado (matriz 2.14). Estabelecer um mecanismo válido (por exemplo, plano de time com DPA que incorpore as cláusulas-padrão da Resolução CD/ANPD 19/2024) ou suspender a leitura de dados do lead pelo assistente; aceitar o risco não supre o mecanismo
+- [ ] **Pendente:** apagar as conversas e a memória do assistente, pedir a exclusão do restante e confirmar a retenção (#2035)
+- [x] **Decisão do Encarregado (28/12/2026, #2034):** suspender a leitura do Odoo pelo assistente e o aviso de abertura. Mudar de plano não supriria o art. 33: os DPAs públicos não trazem as cláusulas da ANPD (matriz 2.14)
+- [ ] **Pendente (Encarregado):** revogar a credencial do Odoo usada pelo assistente e registrar a data aqui
 - [ ] **Decidido, a adotar pelo Felipe, que envia o link ao cliente (23/10/2026):** aviso curto na mensagem que envia o link, para informar antes da primeira abertura; indispensável no modo redirect, que não mostra rodapé. Texto em `docs/ops/proposta-link.md`
-- [ ] **Decidido, configuração pendente na Clara (23/10/2026):** restringir a leitura do Odoo pelo assistente a uma lista de campos, nas permissões do usuário ou da chave de API que ele usa. A lista sai do que o rascunho de fato usa
+- [x] Restrição da leitura por lista de campos (23/10/2026): superada pela suspensão da leitura (#2036)
 
 ---
 
@@ -528,6 +529,7 @@ O balancing test favorece o legítimo interesse nas Atividades 1, 2, 3, 5, 6 e 7
 | 1.12 | 23/10/2026 | Atividade 5: registro de aberturas reduzido ao instante (país, cidade, aparelho e hash do IP removidos por minimização; limpeza dos registros anteriores e dos sais pendente até a execução do script); seção 5.10 aprovada e publicada (#1929); lista de campos do Odoo e aviso no WhatsApp decididos, com configuração pendente na Clara |
 | 1.13 | 23/10/2026 | Atividade 5: limpeza dos registros de abertura anteriores à minimização concluída e conferida (7 aberturas reduzidas, 2 sais apagados, 0 ilegíveis) |
 | 1.14 | 23/10/2026 | Atividade 5: assistente comercial roda no Grok Bot (Anysphere), com modelos da xAI ou de outros provedores e Privacy Mode ligado; plano individual sem DPA registrado como decisão pendente |
+| 1.18 | 28/12/2026 | Atividade 5: leitura do Odoo e aviso de abertura ao assistente comercial suspensos por decisão do Encarregado; no lugar, tarefa de retorno no Odoo com texto fixo (#2034) |
 | 1.15 | 23/10/2026 | Atividade 5: o aviso de privacidade antes da primeira abertura fica na mensagem de envio do Felipe, que manda o link ao cliente, e não no assistente |
 
 ---

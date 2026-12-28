@@ -16,9 +16,9 @@
  * proposal (#1896) answers 302 to the operator's page.
  */
 import { isLinkPreviewRequest, isPrefetchRequest } from './link-preview-agents';
-import { recordProposalOpen, type ProposalOpensRedis } from './proposal-opens';
+import { isRelevantProposalOpen, recordProposalOpen, type ProposalOpensRedis } from './proposal-opens';
+import { scheduleProposalFollowUp } from './proposal-followup-activity';
 import { buildProposalOpenedNote, postProposalNote, type ProposalOdooNotesDeps } from './proposal-odoo-notes';
-import { notifyProposalOpen, shouldNotifyProposalOpen, type ProposalWebhookDeps } from './proposal-webhook';
 import { isProposalPreviewRequest } from './proposal-preview';
 import { loadProposal, type ProposalRecord } from './proposal-store';
 import { PROPOSAL_PHOTO_HOSTS } from './proposal-content';
@@ -158,21 +158,20 @@ export interface ProposalPageDeps {
     now?: () => number;
     /** The Pages context's `waitUntil`: records the open after the response is sent. */
     waitUntil?: (promise: Promise<unknown>) => void;
-    webhook?: ProposalWebhookDeps;
     odoo?: ProposalOdooNotesDeps;
 }
 
 /**
  * Records the open; when it is a relevant one (first, or 30+ minutes after
- * the previous), tells the sales bot (#1900) and notes it on the Odoo lead
- * (#1904), side by side. Never rejects.
+ * the previous), notes it on the Odoo lead (#1904) and schedules the follow-up
+ * task there (#2034), side by side. Never rejects.
  */
 async function recordAndNotify(id: string, leadId: number | undefined, deps: ProposalPageDeps): Promise<void> {
     const recorded = await recordProposalOpen(id, deps);
-    if (!recorded || !shouldNotifyProposalOpen(recorded.previousOpenAt, recorded.openedAt)) return;
+    if (!recorded || !isRelevantProposalOpen(recorded.previousOpenAt, recorded.openedAt)) return;
     await Promise.all([
-        notifyProposalOpen({ id, leadId, ...recorded }, { now: deps.now, ...deps.webhook }),
         postProposalNote(leadId, buildProposalOpenedNote(recorded), deps.odoo),
+        scheduleProposalFollowUp(leadId, recorded),
     ]);
 }
 
@@ -207,10 +206,10 @@ export async function handleProposalRequest(
     }
 
     // After the response via waitUntil, which keeps the isolate alive until the
-    // write and the webhook finish — so the 302 isn't held back by either.
+    // write and the Odoo calls finish — so the 302 isn't held back by either.
     const recording = recordAndNotify(id, leadId, deps);
     if (deps.waitUntil) deps.waitUntil(recording);
-    // Without waitUntil (tests, local dev) the response waits for the webhook too.
+    // Without waitUntil (tests, local dev) the response waits for Odoo too.
     else await recording;
 
     return redirectUrl ? redirectResponse(redirectUrl) : proposalResponse(proposal, request.method, deps.now?.() ?? Date.now());
