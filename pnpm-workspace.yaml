@@ -173,7 +173,11 @@ overrides:
   # parser().astSync e a travessia de nodes, API estável na 7.x — o CSS
   # gerado pelo build ficou idêntico. Escopado a "@6" porque é a única major
   # na árvore e o consumidor pede 6.x.
-  "postcss-selector-parser@6": "^7.1.6"
+  # pnpm audit (moderate): GHSA-67xj-gfww-g738 — complexidade quadrática no
+  # parse de seletores em postcss-selector-parser >=7.0.0 <7.1.8 (a 7.1.6
+  # acima ainda está na faixa vulnerável). 7.1.8 (publicado 2026-11-08,
+  # cooldown vencido) corrige; mesma árvore build-time, sem mudança de API.
+  "postcss-selector-parser@6": "^7.1.8"
   # pnpm audit (high): GHSA-68fv-2mgg-jv7q — source-map-js < 1.2.2 allows
   # event-loop DoS via crafted indexed source-map section offsets.
   # Transitive build-time via @tailwindcss/postcss, postcss (direct dep) and
