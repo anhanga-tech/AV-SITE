@@ -8,7 +8,7 @@ export interface RateLimitResult {
   /** True when denial is due to infrastructure unavailability, not quota exhaustion. */
   serviceUnavailable?: true;
   /**
-   * Truncated HMAC-SHA-256 of the client IP. Safe to log.
+   * Truncated HMAC-SHA-256 of the client IP (IPv6: of its /64). Safe to log.
    * Absent when production has no RATE_LIMIT_KEY_SECRET — the request is
    * denied before a key is derived, so nothing IP-shaped is recorded.
    */
@@ -75,6 +75,36 @@ async function hmacSha256Hex(secret: string, message: string): Promise<string> {
   return hex;
 }
 
+/**
+ * The network a rate-limit bucket belongs to. A single IPv6 subscriber holds at
+ * least a /64, so the full address does not identify a client the way an IPv4
+ * address does: group IPv6 by its /64. IPv4 (also when IPv4-mapped) stays whole.
+ */
+function rateLimitSubject(clientIP: string): string {
+  if (!clientIP.includes(':')) return clientIP;
+
+  let canonical: string;
+  try {
+    // The URL parser validates and compresses: `[2001:db8:1:2::1]`.
+    canonical = new URL(`http://[${clientIP}]/`).hostname.slice(1, -1);
+  } catch {
+    return clientIP;
+  }
+
+  const [head, tail] = canonical.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = [...left, ...Array<string>(8 - left.length - right.length).fill('0'), ...right];
+
+  if (groups.slice(0, 5).every((group) => group === '0') && groups[5] === 'ffff') {
+    return groups.slice(6).flatMap((group) => {
+      const value = Number.parseInt(group, 16);
+      return [value >> 8, value & 0xff];
+    }).join('.');
+  }
+  return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
 type DerivedRateLimitKey =
   | { ok: true; storageKey: string; subjectKey: string }
   | { ok: false };
@@ -90,7 +120,7 @@ async function deriveRateLimitKey(prefix: string, clientIP: string): Promise<Der
   }
 
   const secret = configured ?? devFallbackSecret();
-  const digest = await hmacSha256Hex(secret, clientIP);
+  const digest = await hmacSha256Hex(secret, rateLimitSubject(clientIP));
   const subjectKey = digest.slice(0, SUBJECT_KEY_HEX_LENGTH);
   return { ok: true, storageKey: `${prefix}:${subjectKey}`, subjectKey };
 }
@@ -99,7 +129,8 @@ async function deriveRateLimitKey(prefix: string, clientIP: string): Promise<Der
  * Shared rate limiter that uses Upstash Redis if configured,
  * falling back to in-memory storage for local development.
  *
- * The storage key is `prefix` plus an HMAC of the client IP. The IP itself
+ * The storage key is `prefix` plus an HMAC of the client IP (of its /64 for
+ * IPv6, see `rateLimitSubject`). The IP itself
  * is never written to Redis, the in-memory map, or the limiter's logs.
  */
 export async function checkRateLimit(
