@@ -145,9 +145,6 @@ test('email revocation stays recorded when the Odoo write fails and does not say
             ok: true,
             requestId: '77000000-0000-4000-8000-000000000000',
             eventId: 'emrev_odoo_write_fail',
-            subjectKey,
-            effective: 'revoke',
-            registered: false,
         });
         const events = await getConsentStore().readSubject(subjectKey);
         assert.equal(effectiveAction(events, 'email_marketing'), 'revoke');
@@ -257,8 +254,8 @@ test('an older email revoke does not clear Odoo while the ledger stays granted',
             occurredAt: '2020-01-01T00:00:00.000Z',
         }));
         assert.equal(response.status, 201);
-        const payload = await response.json() as { effective: string };
-        assert.equal(payload.effective, 'grant');
+        const events = await getConsentStore().readSubject(subjectKey);
+        assert.equal(effectiveAction(events, 'email_marketing'), 'grant');
         const wroteConsent = mock.calls.some((call) => call.model === 'res.partner' && call.method === 'write');
         assert.equal(wroteConsent, false);
     } finally {
@@ -283,4 +280,66 @@ test('replaying an older email grant does not restore a revocation', async () =>
     const events = await getConsentStore().readSubject(subjectKey);
     assert.equal(events.length, 1);
     assert.equal(effectiveAction(events, 'email_marketing'), 'revoke');
+});
+
+test('email revocation answers the same with or without a previous opt-in', async () => {
+    const known = 'opted-in@example.com';
+    await getConsentStore().append({
+        id: 'em_lead_known_opt_in',
+        subjectKey: await emailSubjectKey(known),
+        purpose: 'email_marketing',
+        action: 'grant',
+        noticeVersion: '2026-10-13',
+        origin: 'lead',
+        occurredAt: new Date().toISOString(),
+    });
+
+    const answers = [];
+    for (const [index, email] of [known, 'never-seen@example.com'].entries()) {
+        const response = await handler(post({
+            purpose: 'email_marketing',
+            action: 'revoke',
+            origin: 'privacy_page',
+            eventId: `emrev_same_answer_${index}`,
+            email,
+            occurredAt: '2020-01-01T00:00:00.000Z',
+        }));
+        const { requestId: _requestId, eventId: _eventId, ...rest } = await response.json() as Record<string, unknown>;
+        answers.push({ status: response.status, rest });
+    }
+
+    assert.deepEqual(answers[0], { status: 201, rest: { ok: true } });
+    assert.deepEqual(answers[1], answers[0]);
+});
+
+test('email revocation responds before the Odoo round trips when waitUntil is available', async () => {
+    setOdooEnv();
+    const mock = createOdooMock({ existingPartnerId: 91 });
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    global.fetch = (async (input, init) => {
+        await gate;
+        return mock.fetch(input, init);
+    }) as typeof fetch;
+    const pending: Promise<unknown>[] = [];
+    try {
+        const response = await handler(post({
+            purpose: 'email_marketing',
+            action: 'revoke',
+            origin: 'privacy_page',
+            eventId: 'emrev_wait_until',
+            email: 'wait-until@example.com',
+        }), (promise) => { pending.push(promise); });
+        assert.equal(response.status, 201);
+        assert.equal(mock.calls.length, 0);
+
+        release();
+        await Promise.all(pending);
+        const wroteConsent = mock.calls.some((call) => call.model === 'res.partner' && call.method === 'write');
+        assert.equal(wroteConsent, true);
+    } finally {
+        release();
+        global.fetch = originalFetch;
+        clearOdooEnv();
+    }
 });
