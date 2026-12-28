@@ -21,19 +21,17 @@ const PROPOSAL_FOLLOW_UP_SUMMARY = 'Dar retorno sobre a proposta';
 // Cloudflare keeps a `waitUntil` alive after the response.
 const ATTEMPTS = 2;
 
+// `YYYY-MM-DD`, the format of an Odoo date field.
+const SAO_PAULO_ISO_DATE = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+});
+
 /** Odoo returns `false` for an empty text field. */
 function text(value: unknown): string {
     return typeof value === 'string' ? value.trim() : '';
-}
-
-/** Today in São Paulo as `YYYY-MM-DD`, the format of an Odoo date field. */
-function saoPauloDate(ms: number): string {
-    return new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'America/Sao_Paulo',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-    }).format(ms);
 }
 
 /** The message Felipe can copy. It doesn't say that the open was recorded. */
@@ -66,7 +64,7 @@ export async function scheduleProposalFollowUp(
             await session.upsertLeadActivity(leadId, {
                 summary: PROPOSAL_FOLLOW_UP_SUMMARY,
                 note: `<p>${escapeHtml(buildProposalOpenedNote(open))}</p><p>Mensagem sugerida:</p><p>${escapeHtml(message)}</p>`,
-                dateDeadline: saoPauloDate(open.openedAt),
+                dateDeadline: SAO_PAULO_ISO_DATE.format(open.openedAt),
                 // Many2one over JSON-RPC: `[id, name]`, or `false` when unset.
                 userId: Array.isArray(lead.user_id) && typeof lead.user_id[0] === 'number' ? lead.user_id[0] : undefined,
             });
