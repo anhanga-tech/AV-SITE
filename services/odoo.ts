@@ -388,6 +388,8 @@ export async function openOdooSession(config: OdooConfig): Promise<OdooSession> 
             );
         },
         async upsertLeadActivity(leadId, { summary, note, dateDeadline, userId }) {
+            const assignee = userId === undefined ? {} : { user_id: userId };
+            // Search and create aren't atomic: two simultaneous calls for one lead can create two tasks.
             const pending = await executeKw<{ id: number }[]>(
                 config,
                 uid,
@@ -403,7 +405,7 @@ export async function openOdooSession(config: OdooConfig): Promise<OdooSession> 
                     uid,
                     'mail.activity',
                     'write',
-                    [[pending[0].id], { note, date_deadline: dateDeadline }],
+                    [[pending[0].id], { note, date_deadline: dateDeadline, ...assignee }],
                     deadline,
                 );
                 return;
@@ -413,7 +415,7 @@ export async function openOdooSession(config: OdooConfig): Promise<OdooSession> 
                 date_deadline: dateDeadline,
                 summary,
                 note,
-                ...(userId === undefined ? {} : { user_id: userId }),
+                ...assignee,
             });
         },
         async readLead(leadId, fields) {

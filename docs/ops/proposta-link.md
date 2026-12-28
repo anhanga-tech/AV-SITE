@@ -130,7 +130,7 @@ Quando o cliente abre a proposta, o site agenda no lead do Odoo a tarefa "Dar re
 - **Quando:** na 1ª abertura e em cada reabertura com 30 minutos ou mais desde a abertura anterior, junto com a nota de abertura. Prévia interna (`?previa=`), prévias de link, prefetch e HEAD não contam abertura e não agendam nada.
 - **Conteúdo:** a data, a hora e a contagem da abertura, e uma mensagem fixa para copiar, com o primeiro nome (`contact_name`) e o destino (`x_destino`) do lead. Sem IA. A mensagem não diz ao cliente que a abertura foi registrada.
 - **Para quem:** o vendedor do lead (`user_id`); sem vendedor, o usuário da chave do Odoo que o site usa. Vence no dia da abertura (São Paulo).
-- **Uma por lead:** com uma tarefa pendente, a nova abertura só a atualiza. Depois de concluída, a próxima abertura relevante cria outra.
+- **Uma por lead:** com uma tarefa pendente, a nova abertura só a atualiza (texto, prazo e vendedor atual do lead). Limitação aceita: duas propostas do mesmo lead abertas no mesmo instante podem criar duas tarefas, porque a busca e a criação são chamadas separadas; basta concluir as duas. Depois de concluída, a próxima abertura relevante cria outra.
 - **Falhas:** roda em `waitUntil`, depois da resposta ao cliente, com até 2 tentativas. Se as duas falharem, a tarefa se perde (log `PROPOSAL_FOLLOW_UP` `failed`), e a abertura continua gravada no Redis.
 - **Nada vai ao cliente:** quem envia a mensagem é o consultor.
 

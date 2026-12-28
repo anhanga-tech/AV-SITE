@@ -84,7 +84,10 @@ test('a later open updates the pending task instead of adding another', async (t
     assert.equal(scheduled().length, 0);
     const [write] = mock.calls.filter((call) => call.model === 'mail.activity' && call.method === 'write');
     assert.deepEqual(write.args[0], [77]);
-    assert.match(String((write.args[1] as { note: string }).note), /1ª vez/);
+    const values = write.args[1] as { note: string; user_id: number };
+    assert.match(values.note, /1ª vez/);
+    // The lead may have changed hands since the task was created.
+    assert.equal(values.user_id, 42);
 });
 
 test('a reopen schedules only 30 minutes or more after the previous open', async (t) => {
