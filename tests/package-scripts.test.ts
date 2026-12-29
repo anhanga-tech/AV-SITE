@@ -38,7 +38,7 @@ test('TypeScript 7 compiler stays isolated from tools that require the TypeScrip
   };
 
   assert.equal(packageJson.devDependencies?.typescript, 'npm:@typescript/typescript6@~6.0.2');
-  assert.equal(packageJson.devDependencies?.['@typescript/native'], 'npm:typescript@~7.0.2');
+  assert.equal(packageJson.devDependencies?.['@typescript/native'], 'npm:typescript@~7.1.2');
 });
 
 test('pnpm settings live in pnpm-workspace.yaml, not in the package.json "pnpm" field ignored by pnpm 11', async () => {
