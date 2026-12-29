@@ -74,6 +74,8 @@ Uma proposta criada com `redirectUrl` (fallback quando não há adaptador da ope
 
 **Tirar o acesso de um bot:** trocar o `PROPOSAL_API_SECRET` no Pages e fazer um novo deploy. O segredo é um só: todos os bots que usam o endpoint param, e só quem receber o valor novo volta. O formulário não usa esse segredo.
 
+O deploy novo não basta: cada deploy anterior continua no ar em `<hash>.av-site-8ex.pages.dev` com o segredo da época. A troca só vale como revogação depois de fechar esses endereços, com uma aplicação do Access em `*.av-site-8ex.pages.dev` ou apagando os deploys. Para conferir, um `POST` sem credencial em `/api/create-proposal` de um deploy antigo deve cair no login do Access. Se responder o JSON 401 do endpoint, o deploy ainda aceita o segredo antigo.
+
 ## Criar uma proposta (P5)
 
 `POST /api/create-proposal` é chamado por um bot comercial, nunca pelo navegador (sem CORS). Código em `api/create-proposal.ts`.

@@ -158,6 +158,15 @@ test('"Ver nomes" lists the items without creating anything, and the titles then
     assert.deepEqual([...new Set(titles)], ['Nome claro']);
 });
 
+test('a wrong item name keeps the titles whose names differ only in case, accents or spacing', async (t) => {
+    const { send } = setup(t);
+    const [first] = titlesField((await send({ ...OPERATOR_FORM, action: 'items' })).page).split('\n');
+    const typed = first.toLowerCase().replace(' ', '  ');
+    const { response, page } = await send({ ...OPERATOR_FORM, titles: `${typed} Nome claro\nOutro passeio = Passeio` });
+    assert.equal(response.status, 400);
+    assert.ok(titlesField(page).split('\n').includes(`${first} Nome claro`));
+});
+
 test('an air quotation becomes a page', async (t) => {
     const { send, stored } = setup(t);
     const { response, page } = await send({ form: 'aereo', action: 'create', leadId: '12', option: '1', quotation: AEREO });

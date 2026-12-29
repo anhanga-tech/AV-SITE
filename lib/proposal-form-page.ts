@@ -16,6 +16,7 @@ import { checkAccessToken, type AccessCheck, type AccessConfig } from './access-
 import { logger } from './logger';
 import { createRequestId, getClientIP, readBodyWithLimit } from './network';
 import type { AereoQuotationError } from './proposal-aereo';
+import { nameKey } from './proposal-item-titles';
 import { logo } from './proposal-logo';
 import { PROPOSAL_SECURITY_HEADERS } from './proposal-page';
 import { PROPOSAL_FONT_FACES, PROPOSAL_FONT_STACK } from './proposal-styles';
@@ -230,9 +231,9 @@ function toProposalBody(values: Values): { body: Record<string, unknown> } | { e
 
 /** Prefills the names field, keeping the titles already written. */
 function withItemNames(values: Values, items: ReadonlyArray<{ name: string }>): Values {
-    const written = new Map((parseTitles(values.titles ?? '') ?? []).map(({ item, title }) => [item, title]));
+    const written = new Map((parseTitles(values.titles ?? '') ?? []).map(({ item, title }) => [nameKey(item), title]));
     const names = [...new Set(items.map(({ name }) => name))];
-    return { ...values, titles: names.map((name) => `${name} = ${written.get(name) ?? ''}`.trimEnd()).join('\n') };
+    return { ...values, titles: names.map((name) => `${name} = ${written.get(nameKey(name)) ?? ''}`.trimEnd()).join('\n') };
 }
 
 async function readValues(request: Request): Promise<Values | null> {
@@ -252,7 +253,12 @@ async function submit(values: Values, requestId: string, deps: CreateProposalDep
     if ('error' in input) return html(renderPage(values, errorBox(input.error)), 400);
 
     const response = await createProposal(input.body, requestId, deps);
-    const { code = '', reason, items, data } = resultSchema.parse(await response.json());
+    const result = resultSchema.safeParse(await response.json().catch(() => null));
+    if (!result.success) {
+        logger.error('PROPOSAL_FORM', { requestId, stage: 'unexpected_result' });
+        return html(renderPage(values, errorBox('Não foi possível confirmar se a proposta foi criada. Confira o lead no Odoo antes de tentar de novo.')), 502);
+    }
+    const { code = '', reason, items, data } = result.data;
     if (!response.ok || !data) {
         const message = AEREO_ERRORS[reason as AereoQuotationError] ?? ERRORS[code] ?? 'Não foi possível criar a proposta.';
         return html(renderPage(items ? withItemNames(values, items) : values, errorBox(message)), response.status);
