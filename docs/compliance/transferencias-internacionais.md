@@ -8,7 +8,7 @@
 |---|---|
 | **Controlador (exportador)** | Anhangá Turismo Ltda. — CNPJ 37.036.732/0001-41 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva — privacidade@anhanga.tur.br |
-| **Versão** | 0.28 |
+| **Versão** | 0.29 |
 | **Data de elaboração** | 11/09/2026 |
 | **Última revisão** | 28/12/2026 |
 | **Status** | Rascunho — levantamento técnico feito a partir do código; evidências contratuais e revisão jurídica **pendentes** |
@@ -241,6 +241,20 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 | **Mecanismo art. 33** | `não verificado`. A conta é de plano individual (Felipe, 23/10/2026), ao qual o DPA não se aplica. **Achado de 28/12/2026:** mudar de plano não basta. Os DPAs públicos do Cursor (cursor.com/terms/dpa, cópia de 27/10/2026) e da SpaceXSI (spacexsi.com/legal/data-processing-addendum, vigente desde 22/09/2026) trazem cláusulas da União Europeia e do Reino Unido (o segundo, também da Suíça), não as brasileiras, que a Resolução CD/ANPD 19/2024 exige na íntegra e sem alteração (art. 16). **Decisão do Encarregado (28/12/2026):** suspender a leitura do Odoo pelo assistente e o aviso de abertura e, no mesmo dia, encerrar a criação de propostas por ele. **Pendente:** trocar o `PROPOSAL_API_SECRET`, que é o que retira o acesso do assistente, e registrar a data aqui; apagar o que restou na plataforma (#2035) |
 | **Evidência** | — |
 
+### 2.15 OpenAI — assistentes internos (OpenBot), leitura do Odoo suspensa
+
+| Campo | Detalhe |
+|---|---|
+| **Importador** | OpenAI OpCo, LLC (EUA) — `política do fornecedor` (termos públicos). Os assistentes Otto e Lis rodam no OpenBot, em servidor da agência na Oracle Cloud, no Brasil (Felipe, 28/12/2026); a região do servidor não foi conferida no console — `a confirmar` |
+| **Serviços em uso** | Modelo de linguagem por conta pessoal do ChatGPT (Felipe, 28/12/2026). O servidor fica no Brasil, mas cada pedido, com o que o assistente leu, vai à OpenAI |
+| **Dados** | O que os assistentes liam no Odoo para consultar atendimentos e preparar respostas, de outubro a 28/12/2026 (Felipe, 28/12/2026); campos — `a confirmar`. No link de proposta, número do lead, primeiro nome e cotação, quando o Otto criava o link — `código` (`api/create-proposal.ts`) |
+| **Finalidade** | Apoio interno ao atendimento comercial |
+| **Duração** | Conversas no servidor da agência e na conta do ChatGPT até serem apagadas; retenção pela OpenAI — `a confirmar` |
+| **País/região** | EUA — `política do fornecedor`. O Brasil não está entre as regiões de dados da API (developers.openai.com, cópia de 19/12/2026) |
+| **Suboperadores** | Lista pública da OpenAI (openai.com/policies/sub-processor-list), não conferida — `a confirmar`. Oracle, como hospedagem do servidor |
+| **Mecanismo art. 33** | `não verificado`. A conta pessoal não tem DPA e o conteúdo pode ser usado para treinar modelos, salvo opt-out. **Mudar de conta não basta:** nas contas empresariais e na API não há treino por padrão e há DPA, mas o DPA público (vigente desde 01/01/2026) não cita o Brasil nem as cláusulas da Resolução CD/ANPD 19/2024. **Decisão do Encarregado (28/12/2026):** suspender o acesso dos dois assistentes ao Odoo; eles seguem só em tarefas sem dados de clientes. Credencial do Odoo usada por eles revogada em 28/12/2026; no teste feito em seguida, nenhum dos dois conseguiu mais ler o Odoo (Felipe). Conversas com dados de clientes apagadas no OpenBot e no ChatGPT em 28/12/2026 (Felipe). **Pendente:** prazo da OpenAI para eliminar em definitivo o que foi apagado — `a confirmar` |
+| **Evidência** | — |
+
 ## 3. Fornecedores aposentados
 
 Registrados porque houve transferência no passado e podem aparecer em pedidos de titulares (art. 18, VII).
@@ -287,6 +301,7 @@ O que depende de acesso a painéis, contas e contratos — e portanto não sai d
 
 | Versão | Data | Alteração |
 |---|---|---|
+| 0.29 | 28/12/2026 | Assistentes internos Otto e Lis (OpenBot, modelo da OpenAI) inventariados (2.15); leitura do Odoo suspensa por decisão do Encarregado |
 | 0.28 | 28/12/2026 | Assistente comercial (2.14): criação de propostas encerrada por decisão do Encarregado; formulário interno no lugar ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |
 | 0.27 | 28/12/2026 | Assistente comercial (2.14): leitura do Odoo e aviso de abertura suspensos por decisão do Encarregado; aviso trocado por tarefa no Odoo; DPAs públicos sem cláusulas da ANPD; criação de propostas segue sem mecanismo ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |
 | 0.26 | 26/12/2026 | Estatística do próprio Zaraz e cookie `cfz_zaraz-analytics` declarados (2.1 e seção 5) |

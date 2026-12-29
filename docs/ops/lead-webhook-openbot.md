@@ -1,5 +1,7 @@
 # Webhook de lead novo para a agente Lis (OpenBot)
 
+> **Suspenso (28/12/2026).** A Lis não lê mais o Odoo (matriz de transferências, 2.15). Não configurar `OPENBOT_LEAD_WEBHOOK_URL` enquanto a suspensão valer.
+
 Quando `/api/submit-lead` ou `/api/submit-contact` cria um `crm.lead` **novo** no Odoo, o site avisa a agente Lis · Novos leads (OpenBot) por um webhook assinado. A Lis lê a oportunidade no Odoo pelo id, prepara o registro e propõe a resposta.
 
 Código: `lib/lead-created-webhook.ts` (envio e assinatura), chamado por `lib/odoo-submit-handler.ts` no `onCreated` de `createLead` (`services/odoo.ts`). Testes: `tests/lead-created-webhook.test.ts`.
