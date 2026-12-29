@@ -28,7 +28,7 @@ const ENV = {
 
 let ipCounter = 0;
 
-function setup(t: test.TestContext, options: { access?: AccessCheck; env?: Record<string, string | undefined>; operatorDown?: boolean } = {}) {
+function setup(t: test.TestContext, options: { access?: AccessCheck; env?: Record<string, string | undefined>; operatorDown?: boolean; booking?: string } = {}) {
     const env: Record<string, string | undefined> = { ...ENV, ...options.env };
     const saved = Object.fromEntries(Object.keys(env).map((name) => [name, process.env[name]]));
     const apply = (values: Record<string, string | undefined>) => {
@@ -44,7 +44,7 @@ function setup(t: test.TestContext, options: { access?: AccessCheck; env?: Recor
     let writes = 0;
     const notes: number[] = [];
     const deps: ProposalFormDeps = {
-        redis: { ...fake.redis, set: (...args) => { writes += 1; return fake.redis.set(...args); } },
+        redis: { ...fake.redis, set: (...args) => { if (args[0].startsWith('proposta:rec')) writes += 1; return fake.redis.set(...args); } },
         checkAccess: async () => options.access ?? 'allowed',
         odoo: {
             getConfig: () => ({ url: 'https://odoo.example', db: 'db', login: 'login', apiKey: 'key' }),
@@ -53,7 +53,7 @@ function setup(t: test.TestContext, options: { access?: AccessCheck; env?: Recor
         infotravel: {
             fetch: (async (input: RequestInfo | URL) => {
                 if (options.operatorDown) return new Response(null, { status: 403 });
-                return new Response(trpcFixture(String(input).includes('main.getBooking') ? 'booking' : 'hotel'));
+                return new Response(String(input).includes('main.getBooking') ? options.booking ?? trpcFixture('booking') : trpcFixture('hotel'));
             }) as typeof fetch,
         },
     };
@@ -61,7 +61,7 @@ function setup(t: test.TestContext, options: { access?: AccessCheck; env?: Recor
         const response = await handleProposalFormRequest(new Request(`${ORIGIN}/interno/propostas`, {
             method: fields ? 'POST' : 'GET',
             headers: { 'cf-connecting-ip': `192.0.2.${(ipCounter += 1)}`, ...(fields ? { origin: ORIGIN } : {}), ...headers },
-            body: fields && new URLSearchParams(fields),
+            body: fields && new URLSearchParams({ submission: crypto.randomUUID(), ...fields }),
         }), deps);
         return { response, page: await response.text() };
     };
@@ -165,6 +165,40 @@ test('a wrong item name keeps the titles whose names differ only in case, accent
     const { response, page } = await send({ ...OPERATOR_FORM, titles: `${typed} Nome claro\nOutro passeio = Passeio` });
     assert.equal(response.status, 400);
     assert.ok(titlesField(page).split('\n').includes(`${first} Nome claro`));
+});
+
+test('sending the same rendered form again, as a page reload does, creates nothing new', async (t) => {
+    const { send, writes, notes } = setup(t);
+    const submission = /name="submission" value="([^"]+)"/.exec((await send()).page)?.[1] ?? '';
+    // Listing the names first must not use the form up.
+    assert.equal((await send({ ...OPERATOR_FORM, submission, action: 'items' })).response.status, 200);
+    assert.equal((await send({ ...OPERATOR_FORM, submission })).response.status, 201);
+    const { response, page } = await send({ ...OPERATOR_FORM, submission });
+    assert.equal(response.status, 409);
+    assert.match(page, /nada novo foi criado/);
+    assert.ok(!page.includes(submission), 'the page brings a form that can be sent');
+    assert.equal(writes(), 1);
+    assert.equal(notes.length, 1);
+
+    assert.equal((await send({ ...OPERATOR_FORM, submission: 'x' })).response.status, 400);
+    assert.equal(writes(), 1);
+});
+
+test('names that differ only in case, accents or spacing share one line', async (t) => {
+    const booking = JSON.parse(trpcFixture('booking'));
+    const { bookingTours } = booking[0].result.data.json.bookingPackages[0];
+    const repeated = structuredClone(bookingTours[0]);
+    repeated.tour.name = repeated.tour.name.toLowerCase().replace(' ', '  ');
+    // Free, so the quotation total still matches its items.
+    repeated.fares[0].price.amount = 0;
+    bookingTours.push(repeated);
+    const { send } = setup(t, { booking: JSON.stringify(booking) });
+
+    const { page } = await send({ ...OPERATOR_FORM, action: 'items' });
+    const lines = titlesField(page).split('\n');
+    assert.equal(lines.filter((line) => /beto carrero/i.test(line)).length, 1);
+    const titles = lines.map((line, index) => `${line} Nome ${index}`).join('\n');
+    assert.equal((await send({ ...OPERATOR_FORM, titles })).response.status, 201);
 });
 
 test('an air quotation becomes a page', async (t) => {

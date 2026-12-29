@@ -62,7 +62,7 @@ Uma proposta criada com `redirectUrl` (fallback quando não há adaptador da ope
 
 ## Formulário interno (#2034)
 
-`https://www.anhanga.tur.br/interno/propostas` cria o link sem assistente. Código em `lib/proposal-form-page.ts`, sobre a mesma `createProposal` do endpoint abaixo, então valem as mesmas regras de link, validade, nomes e cotação aérea. A página é renderizada no servidor, sem JavaScript, e nada é gravado ao usar "Ver nomes".
+`https://www.anhanga.tur.br/interno/propostas` cria o link sem assistente. Código em `lib/proposal-form-page.ts`, sobre a mesma `createProposal` do endpoint abaixo, então valem as mesmas regras de link, validade, nomes e cotação aérea. A página é renderizada no servidor, sem JavaScript, e nada é gravado ao usar "Ver nomes". Cada formulário aberto cria no máximo um link: recarregar a página do resultado responde 409, sem criar outro.
 
 **Acesso.** O login é do Cloudflare Access. O site também confere o token que o Access assina (`lib/access-jwt.ts`), porque o Access só protege o domínio configurado e a mesma função responde em `*.pages.dev`. O POST só é aceito com `Origin` do próprio site. Sem a configuração abaixo, a página responde 503.
 

@@ -34,6 +34,7 @@ export const PROPOSAL_TOMBSTONE_GRACE_SECONDS = 30 * DAY_SECONDS;
 
 const RECORD_KEY_PREFIX = 'proposta:rec';
 const TOMBSTONE_KEY_PREFIX = 'proposta:exp';
+const SUBMISSION_KEY_PREFIX = 'proposta:form';
 
 export type ProposalRedis = Pick<RedisClientLike, 'set' | 'mget'>;
 
@@ -149,6 +150,17 @@ export async function saveProposal(
     if (written === null) throw new Error('PROPOSAL_STORE: id collision');
 
     return { id, expiresAt: record.expiresAt };
+}
+
+/**
+ * True the first time a rendered form is sent. Reloading the result page makes
+ * the browser repeat the POST, which must not create a second link (#2034).
+ * Throws when Redis is unavailable, like `saveProposal`.
+ */
+export async function claimProposalSubmission(submissionId: string, deps: ProposalStoreDeps = {}): Promise<boolean> {
+    const redis = await resolveRedis(deps);
+    if (!redis) throw new Error('PROPOSAL_STORE: Redis unavailable');
+    return await redis.set(`${SUBMISSION_KEY_PREFIX}:${submissionId}`, '1', { nx: true, ex: DAY_SECONDS }) !== null;
 }
 
 export async function loadProposal(id: string, deps: ProposalStoreDeps = {}): Promise<ProposalLookup> {

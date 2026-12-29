@@ -19,6 +19,7 @@ import type { AereoQuotationError } from './proposal-aereo';
 import { nameKey } from './proposal-item-titles';
 import { logo } from './proposal-logo';
 import { PROPOSAL_SECURITY_HEADERS } from './proposal-page';
+import { claimProposalSubmission } from './proposal-store';
 import { PROPOSAL_FONT_FACES, PROPOSAL_FONT_STACK } from './proposal-styles';
 import { escapeHtml } from './proposal-template';
 import { checkRateLimit } from './rate-limit';
@@ -38,7 +39,7 @@ const HEADERS: Readonly<Record<string, string>> = {
     'Referrer-Policy': 'same-origin',
 };
 
-const FIELDS = ['form', 'action', 'leadId', 'firstName', 'payment', 'validityDays', 'redirectUrl', 'titles', 'option', 'quotation'] as const;
+const FIELDS = ['submission', 'form', 'action', 'leadId', 'firstName', 'payment', 'validityDays', 'redirectUrl', 'titles', 'option', 'quotation'] as const;
 type Values = Partial<Record<(typeof FIELDS)[number], string>>;
 
 const AEREO_ERRORS: Record<AereoQuotationError, string> = {
@@ -129,6 +130,8 @@ ${field('Validade em dias', 'validityDays', values, `type="number" min="1" max="
 function renderPage(values: Values = {}, message = ''): string {
     const operator = values.form === 'aereo' ? {} : values;
     const aereo = values.form === 'aereo' ? values : {};
+    // New on every render: the same rendered form creates at most one link.
+    const submission = `<input type="hidden" name="submission" value="${crypto.randomUUID()}">`;
     return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -146,7 +149,7 @@ ${message}
 <section>
 <h2>Orçamento da operadora</h2>
 <form method="post" action="${FORM_PATH}">
-<input type="hidden" name="form" value="operadora">
+${submission}<input type="hidden" name="form" value="operadora">
 ${field('Link do orçamento', 'redirectUrl', operator, 'type="url" required maxlength="2048"', 'O link da Infotravel que você enviaria ao cliente.')}
 ${commonFields(operator, 15)}
 ${area('Nomes dos itens', 'titles', operator, '', 'Opcional. Um por linha: nome na operadora = nome para o cliente. Use "Ver nomes" para preencher a lista.')}
@@ -156,7 +159,7 @@ ${area('Nomes dos itens', 'titles', operator, '', 'Opcional. Um por linha: nome 
 <section>
 <h2>Cotação aérea</h2>
 <form method="post" action="${FORM_PATH}">
-<input type="hidden" name="form" value="aereo">
+${submission}<input type="hidden" name="form" value="aereo">
 ${area('JSON da cotação', 'quotation', aereo, 'required', 'O JSON que a skill de cotação aérea gera, sem editar.')}
 ${field('Opção escolhida', 'option', aereo, 'type="number" min="1" max="10"', 'Obrigatória quando a cotação tem mais de uma.')}
 ${commonFields(aereo, 3)}
@@ -232,8 +235,9 @@ function toProposalBody(values: Values): { body: Record<string, unknown> } | { e
 /** Prefills the names field, keeping the titles already written. */
 function withItemNames(values: Values, items: ReadonlyArray<{ name: string }>): Values {
     const written = new Map((parseTitles(values.titles ?? '') ?? []).map(({ item, title }) => [nameKey(item), title]));
-    const names = [...new Set(items.map(({ name }) => name))];
-    return { ...values, titles: names.map((name) => `${name} = ${written.get(nameKey(name)) ?? ''}`.trimEnd()).join('\n') };
+    // One line per name, as `itemTitlesSchema` accepts one title per normalized name.
+    const names = new Map(items.map(({ name }) => [nameKey(name), name]));
+    return { ...values, titles: [...names].map(([key, name]) => `${name} = ${written.get(key) ?? ''}`.trimEnd()).join('\n') };
 }
 
 async function readValues(request: Request): Promise<Values | null> {
@@ -251,6 +255,22 @@ async function readValues(request: Request): Promise<Values | null> {
 async function submit(values: Values, requestId: string, deps: CreateProposalDeps): Promise<Response> {
     const input = toProposalBody(values);
     if ('error' in input) return html(renderPage(values, errorBox(input.error)), 400);
+
+    if (input.body.dryRun !== true) {
+        if (!z.uuid().safeParse(values.submission).success) {
+            return html(renderPage(values, errorBox('Não foi possível conferir o envio. Tente de novo.')), 400);
+        }
+        let claimed: boolean;
+        try {
+            claimed = await claimProposalSubmission(values.submission ?? '', deps);
+        } catch {
+            logger.error('PROPOSAL_FORM', { requestId, stage: 'claim_failed' });
+            return html(renderPage(values, errorBox(ERRORS.STORE_UNAVAILABLE)), 503);
+        }
+        if (!claimed) {
+            return html(renderPage({}, errorBox('Este formulário já tinha sido enviado, então nada novo foi criado. Se a proposta foi criada, o link está nas notas do lead no Odoo.')), 409);
+        }
+    }
 
     const response = await createProposal(input.body, requestId, deps);
     const result = resultSchema.safeParse(await response.json().catch(() => null));

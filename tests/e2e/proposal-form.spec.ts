@@ -37,6 +37,11 @@ const saved = Object.fromEntries(Object.keys(ENV).map((name) => [name, process.e
 test.beforeAll(async () => {
     Object.assign(process.env, ENV);
     server = createServer((incoming, outgoing) => {
+        // Fonts and the favicon never reach the handler, or they would use up its rate limit.
+        if (incoming.url !== '/interno/propostas') {
+            outgoing.writeHead(404).end();
+            return;
+        }
         const chunks: Buffer[] = [];
         incoming.on('data', (chunk: Buffer) => chunks.push(chunk));
         incoming.on('end', () => {
@@ -80,6 +85,10 @@ test('the team names the items and creates an operator proposal', async ({ page 
     await form.getByRole('button', { name: 'Criar link' }).click();
     await expect(page.getByRole('heading', { name: 'Proposta criada' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Conferir a prévia' })).toHaveAttribute('href', /\?previa=/);
+
+    // The browser repeats the POST when the result page is reloaded.
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('nada novo foi criado');
 });
 
 test('an incomplete air quotation can be fixed and sent again', async ({ page }) => {
