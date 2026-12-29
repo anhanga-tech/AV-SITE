@@ -2,10 +2,9 @@
  * Internal notes on the Odoo `crm.lead` of a proposal (#1904, epic #1894):
  * one when the proposal is created ("Proposta enviada: <link>") and one per
  * relevant open ("Proposta aberta em dd/mm/aaaa às hh:mm (SP), Nª vez") — the
- * same opens that notify the sales bot (lib/proposal-webhook.ts).
+ * same opens that schedule the follow-up task (lib/proposal-followup-activity.ts).
  *
- * The bot (Clara) reads the link from here, so it never travels in the
- * webhook. Notes carry nothing about the customer beyond what the lead
+ * Notes carry nothing about the customer beyond what the lead
  * already holds: no IP, city or device.
  *
  * Never throws: a CRM outage must not break proposal creation or the page.

@@ -1,6 +1,6 @@
 # Link de proposta (`/proposta/<id>`)
 
-Épico [#1894](https://github.com/anhanga-tech/AV-SITE/issues/1894). Este documento cobre a rota (P1, #1895), o scrub no Sentry (P4, #1898) o registro de aberturas (P3, #1897), o redirect rastreado (P2, #1896), a auditoria de retenção (P12, #1902), o endpoint interno de criação (P5, #1899), o webhook de abertura (P6, #1900), o aviso ao Felipe (P7, #1903), as notas no Odoo (P8, #1904), a página da proposta (P9, #1901) e o adaptador Infotravel (P11, #1906) e a proposta aérea (P10, #1905). As próximas fases acrescentam aqui o que mudarem.
+Épico [#1894](https://github.com/anhanga-tech/AV-SITE/issues/1894). Este documento cobre a rota (P1, #1895), o scrub no Sentry (P4, #1898) o registro de aberturas (P3, #1897), o redirect rastreado (P2, #1896), a auditoria de retenção (P12, #1902), o endpoint interno de criação (P5, #1899), a tarefa de retorno no Odoo (#2034, no lugar do P6 e do P7), as notas no Odoo (P8, #1904), a página da proposta (P9, #1901) e o adaptador Infotravel (P11, #1906) e a proposta aérea (P10, #1905). As próximas fases acrescentam aqui o que mudarem.
 
 ## O que existe
 
@@ -74,7 +74,7 @@ Content-Type: application/json
 
 - `type`: `redirect` (redirect rastreado), `infotravel` (página montada a partir da cotação; ver "Adaptador Infotravel") ou `aereo` (página da cotação aérea da skill; ver "Proposta aérea (P10)").
 - `redirectUrl` (`redirect` e `infotravel`): link de operadora na allowlist (ver "Redirect rastreado"); fora dela, 400 `REDIRECT_NOT_ALLOWED`.
-- `leadId`: id do `crm.lead` no Odoo, gravado no registro para o webhook de abertura (P6, #1900).
+- `leadId`: id do `crm.lead` no Odoo, gravado no registro para a nota e a tarefa de retorno no Odoo.
 - `validityDays`: opcional, de 1 a 15 (padrão 15, decisão D5). O bot pode encurtar, nunca estender.
 - `firstName` (`infotravel` e `aereo`): nome do cliente, enviado pelo bot. A página mostra só a primeira palavra (D6). O contato da cotação é o agente, nunca o cliente.
 - `payment` (`infotravel` e `aereo`, opcional): a forma de pagamento da Anhangá para esta proposta, em uma linha de até 120 caracteres, como `"Pix ou cartão em até 10x sem juros"`. Aparece junto do preço, exatamente como enviada; sem o campo, nada aparece. O site não calcula parcela nem confere o texto: valor de parcela só entra se quem envia tiver a condição fechada. Nunca copiar as condições da operadora (D7). Num `infotravel` que caiu no redirect, o texto não é gravado.
@@ -123,75 +123,34 @@ O nome de catálogo da operadora pode não dizer nada ao cliente ("P. 01 DIA ANT
 - O nome original continua gravado. A prévia interna mostra os dois, para conferir antes de enviar ao cliente; a página do cliente mostra só o título.
 - Num `infotravel` que caiu no redirect, os títulos não são gravados nem conferidos.
 
-## Webhook de abertura (P6)
+## Tarefa de retorno no Odoo (#2034)
 
-Quando o cliente abre a proposta, o site avisa o bot comercial (Clara, decisão D3) para preparar o follow-up. Nenhuma mensagem vai ao cliente sem o OK do Felipe (#1903). Código em `lib/proposal-webhook.ts`.
+Quando o cliente abre a proposta, o site agenda no lead do Odoo a tarefa "Dar retorno sobre a proposta". Código em `lib/proposal-followup-activity.ts`. Substitui, desde a decisão do Encarregado de 28/12/2026, o webhook à Clara (P6, #1900) e o rascunho que ela preparava (P7, #1903): a transferência aos EUA não tinha mecanismo do art. 33 da LGPD.
 
-- **Quando:** na 1ª abertura e em cada reabertura com 30 minutos ou mais desde a abertura anterior. Prévia interna (`?previa=`), prévias de link, prefetch e HEAD não contam abertura e, por isso, nunca disparam o webhook.
-- **Como:** em `waitUntil`, depois da resposta ao cliente: o aviso nunca atrasa nem quebra a página. Até 3 tentativas (5 s cada, espera de 1 s e 3 s) em erro de rede, 5xx ou 429. Um 4xx não é repetido. Sem fila durável: se as 3 falharem, o aviso se perde (fica o log `PROPOSAL_WEBHOOK` `failed`) e a abertura continua gravada no Redis.
-- **Pula sem chamar:** sem `PROPOSAL_WEBHOOK_URL`, `PROPOSAL_WEBHOOK_KEY` ou `PROPOSAL_WEBHOOK_SECRET`, URL que não seja `https`, ou proposta sem `leadId`.
+- **Quando:** na 1ª abertura e em cada reabertura com 30 minutos ou mais desde a abertura anterior, junto com a nota de abertura. Prévia interna (`?previa=`), prévias de link, prefetch e HEAD não contam abertura e não agendam nada.
+- **Conteúdo:** a data, a hora e a contagem da abertura, e uma mensagem fixa para copiar, com o primeiro nome (`contact_name`) e o destino (`x_destino`) do lead. Sem IA. A mensagem não diz ao cliente que a abertura foi registrada.
+- **Para quem:** o vendedor do lead (`user_id`); sem vendedor, o usuário da chave do Odoo que o site usa. Vence no dia da abertura (São Paulo).
+- **Uma por lead:** com uma tarefa pendente, a nova abertura só a atualiza (texto, prazo e vendedor atual do lead). Limitação aceita: duas propostas do mesmo lead abertas no mesmo instante podem criar duas tarefas, porque a busca e a criação são chamadas separadas; basta concluir as duas. Depois de concluída, a próxima abertura relevante cria outra.
+- **Falhas:** roda em `waitUntil`, depois da resposta ao cliente, com até 2 tentativas. Se as duas falharem, a tarefa se perde (log `PROPOSAL_FOLLOW_UP` `failed`), e a abertura continua gravada no Redis.
+- **Nada vai ao cliente:** quem envia a mensagem é o consultor.
 
-O receptor é uma automação da Clara: ela só recebe o corpo, o `content-type` e o `user-agent`. Por isso a assinatura vai **dentro do corpo**, num envelope; nenhum cabeçalho `X-*` chegaria até ela.
-
-```http
-POST <PROPOSAL_WEBHOOK_URL>
-Content-Type: application/json
-User-Agent: Anhanga-Proposal-Webhook/1
-Authorization: Bearer <PROPOSAL_WEBHOOK_KEY>
-
-{ "payload": "<o JSON abaixo, como texto>", "signature": "v1=<hex HMAC-SHA256 de \"<ts>.<payload>\">", "ts": 1792693800 }
-```
-
-`payload`, depois do parse:
-
-```json
-{ "event": "proposal.opened", "eventId": "<proposalRef>:2", "proposalRef": "<32 hex>", "leadId": 1234,
-  "openCount": 2, "isFirstOpen": false, "openedAt": "2026-10-22T18:30:00.000Z", "previousOpenAt": "2026-10-22T15:30:00.000Z" }
-```
-
-- `ts`: segundos unix do envio (não da abertura, que é `openedAt`). Entra na assinatura, então não pode ser trocado sem invalidá-la.
-- `proposalRef`: SHA-256 de `proposta-ref:v1:<id>`, primeiros 32 hex (`createProposalRef`). Não revela o id; quem criou a proposta (e tem o id) recalcula para correlacionar. O payload não leva o id nem o link: o id abre a proposta, e no redirect leva ao token da reserva.
-- `openedAt`/`previousOpenAt` em UTC; o receptor converte para o horário de SP.
-- `openCount` é a contagem total de aberturas, inclusive as que não geraram aviso.
-- `previousOpenAt` pode vir `null` com `isFirstOpen: false` quando a abertura anterior não pôde ser lida: na dúvida, o site avisa. O receptor deve aceitar essa combinação.
-- **Idempotência:** `eventId` é o mesmo em todas as tentativas do mesmo aviso, e distinto entre aberturas (vem do `RPUSH` atômico). O receptor deve ignorar um `eventId` já processado.
-
-**Verificação no receptor** (obrigatória), antes de usar qualquer campo:
-1. Recalcular `v1=` + HMAC-SHA256 hex de `` `${ts}.${payload}` ``, com o `payload` **exatamente como texto**, sem parse e sem reformatar, e o `PROPOSAL_WEBHOOK_SECRET`.
-2. Comparar com `signature` em tempo constante.
-3. Recusar `ts` a mais de 5 minutos do relógio.
-4. Só então fazer o parse de `payload` e ignorar um `eventId` já processado.
-
-Em TypeScript, `verifyProposalWebhook` de `lib/proposal-webhook.ts` faz os passos 1 a 3, confere o formato do payload e devolve o payload (ou `null`).
-
-**Configurar no Cloudflare Pages** (Production e Preview):
-- `PROPOSAL_WEBHOOK_URL`: o endereço do gatilho da automação da Clara (`https`, sem query string).
-- `PROPOSAL_WEBHOOK_KEY`: a chave de envio que o painel da automação mostra. Vai no `Authorization: Bearer`. Só autentica no receptor; não prova que o aviso veio do site.
-- `PROPOSAL_WEBHOOK_SECRET`: `openssl rand -hex 32`, o mesmo valor guardado como segredo da Clara. É o que prova a origem.
-
-## Aviso ao Felipe (P7)
-
-A Clara é um agente do Grok Bot (Anysphere/Cursor); a rotina dela é o receptor do webhook. Ao receber um aviso válido, ela lê o lead no Odoo e escreve ao Felipe, no chat do Grok Bot: o lead ligado ao link (o aviso não identifica quem abriu, que pode ser alguém a quem o cliente repassou o link), quantas vezes foi aberto, a hora (horário de São Paulo), a oportunidade e um rascunho curto de retorno, usando só o link da nota "Proposta enviada". Aviso com assinatura inválida, `ts` fora da janela ou sem segredo é descartado em silêncio. A Clara não envia nada ao cliente nem escreve no CRM sem o OK do Felipe no chat. A nota automática de abertura no Odoo (P8) é do site, não da Clara, e não depende desse OK. O lead 60 ("TESTE proposta-link (Otto)") é de teste: aviso marcado como teste, sem rascunho.
-
-Instrução da rotina mantida no painel da Clara, fora deste repositório. Aceite (#1903) pelos testes de 22/10/2026 no lead 60: abertura às 22:47 avisada às 22:48 (horário de São Paulo), com a assinatura conferida, e marcada como teste, sem rascunho. O rascunho para um lead real não foi exercitado: o Felipe dispensou esse teste em 23/10/2026, e ele fica comprovado no primeiro uso real.
+As variáveis `PROPOSAL_WEBHOOK_URL`, `PROPOSAL_WEBHOOK_KEY` e `PROPOSAL_WEBHOOK_SECRET` não são mais lidas e podem ser apagadas do Cloudflare Pages.
 
 ## Medidas de privacidade pendentes
 
 Decididas pelo Encarregado em 23/10/2026 (RIPD, Atividade 5). Ficam fora deste repositório. A política (seção 5.10) só passa a descrevê-las depois que estiverem em uso.
 
-- **Leitura do Odoo por lista de campos.** A Clara (Anysphere/Cursor) lê o lead para preparar o retorno. O limite deve ficar nas permissões do usuário ou da chave de API do Odoo que ela usa (grupos e regras de acesso), não só nas instruções da rotina. A lista sai do que o rascunho de fato usa: perguntar à Clara quais campos ela lê.
 - **Aviso na mensagem de envio.** No modo redirect o cliente nunca vê o rodapé da página. O Felipe envia o link ao cliente pessoalmente, e a mensagem (qualquer modo) inclui uma linha como: _"Ao abrir o link, registramos só a data e a hora, para acompanhar sua proposta. Saiba mais: www.anhanga.tur.br/politica-privacidade#link-de-proposta"_.
 
 ## Notas no Odoo (P8)
 
 Nota interna (`mail.mt_note`) no chatter do `crm.lead` do `leadId`, via `services/odoo.ts` (`postLeadNote`). Código em `lib/proposal-odoo-notes.ts`.
 
-- **Ao criar:** `Proposta enviada: https://www.anhanga.tur.br/proposta/<id> (válida até dd/mm/aaaa)`. Só o link do cliente: nem o de prévia nem o da operadora. É daqui que a Clara pega o link; ele não vai no webhook.
-- **A cada abertura relevante** (as mesmas que disparam o webhook: 1ª e reaberturas 30+ min depois): `Proposta aberta em dd/mm/aaaa às hh:mm (horário de São Paulo), Nª vez`, onde N é a contagem total de aberturas. Sem IP, cidade ou aparelho.
+- **Ao criar:** `Proposta enviada: https://www.anhanga.tur.br/proposta/<id> (válida até dd/mm/aaaa)`. Só o link do cliente: nem o de prévia nem o da operadora.
+- **A cada abertura relevante** (as mesmas que agendam a tarefa de retorno: 1ª e reaberturas 30+ min depois): `Proposta aberta em dd/mm/aaaa às hh:mm (horário de São Paulo), Nª vez`, onde N é a contagem total de aberturas. Sem IP, cidade ou aparelho.
 - **Nota, não mensagem:** `mail.mt_note` não manda e-mail aos seguidores do lead, então nada chega ao cliente.
-- **Nunca quebra:** sem `ODOO_*` configurado, a nota é pulada; se o Odoo falhar, a proposta é criada mesmo assim (a resposta do endpoint traz `crmNote: "recorded" | "skipped" | "failed"`) e a página abre normalmente (a nota roda em `waitUntil`, ao lado do webhook). Falha fica no log `PROPOSAL_ODOO_NOTE` só com o status HTTP, porque a mensagem de erro do Odoo pode repetir o texto da nota.
-- **`crmNote: "failed"` na criação:** a proposta existe e o link funciona, mas a Clara não vai achá-lo no lead (ela lê o link da nota de envio). Quem chamou o endpoint deve avisar o Felipe ou registrar a nota à mão no lead com o `url` devolvido; não recriar a proposta (geraria um segundo link). O deadline do Odoo (8 s, autenticação incluída) limita a espera do bot.
-- Sem atividade de follow-up agendada para a Clara (opcional na issue): o webhook já cumpre esse papel.
+- **Nunca quebra:** sem `ODOO_*` configurado, a nota é pulada; se o Odoo falhar, a proposta é criada mesmo assim (a resposta do endpoint traz `crmNote: "recorded" | "skipped" | "failed"`) e a página abre normalmente (a nota roda em `waitUntil`, ao lado da tarefa de retorno). Falha fica no log `PROPOSAL_ODOO_NOTE` só com o status HTTP, porque a mensagem de erro do Odoo pode repetir o texto da nota.
+- **`crmNote: "failed"` na criação:** a proposta existe e o link funciona, mas não aparece no lead. Quem chamou o endpoint deve avisar o Felipe ou registrar a nota à mão no lead com o `url` devolvido; não recriar a proposta (geraria um segundo link). O deadline do Odoo (8 s, autenticação incluída) limita a espera do bot.
 
 ## Página da proposta (P9)
 

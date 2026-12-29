@@ -17,6 +17,9 @@ import { getRedisClient, type RedisClientLike } from './redis-client';
 const DAY_SECONDS = 24 * 60 * 60;
 export const PROPOSAL_OPENS_RETENTION_SECONDS = 90 * DAY_SECONDS;
 
+/** A reopen sooner than this after the previous open is the same visit. */
+export const PROPOSAL_REOPEN_NOTIFY_GAP_MS = 30 * 60 * 1000;
+
 const OPENS_KEY_PREFIX = 'proposta:abr';
 
 // Also covers the store's reads: the page hands this one client to both.
@@ -36,6 +39,11 @@ export interface RecordedProposalOpen {
 export interface ProposalOpensDeps {
     redis?: ProposalOpensRedis | null;
     now?: () => number;
+}
+
+/** First open, or a reopen at least 30 minutes after the previous one. */
+export function isRelevantProposalOpen(previousOpenAt: number | null, openedAt: number): boolean {
+    return previousOpenAt === null || openedAt - previousOpenAt >= PROPOSAL_REOPEN_NOTIFY_GAP_MS;
 }
 
 export function opensKey(id: string): string {

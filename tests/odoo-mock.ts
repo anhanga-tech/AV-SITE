@@ -42,6 +42,12 @@ export interface OdooMockOptions {
     leadId?: number;
     /** crm.lead search_read (idempotency lookup) result: id of an already-created lead, or null/absent for none. */
     existingLeadId?: number | null;
+    /** Row returned when a `crm.lead` is read by id (`readLead`); absent = the lead doesn't exist. */
+    leadRecord?: Record<string, unknown>;
+    /** mail.activity search_read result: id of a pending task, or null/absent for none. */
+    pendingActivityId?: number | null;
+    /** Fail this many of the first RPCs with HTTP 503, then recover. */
+    failFirst?: number;
     /** utm.campaign search_read result: id of an existing campaign, or null/absent for none (default: none). */
     existingCampaignId?: number | null;
     /** id returned by utm.campaign.create when no existing campaign matches. */
@@ -87,6 +93,8 @@ interface SearchReadDefaults {
     existingFields: Record<string, unknown>;
     existingCampaignId: number | null;
     existingLeadId: number | null;
+    leadRecord?: Record<string, unknown>;
+    pendingActivityId?: number | null;
 }
 
 /**
@@ -103,7 +111,9 @@ function searchReadResult(model: string, d: SearchReadDefaults, domain?: unknown
     if (model === 'utm.campaign') {
         return d.existingCampaignId ? [{ id: d.existingCampaignId }] : [];
     }
+    if (model === 'mail.activity') return d.pendingActivityId ? [{ id: d.pendingActivityId }] : [];
     if (model === 'crm.lead') {
+        if (Array.isArray(domain?.[0]) && domain[0][0] === 'id') return d.leadRecord ? [d.leadRecord] : [];
         if (!d.existingLeadId) return [];
         const marker = Array.isArray(domain) && Array.isArray(domain[0]) ? (domain[0] as unknown[])[2] as string : '';
         return [{ id: d.existingLeadId, description: `<ul><li>${marker}</li></ul>` }];
@@ -157,6 +167,8 @@ function handleExecuteKw(
         newPartnerId: number;
         newCampaignId: number;
         campaignCreateShouldFail: boolean;
+        leadRecord?: Record<string, unknown>;
+        pendingActivityId?: number | null;
     },
 ): Response {
     if (ormMethod === 'create' && model === 'utm.campaign' && options.campaignCreateShouldFail) {
@@ -170,6 +182,8 @@ function handleExecuteKw(
             existingFields: options.existingFields,
             existingCampaignId: state.campaignId,
             existingLeadId: state.leadIdState,
+            leadRecord: options.leadRecord,
+            pendingActivityId: options.pendingActivityId,
         }, domain));
     }
     if (ormMethod === 'create') {
@@ -197,7 +211,11 @@ export function createOdooMock(options: OdooMockOptions = {}): OdooMock {
         failStatus,
         failDetail = 'odoo upstream failed',
         hang = false,
+        leadRecord,
+        pendingActivityId = null,
+        failFirst = 0,
     } = options;
+    let failuresLeft = failFirst;
 
     const calls: OdooExecuteCall[] = [];
     // Stateful: once utm.campaign.create/crm.lead.create succeeds, subsequent
@@ -208,6 +226,10 @@ export function createOdooMock(options: OdooMockOptions = {}): OdooMock {
 
     const fetchMock = (async (_input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
         if (hang) return new Promise<Response>(() => {});
+        if (failuresLeft > 0) {
+            failuresLeft -= 1;
+            return new Response(failDetail, { status: 503 });
+        }
         if (failStatus) return new Response(failDetail, { status: failStatus });
 
         const body = JSON.parse(String(init?.body ?? '{}')) as {
@@ -232,6 +254,8 @@ export function createOdooMock(options: OdooMockOptions = {}): OdooMock {
             newPartnerId,
             newCampaignId,
             campaignCreateShouldFail,
+            leadRecord,
+            pendingActivityId,
         });
     }) as typeof fetch;
 
