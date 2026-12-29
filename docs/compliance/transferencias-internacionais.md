@@ -8,7 +8,7 @@
 |---|---|
 | **Controlador (exportador)** | Anhangá Turismo Ltda. — CNPJ 37.036.732/0001-41 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva — privacidade@anhanga.tur.br |
-| **Versão** | 0.27 |
+| **Versão** | 0.28 |
 | **Data de elaboração** | 11/09/2026 |
 | **Última revisão** | 28/12/2026 |
 | **Status** | Rascunho — levantamento técnico feito a partir do código; evidências contratuais e revisão jurídica **pendentes** |
@@ -227,18 +227,18 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 | ONER Travel | Citado na política (seção 6.1), mas sem integração no código do site. Se houver transferência internacional no fluxo operacional (fora do site), registrar no ROPA (#1547) |
 | GitHub OAuth do Decap CMS | O login de `/admin` autentica por OAuth no GitHub (`api/auth.ts`) — dados de conta de colaboradores, não de clientes nem de visitantes. Registrar no ROPA (#1547). O GitHub como destinatário de dados de clientes está na 2.11; o carregamento do bundle do CMS, na 2.9 |
 
-### 2.14 Anysphere, Inc. — criação de links de proposta (Cursor / Grok Bot)
+### 2.14 Anysphere, Inc. — assistente comercial (Cursor / Grok Bot), encerrado
 
 | Campo | Detalhe |
 |---|---|
 | **Importador** | Anysphere, Inc. (EUA), que opera o Cursor e o Grok Bot. Desde agosto de 2026 é subsidiária da SpaceX — `indício técnico` (Wikipedia, lida em 28/12/2026). A documentação do Grok Bot passou para docs.grok.com |
-| **Serviços em uso** | A Clara é um agente do Grok Bot e pode criar links de proposta em `POST /api/create-proposal`. Até a decisão de 28/12/2026 ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)), também recebia um aviso a cada abertura relevante e lia o lead no Odoo para preparar o rascunho de retorno. O aviso saiu do código e deu lugar a uma tarefa no próprio Odoo (`lib/proposal-followup-activity.ts`) |
-| **Dados** | Na criação da proposta: número do lead, primeiro nome do cliente e cotação ou link da operadora — `código` (`api/create-proposal.ts`). **Encerrados pela decisão de 28/12/2026:** aviso de abertura e leitura do lead no Odoo. O que foi enviado antes permanece na plataforma até ser apagado |
+| **Serviços em uso** | Nenhum nas propostas desde a decisão de 28/12/2026 ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)): a equipe cria os links no formulário interno `/interno/propostas` (`lib/proposal-form-page.ts`). Antes, a Clara, um agente do Grok Bot, criava os links em `POST /api/create-proposal`. Até a decisão de 28/12/2026 ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)), também recebia um aviso a cada abertura relevante e lia o lead no Odoo para preparar o rascunho de retorno. O aviso saiu do código e deu lugar a uma tarefa no próprio Odoo (`lib/proposal-followup-activity.ts`) |
+| **Dados** | **Encerrados pela segunda decisão de 28/12/2026:** na criação da proposta, número do lead, primeiro nome do cliente e cotação ou link da operadora — `código` (`api/create-proposal.ts`). **Encerrados pela primeira:** aviso de abertura e leitura do lead no Odoo. O que foi enviado antes permanece na plataforma até ser apagado |
 | **Finalidade** | Criar o link da proposta pedida pelo cliente |
 | **Duração** | Conversas, memória, agentes e rotinas ficam guardados; prazo não encontrado na documentação pública — `a confirmar` (#2035) |
 | **País/região** | EUA: conversas, memória e rotinas ficam em servidores nos EUA — `doc pública` (docs.grok.com/grok-bot/security, 28/12/2026). Onde os provedores de modelo processam — `a confirmar` |
 | **Suboperadores** | Cada pedido vai a um modelo da xAI ou de outro provedor da lista de suboperadores da Anysphere; a lista de modelos permitidos do time não se aplica ao Grok Bot — `doc pública` (cursor.com/docs/grok-bot/security). Privacy Mode ligado na conta (Felipe, 23/10/2026): nem a Anysphere nem os provedores de modelo, xAI incluída, treinam com os dados. O Grok Bot exige armazenamento de dados e não roda no Privacy Mode legado |
-| **Mecanismo art. 33** | `não verificado`. A conta é de plano individual (Felipe, 23/10/2026), ao qual o DPA não se aplica. **Achado de 28/12/2026:** mudar de plano não basta. Os DPAs públicos do Cursor (cursor.com/terms/dpa, cópia de 27/10/2026) e da SpaceXSI (spacexsi.com/legal/data-processing-addendum, vigente desde 22/09/2026) trazem cláusulas da União Europeia e do Reino Unido (o segundo, também da Suíça), não as brasileiras, que a Resolução CD/ANPD 19/2024 exige na íntegra e sem alteração (art. 16). **Decisão do Encarregado (28/12/2026):** suspender a leitura do Odoo pelo assistente e o aviso de abertura. **Pendente:** a criação de propostas pelo assistente continua sem mecanismo |
+| **Mecanismo art. 33** | `não verificado`. A conta é de plano individual (Felipe, 23/10/2026), ao qual o DPA não se aplica. **Achado de 28/12/2026:** mudar de plano não basta. Os DPAs públicos do Cursor (cursor.com/terms/dpa, cópia de 27/10/2026) e da SpaceXSI (spacexsi.com/legal/data-processing-addendum, vigente desde 22/09/2026) trazem cláusulas da União Europeia e do Reino Unido (o segundo, também da Suíça), não as brasileiras, que a Resolução CD/ANPD 19/2024 exige na íntegra e sem alteração (art. 16). **Decisão do Encarregado (28/12/2026):** suspender a leitura do Odoo pelo assistente e o aviso de abertura e, no mesmo dia, encerrar a criação de propostas por ele. **Pendente:** trocar o `PROPOSAL_API_SECRET`, que é o que retira o acesso do assistente, e registrar a data aqui; apagar o que restou na plataforma (#2035) |
 | **Evidência** | — |
 
 ## 3. Fornecedores aposentados
@@ -287,6 +287,7 @@ O que depende de acesso a painéis, contas e contratos — e portanto não sai d
 
 | Versão | Data | Alteração |
 |---|---|---|
+| 0.28 | 28/12/2026 | Assistente comercial (2.14): criação de propostas encerrada por decisão do Encarregado; formulário interno no lugar ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |
 | 0.27 | 28/12/2026 | Assistente comercial (2.14): leitura do Odoo e aviso de abertura suspensos por decisão do Encarregado; aviso trocado por tarefa no Odoo; DPAs públicos sem cláusulas da ANPD; criação de propostas segue sem mecanismo ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |
 | 0.26 | 26/12/2026 | Estatística do próprio Zaraz e cookie `cfz_zaraz-analytics` declarados (2.1 e seção 5) |
 | 0.25 | 26/12/2026 | Oposição à medição de audiência por "Recusar" no aviso e pelo painel de cookies, com efeito no Traks e no GA4 (seção 5, [#1663](https://github.com/anhanga-tech/AV-SITE/issues/1663)) |

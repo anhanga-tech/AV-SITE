@@ -9,7 +9,7 @@
 | **Endereço** | Av. Dom Pedro I, 773, Vila Monumento, São Paulo-SP, CEP 01552-001 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva |
 | **E-mail DPO** | privacidade@anhanga.tur.br |
-| **Versão** | 1.18 |
+| **Versão** | 1.19 |
 | **Data de elaboração** | 02/06/2026 |
 | **Última revisão** | 28/12/2026 |
 | **Próxima revisão** | 03/06/2027 |
@@ -372,7 +372,7 @@ A **exibição** da proposta tem base em procedimentos preliminares a contrato, 
 | Contato insistente a partir das aberturas | Baixa | Médio | Tarefa só na 1ª abertura e em reaberturas com 30 min ou mais de intervalo; nenhuma mensagem sai sem aprovação de um consultor |
 | Tarefa de retorno repetida a cada abertura | Baixa | Baixo | Uma tarefa pendente por lead: nova abertura só a atualiza |
 | Avisos e conversas anteriores guardados no Grok Bot além do necessário | `a confirmar` | Médio | Apagar conversas e memória e pedir a exclusão do restante à plataforma (6.6) |
-| Dados do lead tratados nos EUA sem mecanismo do art. 33 | Eliminada nesta atividade com a suspensão | Médio | Leitura do Odoo e aviso ao assistente suspensos em 28/12/2026 (#2034). A criação de propostas pelo assistente é tratada na matriz, 2.14 |
+| Dados do lead tratados nos EUA sem mecanismo do art. 33 | Eliminada nesta atividade com a suspensão | Médio | Leitura do Odoo e aviso ao assistente suspensos em 28/12/2026 (#2034). A criação de propostas passou no mesmo dia para um formulário interno (matriz, 2.14) |
 
 ### 6.6 Salvaguardas implementadas
 
@@ -387,7 +387,9 @@ A **exibição** da proposta tem base em procedimentos preliminares a contrato, 
 - [x] Suboperadores do assistente identificados: Grok Bot nos EUA, modelos da xAI ou de outros provedores da Anysphere, Privacy Mode ligado (matriz 2.14)
 - [ ] **Pendente:** apagar as conversas e a memória do assistente, pedir a exclusão do restante e confirmar a retenção (#2035)
 - [x] **Decisão do Encarregado (28/12/2026, #2034):** suspender a leitura do Odoo pelo assistente e o aviso de abertura. Mudar de plano não supriria o art. 33: os DPAs públicos não trazem as cláusulas da ANPD (matriz 2.14)
-- [ ] **Pendente (Encarregado):** revogar a credencial do Odoo usada pelo assistente e registrar a data aqui
+- [x] Credencial do Odoo usada pelo assistente revogada (Felipe, 28/12/2026)
+- [x] **Decisão do Encarregado (28/12/2026, #2034):** encerrar a criação de propostas pelo assistente; a equipe usa o formulário interno `/interno/propostas`, atrás do Cloudflare Access
+- [ ] **Pendente (Encarregado):** trocar o `PROPOSAL_API_SECRET` e registrar a data aqui
 - [ ] **Decidido, a adotar pelo Felipe, que envia o link ao cliente (23/10/2026):** aviso curto na mensagem que envia o link, para informar antes da primeira abertura; indispensável no modo redirect, que não mostra rodapé. Texto em `docs/ops/proposta-link.md`
 - [x] Restrição da leitura por lista de campos (23/10/2026): superada pela suspensão da leitura (#2036)
 
@@ -529,6 +531,7 @@ O balancing test favorece o legítimo interesse nas Atividades 1, 2, 3, 5, 6 e 7
 | 1.12 | 23/10/2026 | Atividade 5: registro de aberturas reduzido ao instante (país, cidade, aparelho e hash do IP removidos por minimização; limpeza dos registros anteriores e dos sais pendente até a execução do script); seção 5.10 aprovada e publicada (#1929); lista de campos do Odoo e aviso no WhatsApp decididos, com configuração pendente na Clara |
 | 1.13 | 23/10/2026 | Atividade 5: limpeza dos registros de abertura anteriores à minimização concluída e conferida (7 aberturas reduzidas, 2 sais apagados, 0 ilegíveis) |
 | 1.14 | 23/10/2026 | Atividade 5: assistente comercial roda no Grok Bot (Anysphere), com modelos da xAI ou de outros provedores e Privacy Mode ligado; plano individual sem DPA registrado como decisão pendente |
+| 1.19 | 28/12/2026 | Atividade 5: criação de propostas pelo assistente comercial encerrada por decisão do Encarregado; formulário interno no lugar (#2034) |
 | 1.18 | 28/12/2026 | Atividade 5: leitura do Odoo e aviso de abertura ao assistente comercial suspensos por decisão do Encarregado; no lugar, tarefa de retorno no Odoo com texto fixo (#2034) |
 | 1.15 | 23/10/2026 | Atividade 5: o aviso de privacidade antes da primeira abertura fica na mensagem de envio do Felipe, que manda o link ao cliente, e não no assistente |
 

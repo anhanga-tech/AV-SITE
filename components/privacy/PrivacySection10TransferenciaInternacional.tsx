@@ -13,7 +13,6 @@ export function PrivacySection10TransferenciaInternacional() {
                     <li>Monitoramento de erros, prevenção de abuso e agendamento</li>
                     <li>Ao abrir o link do WhatsApp, a Meta recebe a mensagem pré-preenchida e dados técnicos da conexão antes do envio. No assistente virtual, o link pode incluir um protocolo curto de atendimento, sem e-mail nem dados da viagem. O encaminhamento ocorre com base na execução de procedimentos preliminares solicitados pelo titular (Art. 7º, V, LGPD)</li>
                     <li>Hospedagem do código do website e armazenamento dos depoimentos de clientes</li>
-                    <li>Criação dos links de proposta comercial com o assistente usado pela nossa equipe (Seção 5.10)</li>
                     <li>Medição dos links de oferta do canal: só a data e a hora de cada clique, guardadas no Upstash (Seção 5.11)</li>
                 </ul>
                 <h3 className="font-merriweather font-semibold">10.2 Garantias</h3>

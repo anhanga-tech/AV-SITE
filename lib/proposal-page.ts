@@ -30,7 +30,7 @@ import { escapeHtml, renderProposalContent, WHATSAPP_NUMBER } from './proposal-t
 // `no-referrer` keeps the proposal URL, and so its id, out of their logs.
 const IMG_SRC = ["'self'", ...PROPOSAL_PHOTO_HOSTS.map((host) => `https://${host}`)].join(' ');
 
-const SECURITY_HEADERS: Readonly<Record<string, string>> = {
+export const PROPOSAL_SECURITY_HEADERS: Readonly<Record<string, string>> = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'private, no-store',
     'Referrer-Policy': 'no-referrer',
@@ -133,14 +133,14 @@ ${internalPreview ? `<p class="notice" role="note">${escapeHtml(INTERNAL_PREVIEW
 
 function htmlResponse(kind: PageKind, method: string, internalPreview = false): Response {
     const body = method === 'HEAD' ? null : renderPage(PAGES[kind], internalPreview);
-    return new Response(body, { status: STATUS_BY_PAGE[kind], headers: SECURITY_HEADERS });
+    return new Response(body, { status: STATUS_BY_PAGE[kind], headers: PROPOSAL_SECURITY_HEADERS });
 }
 
 /** The proposal page, or the holding page for a proposal stored without content. */
 function proposalResponse(proposal: ProposalRecord, method: string, now: number, internalPreview = false): Response {
     if (!proposal.content) return htmlResponse('active', method, internalPreview);
     const body = method === 'HEAD' ? null : renderProposalContent(proposal.content, { expiresAt: proposal.expiresAt, internalPreview, now });
-    return new Response(body, { status: 200, headers: SECURITY_HEADERS });
+    return new Response(body, { status: 200, headers: PROPOSAL_SECURITY_HEADERS });
 }
 
 /**
@@ -149,7 +149,7 @@ function proposalResponse(proposal: ProposalRecord, method: string, now: number,
  * keeps the proposal URL, and so its id, out of the operator's logs.
  */
 function redirectResponse(redirectUrl: string): Response {
-    const { 'Content-Type': _contentType, ...headers } = SECURITY_HEADERS;
+    const { 'Content-Type': _contentType, ...headers } = PROPOSAL_SECURITY_HEADERS;
     return new Response(null, { status: 302, headers: { ...headers, Location: redirectUrl } });
 }
 
@@ -181,14 +181,14 @@ export async function handleProposalRequest(
     deps: ProposalPageDeps = {},
 ): Promise<Response> {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
-        return new Response(null, { status: 405, headers: { ...SECURITY_HEADERS, Allow: 'GET, HEAD' } });
+        return new Response(null, { status: 405, headers: { ...PROPOSAL_SECURITY_HEADERS, Allow: 'GET, HEAD' } });
     }
 
     // Refused rather than served uncounted: a non-2xx makes the browser drop
     // the speculative fetch, so the real navigation reaches us — and is the
     // request that counts the open and gets the 302 of a redirect proposal.
     if (isPrefetchRequest(request)) {
-        return new Response(null, { status: 503, headers: { ...SECURITY_HEADERS, 'Retry-After': '0' } });
+        return new Response(null, { status: 503, headers: { ...PROPOSAL_SECURITY_HEADERS, 'Retry-After': '0' } });
     }
 
     const lookup = await loadProposal(id, deps);

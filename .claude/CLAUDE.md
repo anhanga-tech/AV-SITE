@@ -72,6 +72,7 @@ NPS_LINK_WEBHOOK_SECRET=      # ?secret= do webhook do Odoo em /api/nps-link-hoo
 
 # Proposal preview (required in prod): link interno /proposta/<id>?previa=… que não conta abertura
 PROPOSAL_PREVIEW_SECRET=      # HMAC-SHA256 key (lib/proposal-preview.ts) — ver docs/ops/proposta-link.md
+PROPOSAL_FORM_ACCESS_AUD=     # AUD do Cloudflare Access de /interno/propostas (ACCESS_TEAM_DOMAIN vem do wrangler.toml) — ver docs/ops/proposta-link.md
 PROPOSAL_API_SECRET=          # Bearer do bot comercial em /api/create-proposal — ver docs/ops/proposta-link.md
 OFFER_LINK_SECRET=            # Bearer de /api/create-offer-link e /api/offer-link-stats — ver docs/ops/oferta-link.md. Segredo novo, separado de PROPOSAL_API_SECRET
 PROPOSAL_PAGES_ENABLED=       # 'true' libera propostas com página (type infotravel); padrão desligado até a #1925

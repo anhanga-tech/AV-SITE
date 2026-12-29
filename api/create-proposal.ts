@@ -1,6 +1,8 @@
 /**
- * POST /api/create-proposal — internal endpoint the sales bot calls to create
- * a proposal link (#1899, epic #1894). Never called by the browser.
+ * POST /api/create-proposal — internal endpoint a sales bot calls to create
+ * a proposal link (#1899, epic #1894). Never called by the browser: people use
+ * the form at /interno/propostas (lib/proposal-form-page.ts, #2034), which
+ * shares `createProposal` below.
  *
  * Auth is a shared secret (PROPOSAL_API_SECRET) in `Authorization: Bearer`.
  * The response carries the customer link and the signed internal preview
@@ -249,52 +251,15 @@ function planAereoProposal(body: Extract<CreateProposalBody, { type: 'aereo' }>,
     return { content: mapped.content, validitySeconds: (body.validityDays ?? AEREO_VALIDITY_DAYS) * 24 * 60 * 60 };
 }
 
-export async function handleCreateProposal(request: Request, deps: CreateProposalDeps = {}): Promise<Response> {
-    const requestId = createRequestId();
-
-    if (request.method !== 'POST') {
-        return fail(requestId, 405, 'METHOD_NOT_ALLOWED', 'Método não permitido.', { Allow: 'POST' });
-    }
-
-    // Security: throttle BEFORE checking the bearer secret, so wrong-secret
-    // guesses are bounded too (an authenticated-only limit allows brute force).
-    const rate = await checkRateLimit(getClientIP(request), {
-        limit: RATE_LIMIT_MAX_REQUESTS,
-        windowMs: RATE_LIMIT_WINDOW_MS,
-        prefix: 'ratelimit:create-proposal',
-    });
-    if (!rate.allowed) {
-        logger.warn('CREATE_PROPOSAL', { requestId, stage: 'rate_limited', subjectKey: rate.subjectKey });
-        if (rate.serviceUnavailable) {
-            return fail(requestId, 503, 'SERVICE_UNAVAILABLE', 'Serviço temporariamente indisponível.');
-        }
-        return fail(requestId, 429, 'RATE_LIMIT_EXCEEDED', 'Muitas requisições. Tente novamente em breve.', {
-            'Retry-After': String(Math.ceil(rate.resetIn / 1000)),
-            ...buildRateLimitHeaders({ ...rate, remaining: 0 }, RATE_LIMIT_MAX_REQUESTS),
-        });
-    }
-
-    const apiSecret = getApiSecret();
+/** Creates a proposal from an already authorized caller's body. */
+export async function createProposal(raw: unknown, requestId: string, deps: CreateProposalDeps = {}): Promise<Response> {
     const previewSecret = getProposalPreviewSecret();
-    if (!apiSecret || !previewSecret) {
-        logger.error('CREATE_PROPOSAL', {
-            requestId,
-            stage: 'config_missing',
-            apiSecret: Boolean(apiSecret),
-            previewSecret: Boolean(previewSecret),
-        });
+    if (!previewSecret) {
+        logger.error('CREATE_PROPOSAL', { requestId, stage: 'config_missing', previewSecret: false });
         return fail(requestId, 500, 'CONFIG_ERROR', 'Endpoint não configurado.');
     }
 
-    if (!isAuthorized(request, apiSecret)) {
-        logger.warn('CREATE_PROPOSAL', { requestId, stage: 'unauthorized' });
-        return fail(requestId, 401, 'UNAUTHORIZED', 'Não autorizado.', { 'WWW-Authenticate': 'Bearer' });
-    }
-
-    const raw = await readJson(request);
-    if (!raw.ok) return fail(requestId, 400, 'VALIDATION_ERROR', 'JSON inválido.');
-
-    const parsed = BodySchema.safeParse(raw.value);
+    const parsed = BodySchema.safeParse(raw);
     if (!parsed.success) {
         // Paths only: the values may hold the booking token.
         logger.warn('CREATE_PROPOSAL', {
@@ -361,6 +326,54 @@ export async function handleCreateProposal(request: Request, deps: CreateProposa
             crmNote,
         },
     }, 201, requestId);
+}
+
+export async function handleCreateProposal(request: Request, deps: CreateProposalDeps = {}): Promise<Response> {
+    const requestId = createRequestId();
+
+    if (request.method !== 'POST') {
+        return fail(requestId, 405, 'METHOD_NOT_ALLOWED', 'Método não permitido.', { Allow: 'POST' });
+    }
+
+    // Security: throttle BEFORE checking the bearer secret, so wrong-secret
+    // guesses are bounded too (an authenticated-only limit allows brute force).
+    const rate = await checkRateLimit(getClientIP(request), {
+        limit: RATE_LIMIT_MAX_REQUESTS,
+        windowMs: RATE_LIMIT_WINDOW_MS,
+        prefix: 'ratelimit:create-proposal',
+    });
+    if (!rate.allowed) {
+        logger.warn('CREATE_PROPOSAL', { requestId, stage: 'rate_limited', subjectKey: rate.subjectKey });
+        if (rate.serviceUnavailable) {
+            return fail(requestId, 503, 'SERVICE_UNAVAILABLE', 'Serviço temporariamente indisponível.');
+        }
+        return fail(requestId, 429, 'RATE_LIMIT_EXCEEDED', 'Muitas requisições. Tente novamente em breve.', {
+            'Retry-After': String(Math.ceil(rate.resetIn / 1000)),
+            ...buildRateLimitHeaders({ ...rate, remaining: 0 }, RATE_LIMIT_MAX_REQUESTS),
+        });
+    }
+
+    const apiSecret = getApiSecret();
+    const previewSecret = getProposalPreviewSecret();
+    if (!apiSecret || !previewSecret) {
+        logger.error('CREATE_PROPOSAL', {
+            requestId,
+            stage: 'config_missing',
+            apiSecret: Boolean(apiSecret),
+            previewSecret: Boolean(previewSecret),
+        });
+        return fail(requestId, 500, 'CONFIG_ERROR', 'Endpoint não configurado.');
+    }
+
+    if (!isAuthorized(request, apiSecret)) {
+        logger.warn('CREATE_PROPOSAL', { requestId, stage: 'unauthorized' });
+        return fail(requestId, 401, 'UNAUTHORIZED', 'Não autorizado.', { 'WWW-Authenticate': 'Bearer' });
+    }
+
+    const raw = await readJson(request);
+    if (!raw.ok) return fail(requestId, 400, 'VALIDATION_ERROR', 'JSON inválido.');
+
+    return createProposal(raw.value, requestId, deps);
 }
 
 export default function handler(request: Request): Promise<Response> {
