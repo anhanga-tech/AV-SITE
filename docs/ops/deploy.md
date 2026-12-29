@@ -70,7 +70,7 @@ Consulte `.env.example` para a lista completa com descrições. Grupos principai
 
 ### Rotação de `RATE_LIMIT_KEY_SECRET`
 
-A chave no Redis é o prefixo do endpoint mais o HMAC do IP com esse secret. Trocar o valor faz as chaves antigas deixarem de ser encontradas, e os contadores recomeçam do zero. Quem estava bloqueado volta a passar até estourar o limite de novo. Não há migração nem dado pessoal para apagar. Troque Preview e Production juntos quando o secret puder ter vazado.
+A chave no Redis é o prefixo do endpoint mais o HMAC do IP com esse secret (em IPv6, do prefixo /64). Trocar o valor faz as chaves antigas deixarem de ser encontradas, e os contadores recomeçam do zero. Quem estava bloqueado volta a passar até estourar o limite de novo. Não há migração nem dado pessoal para apagar. Troque Preview e Production juntos quando o secret puder ter vazado.
 
 ## Troubleshooting
 

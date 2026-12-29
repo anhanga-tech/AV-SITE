@@ -426,3 +426,48 @@ test('edge runtime Redis errors log the subject key and not the plaintext IP', a
     assert.equal(serialized.includes(ip), false);
     assert.equal(serialized.includes(result.subjectKey ?? 'missing-subject-key'), true);
 });
+
+test('IPv6 addresses of the same /64 share one bucket; other networks do not', async (t) => {
+    useRateLimitSecret(t, 'test-rate-limit-secret');
+    const redis = createFakeRedis();
+    const prefix = `test-rl-v6-${uid()}`;
+    const check = (ip: string) => checkRateLimit(ip, { limit: 2, windowMs: 60_000, prefix }, redis.client);
+
+    const first = await check('2001:db8:1:2::1');
+    const second = await check('2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd');
+    const third = await check('2001:db8:1:2:ffff::9');
+    const neighbor = await check('2001:db8:1:3::1');
+
+    assert.equal(first.subjectKey, second.subjectKey);
+    assert.equal(first.subjectKey, third.subjectKey);
+    assert.equal(third.allowed, false);
+    assert.notEqual(first.subjectKey, neighbor.subjectKey);
+    assert.equal(neighbor.allowed, true);
+});
+
+test('IPv4-mapped IPv6 uses the IPv4 bucket, and distinct mapped addresses stay apart', async (t) => {
+    useRateLimitSecret(t, 'test-rate-limit-secret');
+    const redis = createFakeRedis();
+    const prefix = `test-rl-v4mapped-${uid()}`;
+    const check = (ip: string) => checkRateLimit(ip, { limit: 2, windowMs: 60_000, prefix }, redis.client);
+
+    const plain = await check('192.0.2.10');
+    const mapped = await check('::ffff:192.0.2.10');
+    const other = await check('::ffff:192.0.2.11');
+
+    assert.equal(mapped.subjectKey, plain.subjectKey);
+    assert.notEqual(other.subjectKey, plain.subjectKey);
+});
+
+test('a malformed address keeps its own bucket instead of throwing', async (t) => {
+    useRateLimitSecret(t, 'test-rate-limit-secret');
+    const redis = createFakeRedis();
+    const prefix = `test-rl-v6-bad-${uid()}`;
+    const options = { limit: 2, windowMs: 60_000, prefix };
+
+    const bad = await checkRateLimit('not:an:ip', options, redis.client);
+    const unknown = await checkRateLimit('unknown', options, redis.client);
+
+    assert.equal(bad.allowed, true);
+    assert.notEqual(bad.subjectKey, unknown.subjectKey);
+});
