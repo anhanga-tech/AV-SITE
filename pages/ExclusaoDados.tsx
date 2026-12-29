@@ -81,7 +81,7 @@ const ExclusaoDados = () => (
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Dados do seu atendimento consultados por assistentes internos de IA da nossa equipe entre outubro e dezembro de 2026</td>
-                                        <td className="py-2">Servidor desses assistentes, no Brasil, e OpenAI, nos Estados Unidos. Apagamos as conversas que contenham seus dados, solicitamos à OpenAI a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
+                                        <td className="py-2">Servidor desses assistentes, na Oracle, e OpenAI, nos Estados Unidos. Apagamos as conversas que contenham seus dados, solicitamos à OpenAI a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Cookies de identificação persistentes</td>

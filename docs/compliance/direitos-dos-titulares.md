@@ -167,6 +167,8 @@ A matriz de operadores em [`transferencias-internacionais.md`](./transferencias-
 | WhatsApp/Meta e handoff | I/C | C | C | C | N | S | S | S | S/C | N | Identificar campos encaminhados e orientar ação na conta; registrar limite de controle sobre mensagens já recebidas. |
 | GitHub e histórico público de reviews | S | C | C/P | C/P | N | S | S | C | N | N | Só depoimentos commitados antes da #1664; limitação de remoção do histórico; escalar decisão ao Encarregado. |
 | Outscraper | C | N | C | C | N | S | S | C | N | N | Solicitação ao fornecedor e confirmação da retenção da coleta. |
+| Cursor / Grok Bot (Anysphere), encerrado em 28/12/2026 | C | N | C | C | N | S | S | C | N | N | Busca nas conversas e na memória pelo número do atendimento e pelo nome; data da exclusão e, para o que restar no fornecedor, solicitação, resposta e prazo informado (matriz de transferências, 2.14). |
+| OpenBot (servidor próprio na Oracle) e OpenAI (conta do ChatGPT), leitura do Odoo suspensa em 28/12/2026 | C | N | C | C | N | S | S | C | N | N | Busca nas conversas do servidor e da conta; data da exclusão e, para o que restar na OpenAI, solicitação, resposta e prazo informado (matriz de transferências, 2.15). A limpeza geral de 28/12/2026 não dispensa a busca por caso. |
 | OpenStreetMap, Iconify, Spotify e unpkg | I | N | I | I | N | S | I | C | N | N | Registrar que são destinatários independentes e indicar mitigação; não prometer ação em conta da Anhangá. |
 | Stape, GTM, Mautic, Salesforce e HubSpot aposentados | C/P | N | P | P | N | S | S | C | C | P | Acionar somente para localizar histórico e confirmar exclusão/retention após cut-over. Se houver histórico de decisão, escalar ao Encarregado. |
 | Backups, exports e cópias manuais | S | C | C | C | N | S | S | C | C | N | Inventário de cópia, data, dono, imutabilidade, prazo de expiração e plano de eliminação. |
@@ -216,6 +218,7 @@ Copiar esta lista para cada caso e marcar `feito`, `não localizado`, `não apli
 - [ ] Stape e Google Tag Manager.
 - [ ] Mautic.
 - [ ] Salesforce e HubSpot.
+- [ ] Assistentes internos de IA (acesso a dados de clientes encerrado em 28/12/2026): Cursor/Grok Bot (Anysphere); servidor do OpenBot na Oracle e conta do ChatGPT (OpenAI). Apagar as conversas localizadas e solicitar ao fornecedor a exclusão do que restar.
 - [ ] n8n: histórico de intake de formulários anterior ao cut-over, separado do webhook atual de `purchase-dispatch`.
 - [ ] Backups do site, CRM, R2, operadores e caixas de e-mail.
 - [ ] Cópias imutáveis: registrar a data de expiração e a eliminação no ciclo normal; não restaurar nem manter uma cópia extra para atender ao pedido.
