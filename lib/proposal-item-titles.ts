@@ -10,7 +10,7 @@ import { itemTitle, type ProposalContent } from './proposal-content';
 import { comparisonKey } from './proposal-format';
 
 /** Same name whatever the case, accents or spacing the bot copied it with. */
-function nameKey(name: string): string {
+export function nameKey(name: string): string {
     return comparisonKey(name).replace(/\s+/g, ' ').trim();
 }
 

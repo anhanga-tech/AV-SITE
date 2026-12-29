@@ -4,8 +4,8 @@ import { WebPageSchema } from "@/components/schemas/WebPageSchema";
 
 const CANONICAL = "https://www.anhanga.tur.br/exclusao-de-dados/";
 const DESCRIPTION = "Instruções para solicitar a exclusão de dados pessoais junto à Anhangá Turismo, conforme a LGPD (Lei nº 13.709/2018).";
-const UPDATED = "25 de dezembro de 2026";
-const UPDATED_ISO = "2026-12-25";
+const UPDATED = "28 de dezembro de 2026";
+const UPDATED_ISO = "2026-12-28";
 
 const ExclusaoDados = () => (
     <>
@@ -77,7 +77,7 @@ const ExclusaoDados = () => (
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Link de proposta comercial: conteúdo da proposta e registro das aberturas (data e hora)</td>
-                                        <td className="py-2">Upstash (apagados sozinhos em até 15 e 90 dias, respectivamente, ou antes, a pedido) e as notas e a tarefa de retorno no Odoo CRM. No assistente que nossa equipe usa para criar o link, nas plataformas Cursor e Grok Bot (Anysphere, Inc.), podem ficar conversas com o número do atendimento, seu primeiro nome e a cotação da viagem e, de aberturas feitas até dezembro de 2026, avisos e rascunhos de retorno com seu nome, destino, datas e link da proposta; apagamos essas conversas, solicitamos à plataforma a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
+                                        <td className="py-2">Upstash (apagados sozinhos em até 15 e 90 dias, respectivamente, ou antes, a pedido) e as notas e a tarefa de retorno no Odoo CRM. No assistente que nossa equipe usou nas propostas até dezembro de 2026, nas plataformas Cursor e Grok Bot (Anysphere, Inc.), podem restar conversas com o número do atendimento, seu primeiro nome e a cotação da viagem, além de avisos e rascunhos de retorno com seu nome, destino, datas e link da proposta; apagamos essas conversas, solicitamos à plataforma a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Cookies de identificação persistentes</td>

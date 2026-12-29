@@ -60,9 +60,25 @@ Uma proposta criada com `redirectUrl` (fallback quando não há adaptador da ope
 - O link de prévia interna (`?previa=`) segue o 302 sem contar abertura.
 - O link da operadora é credencial da reserva: nunca registrar em log.
 
+## Formulário interno (#2034)
+
+`https://www.anhanga.tur.br/interno/propostas` cria o link sem assistente. Código em `lib/proposal-form-page.ts`, sobre a mesma `createProposal` do endpoint abaixo, então valem as mesmas regras de link, validade, nomes e cotação aérea. A página é renderizada no servidor, sem JavaScript, e nada é gravado ao usar "Ver nomes". Cada formulário aberto cria no máximo um link: recarregar a página do resultado responde 409, sem criar outro.
+
+**Acesso.** O login é do Cloudflare Access. O site também confere o token que o Access assina (`lib/access-jwt.ts`), porque o Access só protege o domínio configurado e a mesma função responde em `*.pages.dev`. O POST só é aceito com `Origin` do próprio site. Sem a configuração abaixo, a página responde 503.
+
+**Configurar (uma vez):**
+
+1. No Zero Trust, em Access > Applications, criar uma aplicação self-hosted para `www.anhanga.tur.br`, caminho `interno`, com uma política que libere só os e-mails da equipe.
+2. Copiar o AUD tag da aplicação para `PROPOSAL_FORM_ACCESS_AUD` no Cloudflare Pages, em Production, como secret (as variáveis comuns vêm do `wrangler.toml`). `ACCESS_TEAM_DOMAIN` já está lá.
+3. Fazer um novo deploy, porque o Pages só aplica variáveis novas em deploys novos.
+
+**Tirar o acesso de um bot:** trocar o `PROPOSAL_API_SECRET` no Pages e fazer um novo deploy. O segredo é um só: todos os bots que usam o endpoint param, e só quem receber o valor novo volta. O formulário não usa esse segredo.
+
+O deploy novo não basta: cada deploy anterior continua no ar em `<hash>.av-site-8ex.pages.dev` com o segredo da época. A troca só vale como revogação depois de fechar esses endereços, com uma aplicação do Access em `*.av-site-8ex.pages.dev` ou apagando os deploys. Para conferir, um `POST` sem credencial em `/api/create-proposal` de um deploy antigo deve cair no login do Access. Se responder o JSON 401 do endpoint, o deploy ainda aceita o segredo antigo.
+
 ## Criar uma proposta (P5)
 
-`POST /api/create-proposal` é chamado pelo bot comercial, nunca pelo navegador (sem CORS). Código em `api/create-proposal.ts`.
+`POST /api/create-proposal` é chamado por um bot comercial, nunca pelo navegador (sem CORS). Código em `api/create-proposal.ts`.
 
 ```http
 POST /api/create-proposal
@@ -173,7 +189,7 @@ Uma proposta guarda **ou** `redirectUrl` (redirect rastreado) **ou** `content` (
 
 ## Proposta aérea (P10)
 
-O Felipe roda a skill `cotacao-aerea-anhanga` sobre o PDF ou o print da consolidadora, escolhe a opção e passa o JSON da skill ao Otto. O Otto cria o link com `type: "aereo"`. Código em `lib/proposal-aereo.ts`.
+O Felipe roda a skill `cotacao-aerea-anhanga` sobre o PDF ou o print da consolidadora, escolhe a opção e cola o JSON da skill no formulário interno (ou o passa ao Otto, que usa o endpoint com `type: "aereo"`). Código em `lib/proposal-aereo.ts`.
 
 ```http
 POST /api/create-proposal
