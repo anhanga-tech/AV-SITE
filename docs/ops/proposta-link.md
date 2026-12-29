@@ -189,7 +189,7 @@ Uma proposta guarda **ou** `redirectUrl` (redirect rastreado) **ou** `content` (
 
 ## Proposta aérea (P10)
 
-O Felipe roda a skill `cotacao-aerea-anhanga` sobre o PDF ou o print da consolidadora, escolhe a opção e cola o JSON da skill no formulário interno (ou o passa ao Otto, que usa o endpoint com `type: "aereo"`). Código em `lib/proposal-aereo.ts`.
+O Felipe roda a skill `cotacao-aerea-anhanga` sobre o PDF ou o print da consolidadora, escolhe a opção e cola o JSON da skill no formulário interno. Código em `lib/proposal-aereo.ts`.
 
 ```http
 POST /api/create-proposal

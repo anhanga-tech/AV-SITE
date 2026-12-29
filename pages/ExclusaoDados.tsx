@@ -80,6 +80,10 @@ const ExclusaoDados = () => (
                                         <td className="py-2">Upstash (apagados sozinhos em até 15 e 90 dias, respectivamente, ou antes, a pedido) e as notas e a tarefa de retorno no Odoo CRM. No assistente que nossa equipe usou nas propostas até dezembro de 2026, nas plataformas Cursor e Grok Bot (Anysphere, Inc.), podem restar conversas com o número do atendimento, seu primeiro nome e a cotação da viagem, além de avisos e rascunhos de retorno com seu nome, destino, datas e link da proposta; apagamos essas conversas, solicitamos à plataforma a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
                                     </tr>
                                     <tr>
+                                        <td className="py-2 pr-4">Dados do seu atendimento consultados por assistentes internos de IA da nossa equipe entre outubro e dezembro de 2026</td>
+                                        <td className="py-2">Servidor desses assistentes, na Oracle, e OpenAI, nos Estados Unidos. Apagamos as conversas que contenham seus dados, solicitamos à OpenAI a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
+                                    </tr>
+                                    <tr>
                                         <td className="py-2 pr-4">Cookies de identificação persistentes</td>
                                         <td className="py-2">Navegador do usuário (instrução de remoção enviada)</td>
                                     </tr>
