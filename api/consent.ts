@@ -2,7 +2,8 @@
  * POST /api/consent — grant/revoke de medição publicitária e revogação de
  * e-mail marketing. O corpo não concede e-mail marketing: isso só nasce de
  * um formulário (o checkbox é o ato). Revogar e-mail não confirma se o
- * cadastro existe.
+ * cadastro existe: a resposta é a mesma para qualquer endereço e, com
+ * `waitUntil`, sai antes das chamadas ao Odoo.
  */
 import { z } from 'zod';
 import { buildCorsHeaders, buildJsonResponse, createRequestId, getClientIP, readJsonBodyWithLimit } from '../lib/network';
@@ -41,7 +42,10 @@ function json(body: Record<string, unknown>, status: number, requestId: string, 
     return buildJsonResponse(body, status, cors, { requestId });
 }
 
-export default async function handler(request: Request): Promise<Response> {
+export default async function handler(
+    request: Request,
+    waitUntil?: (promise: Promise<unknown>) => void,
+): Promise<Response> {
     const requestId = createRequestId();
     const cors = buildCorsHeaders();
 
@@ -103,12 +107,7 @@ export default async function handler(request: Request): Promise<Response> {
         });
         const effective = effectiveAction(outcome.events, body.purpose);
 
-        let sync: 'recorded' | 'pending' | 'skipped' = 'skipped';
-        if (body.purpose === 'email_marketing' && body.action === 'revoke' && prepared.email && effective === 'revoke') {
-            sync = await revokeEmailAtOdoo(prepared.email);
-        }
-
-        logger.info('CONSENT', {
+        const logOutcome = (sync: 'recorded' | 'pending' | 'skipped') => logger.info('CONSENT', {
             requestId,
             stage: outcome.status,
             purpose: body.purpose,
@@ -118,6 +117,19 @@ export default async function handler(request: Request): Promise<Response> {
             sync,
         });
 
+        if (body.purpose === 'email_marketing') {
+            if (prepared.email && effective === 'revoke') {
+                // revokeEmailAtOdoo never rejects.
+                const work = revokeEmailAtOdoo(prepared.email).then(logOutcome);
+                if (waitUntil) waitUntil(work);
+                else await work;
+            } else {
+                logOutcome('skipped');
+            }
+            return json({ ok: true, requestId, eventId: body.eventId }, 201, requestId, cors);
+        }
+
+        logOutcome('skipped');
         return json({
             ok: true,
             requestId,
