@@ -63,3 +63,27 @@ test('indexed filter matches the reference per-field filter for many terms', () 
     );
   }
 });
+
+test('accents never change the result, in the term or in the post', () => {
+  const posts: FakePost[] = [
+    { title: 'Férias em família', category: 'América do Sul', tags: ['Jalapão'] },
+    { title: 'Orlando com criancas', category: 'Destinos', tags: ['familia'] },
+  ];
+  const index = buildBlogSearchIndex(posts);
+
+  assert.deepEqual(filterBlogSearchIndex(index, 'ferias'), [posts[0]]);
+  assert.deepEqual(filterBlogSearchIndex(index, 'AMERICA'), [posts[0]]);
+  assert.deepEqual(filterBlogSearchIndex(index, 'jalapao'), [posts[0]]);
+  assert.deepEqual(filterBlogSearchIndex(index, 'crianças'), [posts[1]]);
+  assert.deepEqual(filterBlogSearchIndex(index, 'família'), posts);
+  assert.deepEqual(filterBlogSearchIndex(index, 'familia'), posts);
+});
+
+test('spaces around the term are ignored, and inner spaces still count', () => {
+  const index = buildBlogSearchIndex(POSTS);
+
+  assert.deepEqual(filterBlogSearchIndex(index, 'orlando '), [POSTS[0]]);
+  assert.deepEqual(filterBlogSearchIndex(index, ' de lisboa'), [POSTS[1]]);
+  assert.deepEqual(filterBlogSearchIndex(index, 'delisboa'), []);
+  assert.deepEqual(filterBlogSearchIndex(index, '   '), POSTS);
+});

@@ -26,17 +26,21 @@ export interface BlogSearchEntry<T> {
   haystack: string;
 }
 
-// PERFORMANCE: precompute one lowercased "haystack" per post so the search box
-// filter doesn't re-lowercase every title/category/tag on each keystroke.
+// Ignora maiúsculas e acentos: no celular muita gente digita "ferias", e as tags dos
+// posts misturam as duas grafias ("família" e "familia").
+const normalizeSearchText = (text: string): string =>
+  text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// PERFORMANCE: precompute one normalized "haystack" per post so the search box
+// filter doesn't re-normalize every title/category/tag on each keystroke.
 // Fields are joined with "\n" so a term (which can never contain "\n" from an
-// <input>) can only match within a single field — identical semantics to the
-// previous per-field `.toLowerCase().includes()` / `tags.some()` checks.
+// <input>) can only match within a single field.
 export function buildBlogSearchIndex<T extends SearchablePost>(
   posts: readonly T[],
 ): BlogSearchEntry<T>[] {
   return posts.map((post) => ({
     post,
-    haystack: `${post.title}\n${post.category}\n${post.tags.join('\n')}`.toLowerCase(),
+    haystack: normalizeSearchText(`${post.title}\n${post.category}\n${post.tags.join('\n')}`),
   }));
 }
 
@@ -46,7 +50,8 @@ export function filterBlogSearchIndex<T>(
   index: readonly BlogSearchEntry<T>[],
   rawTerm: string,
 ): T[] {
-  const term = rawTerm.toLowerCase();
+  // O teclado do celular põe um espaço depois da palavra sugerida ("orlando ").
+  const term = normalizeSearchText(rawTerm.trim());
   const result: T[] = [];
   // Single pass filters and maps at once, avoiding the double iteration and
   // per-element callback overhead of chaining .filter().map() on each keystroke.

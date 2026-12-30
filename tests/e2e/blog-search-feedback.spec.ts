@@ -25,6 +25,29 @@ test.describe('blog list search feedback', () => {
     await expect(results).toHaveText('');
   });
 
+  test('finds the same articles without accents or with a trailing space', async ({ page }) => {
+    await page.goto(BLOG_LIST_PATH);
+
+    const results = page.locator(RESULTS_COUNT);
+
+    await page.fill(SEARCH_INPUT, 'família');
+    await expect(results).toHaveText(/^[1-9]\d* artigos? encontrados?$/);
+    const expected = await results.innerText();
+
+    for (const term of ['familia', 'família ']) {
+      // Clear first so the assertion can't pass on the previous term's count.
+      await page.fill(SEARCH_INPUT, '');
+      await expect(results).toHaveText('');
+      await page.fill(SEARCH_INPUT, term);
+      await expect(results).toHaveText(expected);
+    }
+
+    // Only spaces is not a search: every article stays and no count is announced.
+    await page.fill(SEARCH_INPUT, '   ');
+    await expect(results).toHaveText('');
+    await expect(page.getByRole('button', { name: 'Limpar busca' })).toBeHidden();
+  });
+
   test('offers a clear-search button when no articles match', async ({ page }) => {
     await page.goto(BLOG_LIST_PATH);
 
