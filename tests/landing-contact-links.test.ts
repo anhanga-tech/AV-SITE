@@ -74,6 +74,15 @@ test('WhatsApp do bloco de contato não infla whatsapp_cta_click (só abre o mod
   assert.match(link[0], /data-no-whatsapp-cta/);
 });
 
+test('WhatsApp do rodapé de /orlando/ abre o modal e não infla whatsapp_cta_click', () => {
+  const html = renderToStaticMarkup(React.createElement(OrlandoFooter));
+  const link = html.match(/<a[^>]*data-tracking="footer-whatsapp-orlando"[^>]*>/);
+
+  assert.ok(link, 'link de WhatsApp do rodapé de /orlando/ não encontrado');
+  assert.match(link[0], /href="https:\/\/wa\.me\//);
+  assert.match(link[0], /data-no-whatsapp-cta/);
+});
+
 test('WhatsApp de /contato/ é wa.me sem JS e abre o modal de contato com JS', async () => {
   const { appHtml } = await render('/contato/');
   const link = appHtml.match(/<a[^>]*data-tracking="contato-whatsapp"[^>]*>/);

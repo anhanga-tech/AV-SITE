@@ -58,6 +58,7 @@ export function OrlandoFooter() {
                 openContactModal({ source: 'orlando', destination: 'Orlando' });
               }}
               className="btn-whatsapp btn-specialist"
+              data-no-whatsapp-cta
               data-tracking="footer-whatsapp-orlando"
             >
               WhatsApp
