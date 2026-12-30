@@ -152,8 +152,13 @@
         return target.closest('a, button, [role="button"]');
     }
 
+    // Só link wa.me de verdade conta. A classe .btn-whatsapp é visual: está em dezenas de
+    // <button> que só abrem o ContactModal (blog, /cruzeiros/, /melhor-idade/pacotes-pastore/…),
+    // e contar esses cliques fazia whatsapp_cta_click medir "abriu o formulário", não "foi ao
+    // WhatsApp". A abertura do modal já é medida por form_view (ContactModal) e o envio por
+    // submit_success/whatsapp_opened (hooks/useContactForm.ts).
     function getWhatsAppButton(target) {
-        return target.closest('.btn-whatsapp, #btn-whatsapp, a[href*="wa.me"]');
+        return target.closest('a[href*="wa.me"]');
     }
 
     function trackWhatsAppClick(target) {
