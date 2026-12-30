@@ -37,7 +37,8 @@ export function LandingWhatsAppBand({ source, subtitle, headline }: LandingWhats
                             {headline}
                         </h2>
                     </div>
-                    {/* <a> com href wa.me: sem JS navega direto; com JS abre o modal (#1969). */}
+                    {/* <a> com href wa.me: sem JS navega direto; com JS abre o modal (#1969), por isso
+                        data-no-whatsapp-cta — o clique não conta como whatsapp_cta_click. */}
                     <a
                         href={landingWhatsAppHref()}
                         target="_blank"
@@ -48,6 +49,7 @@ export function LandingWhatsAppBand({ source, subtitle, headline }: LandingWhats
                         }}
                         className="btn-whatsapp btn-specialist shrink-0 flex items-center gap-3 bg-brand-yellow text-brand-dark px-10 py-5 rounded-2xl font-bold text-lg shadow-[4px_4px_0px_rgba(255,255,255,0.15)] hover:shadow-[2px_2px_0px_rgba(255,255,255,0.15)] hover:translate-x-[2px] hover:translate-y-[2px] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         data-contact-intent
+                        data-no-whatsapp-cta
                         data-tracking={`whatsapp-band-${source}`}
                     >
                         <WhatsappLogo className="size-6" weight="fill" />
