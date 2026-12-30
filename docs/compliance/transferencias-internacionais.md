@@ -260,13 +260,13 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 | Campo | Detalhe |
 |---|---|
 | **Importador** | Anthropic, PBC (EUA), que contrata com clientes fora da Europa — `política do fornecedor` (termos comerciais e política de privacidade, lidos em 30/12/2026) |
-| **Serviços em uso** | Claude, com um conector que consulta o Odoo. Tipo de conta (pessoal ou comercial) — `a confirmar` |
+| **Serviços em uso** | Claude, com um conector que consulta o Odoo. Conta de plano individual, Claude Pro (Felipe, 30/12/2026) |
 | **Dados** | O que o assistente consulta no CRM durante uma tarefa da equipe, como nome, contato e dados da viagem. Início do uso e campos — `a confirmar`. Outros conectores da conta, como e-mail e arquivos, também podem alcançar dados de clientes — `a confirmar` |
 | **Finalidade** | Apoio interno ao atendimento e à manutenção dos sistemas da agência |
-| **Duração** | Conversas até serem apagadas; depois, até 30 dias, com exceções mais longas por segurança, feedback e, em conta pessoal, melhoria de modelos — `política do fornecedor` |
+| **Duração** | Conversas até serem apagadas; depois, até 30 dias, com exceções mais longas por segurança, feedback e melhoria de modelos — `política do fornecedor` |
 | **País/região** | EUA — `política do fornecedor`. Local do servidor do conector — `a confirmar` |
 | **Suboperadores** | Lista pública da Anthropic, não conferida, e quem hospeda o conector — `a confirmar` |
-| **Mecanismo art. 33** | `não verificado`. Conta pessoal: sem DPA, a Anthropic se declara controladora e pode treinar modelos com as conversas, salvo opt-out. Conta comercial: DPA incluído nos termos e sem treinamento. **Em nenhuma delas** os contratos públicos trazem as cláusulas da Resolução CD/ANPD 19/2024 (art. 16); o DPA (vigente desde 24/02/2025) só cobre União Europeia, Reino Unido e Suíça. **Decisão do Encarregado (30/12/2026):** manter o acesso até a consulta a um advogado. **Pendente:** parecer jurídico, tipo de conta e, se for o caso, pedido das cláusulas da ANPD à Anthropic |
+| **Mecanismo art. 33** | `não verificado`. O plano Pro segue os termos de consumidor: não há DPA, a Anthropic se declara controladora e pode treinar modelos com as conversas, salvo opt-out (configuração da conta — `a confirmar`). **Mudar de conta não basta:** os planos comerciais incluem DPA e vedam o treinamento, mas os contratos públicos não trazem as cláusulas da Resolução CD/ANPD 19/2024 (art. 16); o DPA (vigente desde 24/02/2025) só cobre União Europeia, Reino Unido e Suíça. **Decisão do Encarregado (30/12/2026):** manter o acesso até a consulta a um advogado. **Pendente:** parecer jurídico, opção de treinamento da conta e, se for o caso, pedido das cláusulas da ANPD à Anthropic |
 | **Evidência** | — |
 
 ## 3. Fornecedores aposentados
