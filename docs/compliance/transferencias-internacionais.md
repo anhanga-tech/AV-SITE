@@ -8,9 +8,9 @@
 |---|---|
 | **Controlador (exportador)** | Anhangá Turismo Ltda. — CNPJ 37.036.732/0001-41 |
 | **Encarregado (DPO)** | Felipe William Rodrigues Silva — privacidade@anhanga.tur.br |
-| **Versão** | 0.29 |
+| **Versão** | 0.30 |
 | **Data de elaboração** | 11/09/2026 |
-| **Última revisão** | 28/12/2026 |
+| **Última revisão** | 30/12/2026 |
 | **Status** | Rascunho — levantamento técnico feito a partir do código; evidências contratuais e revisão jurídica **pendentes** |
 | **Issue** | [#1542](https://github.com/anhanga-tech/AV-SITE/issues/1542) (achados LGPD-04 e LGPD-05 da auditoria de 28/08/2026) |
 | **Documentos relacionados** | [`ripd-legitimo-interesse.md`](./ripd-legitimo-interesse.md) · [`direitos-dos-titulares.md`](./direitos-dos-titulares.md) · Política de Privacidade (`components/privacy/`, seções 5 a 8 e 10) · `pages/ExclusaoDados.tsx` |
@@ -245,14 +245,28 @@ Campos de transferência dos destinatários da tabela acima, no formato das entr
 
 | Campo | Detalhe |
 |---|---|
-| **Importador** | OpenAI OpCo, LLC (EUA) — `política do fornecedor` (termos públicos). Os assistentes Otto e Lis rodam no OpenBot, em servidor da agência na Oracle Cloud, no Brasil (Felipe, 28/12/2026); a região do servidor não foi conferida no console — `a confirmar` |
-| **Serviços em uso** | Modelo de linguagem por conta pessoal do ChatGPT (Felipe, 28/12/2026). O servidor fica no Brasil, mas cada pedido, com o que o assistente leu, vai à OpenAI |
+| **Importador** | OpenAI OpCo, LLC (EUA) — `política do fornecedor` (termos públicos). Os assistentes Otto e Lis rodam no OpenBot, em servidor da agência na Oracle Cloud, no Brasil (informado pelo Felipe em 28/12/2026); a região não foi conferida no console — `a confirmar` |
+| **Serviços em uso** | Modelo de linguagem por conta pessoal do ChatGPT (Felipe, 28/12/2026). O servidor fica no Brasil (informado, não conferido), mas cada pedido, com o que o assistente leu, vai à OpenAI |
 | **Dados** | O que os assistentes liam no Odoo para consultar atendimentos e preparar respostas, de outubro a 28/12/2026 (Felipe, 28/12/2026); campos — `a confirmar`. No link de proposta, número do lead, primeiro nome e cotação, quando o Otto criava o link — `código` (`api/create-proposal.ts`) |
 | **Finalidade** | Apoio interno ao atendimento comercial |
 | **Duração** | Conversas no servidor da agência e na conta do ChatGPT até serem apagadas; retenção pela OpenAI — `a confirmar` |
 | **País/região** | EUA — `política do fornecedor`. O Brasil não está entre as regiões de dados da API (developers.openai.com, cópia de 19/12/2026) |
 | **Suboperadores** | Lista pública da OpenAI (openai.com/policies/sub-processor-list), não conferida — `a confirmar`. Oracle, como hospedagem do servidor |
 | **Mecanismo art. 33** | `não verificado`. A conta pessoal não tem DPA e o conteúdo pode ser usado para treinar modelos, salvo opt-out. **Mudar de conta não basta:** nas contas empresariais e na API não há treino por padrão e há DPA, mas o DPA público (vigente desde 01/01/2026) não cita o Brasil nem as cláusulas da Resolução CD/ANPD 19/2024. **Decisão do Encarregado (28/12/2026):** suspender o acesso dos dois assistentes ao Odoo; eles seguem só em tarefas sem dados de clientes. Credencial do Odoo usada por eles revogada em 28/12/2026; no teste feito em seguida, nenhum dos dois conseguiu mais ler o Odoo (Felipe). Conversas com dados de clientes apagadas no OpenBot e no ChatGPT em 28/12/2026 (Felipe). **Pendente:** prazo da OpenAI para eliminar em definitivo o que foi apagado — `a confirmar` |
+| **Evidência** | — |
+
+### 2.16 Anthropic, PBC — assistente interno (Claude), leitura do Odoo em avaliação
+
+| Campo | Detalhe |
+|---|---|
+| **Importador** | Anthropic, PBC (EUA), que contrata com clientes fora da Europa — `política do fornecedor` (termos comerciais e política de privacidade, lidos em 30/12/2026) |
+| **Serviços em uso** | Claude, com um conector que consulta o Odoo. Tipo de conta (pessoal ou comercial) — `a confirmar` |
+| **Dados** | O que o assistente consulta no CRM durante uma tarefa da equipe, como nome, contato e dados da viagem. Início do uso e campos — `a confirmar`. Outros conectores da conta, como e-mail e arquivos, também podem alcançar dados de clientes — `a confirmar` |
+| **Finalidade** | Apoio interno ao atendimento e à manutenção dos sistemas da agência |
+| **Duração** | Conversas até serem apagadas; depois, até 30 dias, com exceções mais longas por segurança, feedback e, em conta pessoal, melhoria de modelos — `política do fornecedor` |
+| **País/região** | EUA — `política do fornecedor`. Local do servidor do conector — `a confirmar` |
+| **Suboperadores** | Lista pública da Anthropic, não conferida, e quem hospeda o conector — `a confirmar` |
+| **Mecanismo art. 33** | `não verificado`. Conta pessoal: sem DPA, a Anthropic se declara controladora e pode treinar modelos com as conversas, salvo opt-out. Conta comercial: DPA incluído nos termos e sem treinamento. **Em nenhuma delas** os contratos públicos trazem as cláusulas da Resolução CD/ANPD 19/2024 (art. 16); o DPA (vigente desde 24/02/2025) só cobre União Europeia, Reino Unido e Suíça. **Decisão do Encarregado (30/12/2026):** manter o acesso até a consulta a um advogado. **Pendente:** parecer jurídico, tipo de conta e, se for o caso, pedido das cláusulas da ANPD à Anthropic |
 | **Evidência** | — |
 
 ## 3. Fornecedores aposentados
@@ -301,6 +315,7 @@ O que depende de acesso a painéis, contas e contratos — e portanto não sai d
 
 | Versão | Data | Alteração |
 |---|---|---|
+| 0.30 | 30/12/2026 | Anthropic (Claude) inventariada como assistente interno com leitura do Odoo (2.16); sem mecanismo do art. 33 verificado; acesso mantido até consulta a advogado, por decisão do Encarregado |
 | 0.29 | 28/12/2026 | Assistentes internos Otto e Lis (OpenBot, modelo da OpenAI) inventariados (2.15); leitura do Odoo suspensa por decisão do Encarregado. Troca do `PROPOSAL_API_SECRET` registrada (2.14) |
 | 0.28 | 28/12/2026 | Assistente comercial (2.14): criação de propostas encerrada por decisão do Encarregado; formulário interno no lugar ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |
 | 0.27 | 28/12/2026 | Assistente comercial (2.14): leitura do Odoo e aviso de abertura suspensos por decisão do Encarregado; aviso trocado por tarefa no Odoo; DPAs públicos sem cláusulas da ANPD; criação de propostas segue sem mecanismo ([#2034](https://github.com/anhanga-tech/AV-SITE/issues/2034)) |

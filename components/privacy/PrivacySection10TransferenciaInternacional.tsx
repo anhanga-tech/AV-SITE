@@ -8,6 +8,7 @@ export function PrivacySection10TransferenciaInternacional() {
                 <ul className="list-disc pl-6 space-y-1">
                     <li>Hospedagem do website e serviços de nuvem</li>
                     <li>Atendimento pelo assistente virtual de viagens</li>
+                    <li>Uso interno, pela nossa equipe, de assistente de inteligência artificial que consulta o CRM</li>
                     <li>Ferramentas de analytics e marketing digital</li>
                     <li>Gestão de relacionamento com clientes (CRM)</li>
                     <li>Monitoramento de erros, prevenção de abuso e agendamento</li>
