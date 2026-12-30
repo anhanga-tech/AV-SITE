@@ -46,7 +46,7 @@ const blogCards = allPosts.map((post) => ({
 // estado de cliente e não existe no prerender). Não há paginação em /blog/.
 const collectionItems = blogCards.map((post) => ({ name: post.title, url: post.shareUrl }));
 
-// Lowercased search haystacks are built once at module load, not per keystroke.
+// Normalized search haystacks are built once at module load, not per keystroke.
 const searchIndex = buildBlogSearchIndex(blogCards);
 
 const BlogList: React.FC = () => {
@@ -54,7 +54,7 @@ const BlogList: React.FC = () => {
     const searchInputRef = useRef<HTMLInputElement>(null);
 
     // Memoize the filtered list so it only recomputes when the term changes,
-    // and so each keystroke scans precomputed strings instead of re-lowercasing
+    // and so each keystroke scans precomputed strings instead of re-normalizing
     // every post's title/category/tags.
     const filteredPosts = useMemo(
         () => filterBlogSearchIndex(searchIndex, searchTerm),
@@ -115,7 +115,7 @@ const BlogList: React.FC = () => {
                         className="mt-3 min-h-[1.25rem] text-sm font-semibold text-zinc-400"
                         data-testid="blog-search-results-count"
                     >
-                        {searchTerm
+                        {searchTerm.trim()
                             ? `${filteredPosts.length} ${filteredPosts.length === 1 ? 'artigo encontrado' : 'artigos encontrados'}`
                             : ''}
                     </p>
