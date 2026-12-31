@@ -12,7 +12,7 @@ import { CorpSuccessState } from '../components/landings/corporativo/CorpSuccess
 /*
   Os links de WhatsApp e redes da landing /corporativo abrem em nova aba sem interceptação
   por JS (`data-contact-intent` é só um marcador de teste/tracking). Mesma convenção de
-  `whatsapp-cta-new-tab-a11y.test.ts` e `icon-link-new-tab-a11y.test.ts` (.Jules/palette.md):
+  `whatsapp-cta-new-tab-a11y.test.ts` e `icon-link-new-tab-a11y.test.ts` (.jules/palette.md):
   `sr-only` em links com texto visível, aviso dentro do `aria-label` em links só-ícone.
 */
 

@@ -10,7 +10,7 @@ import { WhatsAppUpgrade } from '../components/landings/quiz/WhatsAppUpgrade.tsx
 /*
   O botão "Enviar" nasce desabilitado até o telefone ter DDD + número; sem
   texto de apoio, quem usa leitor de tela (ou teclado) não sabia por quê.
-  Mesmo padrão do hint de /nps (.Jules/palette.md, 2026-10-21).
+  Mesmo padrão do hint de /nps (.jules/palette.md, 2026-10-21).
 */
 
 function renderUpgrade(onPhoneSubmit: (phone: string) => Promise<boolean> = async () => true) {

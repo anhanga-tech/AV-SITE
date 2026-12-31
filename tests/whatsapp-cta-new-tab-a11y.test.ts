@@ -11,7 +11,7 @@ import { WhatsAppUpgrade } from '../components/landings/quiz/WhatsAppUpgrade.tsx
 /*
   CTAs de WhatsApp exibidos depois do envio do formulário abrem em nova aba sem
   interceptação por JS. Mesmo padrão `sr-only "(abre em nova aba)"` de Footer,
-  LinkButton, NPS e OrlandoFooter (.Jules/palette.md).
+  LinkButton, NPS e OrlandoFooter (.jules/palette.md).
 */
 
 afterEach(cleanup);
