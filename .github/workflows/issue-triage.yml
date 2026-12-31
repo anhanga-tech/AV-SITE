@@ -13,78 +13,24 @@ jobs:
       issues: write
       repository-projects: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
       - name: Run Issue Triage
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          ISSUE_URL: ${{ github.event.issue.html_url }}
         run: |
           set -euo pipefail
 
           title="${ISSUE_TITLE:-}"
-          body="${ISSUE_BODY:-}"
-          text="$(printf '%s\n%s' "$title" "$body" | tr '[:upper:]' '[:lower:]')"
-          labels=()
-
-          add_label() {
-            local label="$1"
-            for existing in "${labels[@]}"; do
-              if [[ "$existing" == "$label" ]]; then
-                return
-              fi
-            done
-            labels+=("$label")
-          }
-
-          if [[ "$text" =~ critical|critico|alta[[:space:]]+prioridade|high ]]; then
-            add_label "priority-high"
-          elif [[ "$text" =~ low|baixa ]]; then
-            add_label "priority-low"
-          else
-            add_label "priority-medium"
-          fi
-
-          if [[ "$text" =~ seo ]]; then
-            add_label "seo"
-          fi
-
-          if [[ "$text" =~ geo ]]; then
-            add_label "geo"
-          fi
-
-          if [[ "$text" =~ schema|json-ld|structured[[:space:]]+data ]]; then
-            add_label "schema"
-          fi
-
-          if [[ "$text" =~ faq|uvp|copy|content|conteudo ]]; then
-            add_label "content"
-          fi
-
-          if [[ "$text" =~ performance|lcp|fcp|web[[:space:]]+vitals|renderizacao ]]; then
-            add_label "performance"
-          fi
-
-          if [[ "$text" =~ bug|erro|falha|broken|crash|regress ]]; then
-            issue_type="bug report"
-            add_label "bug"
-          elif [[ "$text" =~ documentacao|documentation|docs ]]; then
-            issue_type="documentation"
-            add_label "documentation"
-          elif [[ "$text" =~ pergunta|question|duvida ]]; then
-            issue_type="question"
-            add_label "question"
-          else
-            issue_type="feature request / improvement"
-            add_label "enhancement"
-          fi
-
-          label_csv="$(IFS=,; echo "${labels[*]}")"
-          if [[ -n "$label_csv" ]]; then
-            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label "$label_csv"
-          fi
+          result="$(node .github/scripts/triage.mjs)"
+          issue_type="$(jq -r '.type' <<< "$result")"
+          label_csv="$(jq -r '.add | join(", ")' <<< "$result")"
 
           if [[ "$title" =~ [Ss][Ee][Oo]|[Gg][Ee][Oo] ]]; then
             project_number="5"
