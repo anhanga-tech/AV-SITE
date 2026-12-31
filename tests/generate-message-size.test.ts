@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasOversizedMessage, hasOversizedPayload, MAX_CONTENTS_TOTAL_LENGTH, resolveMaxMessageLength } from '../lib/ai/utils.ts';
+import { hasOversizedMessage, hasOversizedPayload, MAX_CONTENTS_TOTAL_LENGTH, resolveMaxMessageLength, trimContentsToBudget } from '../lib/ai/utils.ts';
 
 test('resolveMaxMessageLength should default to 4000', () => {
     assert.equal(resolveMaxMessageLength(undefined), 4000);
@@ -49,4 +49,21 @@ test('hasOversizedPayload should accept payload exactly at the limit', () => {
     const contents = [{ parts: [{ text: 'a'.repeat(textLength) }] }];
     assert.equal(JSON.stringify(contents).length, MAX_CONTENTS_TOTAL_LENGTH);
     assert.equal(hasOversizedPayload(contents), false);
+});
+
+const turn = (role: 'user' | 'model', text: string) => ({ role, parts: [{ text }] });
+
+test('trimContentsToBudget keeps a history that fits, even when it opens with the model greeting', () => {
+    const contents = [turn('model', 'oi'), turn('user', 'abc')];
+    assert.deepEqual(trimContentsToBudget(contents, 5), contents);
+});
+
+test('trimContentsToBudget drops the oldest messages and restarts on a user turn', () => {
+    const contents = [turn('user', 'a'.repeat(10)), turn('model', 'bb'), turn('user', 'cc'), turn('model', 'dd'), turn('user', 'ee')];
+    assert.deepEqual(trimContentsToBudget(contents, 8), contents.slice(2));
+});
+
+test('trimContentsToBudget returns nothing when the latest message alone exceeds the budget', () => {
+    const contents = [turn('user', 'oi'), { role: 'user' as const, parts: [{ text: 'aaaa' }, { text: 'bbbb' }] }];
+    assert.deepEqual(trimContentsToBudget(contents, 7), []);
 });

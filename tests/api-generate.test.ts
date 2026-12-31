@@ -360,3 +360,54 @@ test('buildGeminiErrorResponse keeps RESOURCE_EXHAUSTED rate limits as GEMINI_RA
     assert.equal(response.status, 429);
     assert.equal(body.code, 'GEMINI_RATE_LIMIT');
 });
+
+// ─── Cost limits per call ────────────────────────────────────────────────────
+
+test('generate handler caps the output tokens and the history sent to Gemini', async (t) => {
+    const originalFetch = globalThis.fetch;
+    t.after(() => {
+        globalThis.fetch = originalFetch;
+        restoreEnv();
+    });
+
+    process.env.GEMINI_API_KEY = 'test-key';
+    delete process.env.AI_GATEWAY_ENABLED;
+
+    let sent: { contents: Array<{ role: string; parts: Array<{ text: string }> }>; generationConfig: { maxOutputTokens?: number } } | undefined;
+    globalThis.fetch = async (_input, init) => {
+        sent = JSON.parse(String(init?.body));
+        return Response.json({ candidates: [{ content: { role: 'model', parts: [{ text: 'Para onde você quer ir?' }] } }] });
+    };
+
+    const history = Array.from({ length: 20 }, (_, index) => ({
+        role: index % 2 === 0 ? 'user' : 'model',
+        parts: [{ text: 'a'.repeat(3000) }],
+    }));
+    const latest = { role: 'user', parts: [{ text: 'Quero ir para Maldivas.' }] };
+    const response = await handler(buildPostRequest({ contents: [...history, latest] }, '10.77.0.1'));
+
+    assert.equal(response.status, 200);
+    assert.ok(sent);
+    assert.equal(sent.generationConfig.maxOutputTokens, 2048);
+    const sentChars = sent.contents.flatMap((message) => message.parts).reduce((sum, part) => sum + part.text.length, 0);
+    assert.ok(sentChars <= 24_000);
+    assert.equal(sent.contents[0].role, 'user');
+    assert.deepEqual(sent.contents.at(-1), latest);
+});
+
+test('generate handler rejects a single message that spreads oversized text across parts', async (t) => {
+    const originalFetch = globalThis.fetch;
+    t.after(() => {
+        globalThis.fetch = originalFetch;
+        restoreEnv();
+    });
+
+    process.env.GEMINI_API_KEY = 'test-key';
+    delete process.env.AI_GATEWAY_ENABLED;
+    globalThis.fetch = async () => assert.fail('Gemini must not be called');
+
+    const parts = Array.from({ length: 10 }, () => ({ text: 'a'.repeat(3000) }));
+    const response = await handler(buildPostRequest({ contents: [{ role: 'user', parts }] }, '10.77.0.2'));
+
+    assert.equal(response.status, 400);
+});

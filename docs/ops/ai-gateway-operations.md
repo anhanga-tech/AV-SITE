@@ -98,6 +98,11 @@ Eles existem para inspecao pontual, mas podem expor payload se a configuracao do
 O aplicativo ja mantem rate limit proprio em `/api/generate`: `10` requests por minuto por IP,
 com prefixo `ratelimit:generate`. Esse limite deve continuar ativo mesmo com AI Gateway.
 
+Cada chamada ao modelo tambem tem tamanho limitado em `api/generate.ts`: resposta de ate `2048` tokens
+(`MAX_OUTPUT_TOKENS`) e historico de ate `24.000` caracteres (`MAX_MODEL_HISTORY_CHARS`, em
+`lib/ai/utils.ts`). Acima disso, as mensagens mais antigas saem do envio. Esses limites reduzem o custo por
+mensagem, mas nao sao um teto de gasto.
+
 Configuracao recomendada no Gateway:
 
 - Rate limiting: iniciar com um limite agregado conservador para o Gateway `av-site` e ajustar com base

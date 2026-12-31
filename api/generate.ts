@@ -15,6 +15,8 @@ import {
     resolveMaxMessageLength,
     hasOversizedMessage,
     hasOversizedPayload,
+    trimContentsToBudget,
+    MAX_MODEL_HISTORY_CHARS,
     extractBudgetToolCallFromText,
     stripToolCallJsonBlock,
     extractChipsFromText,
@@ -32,6 +34,9 @@ import { GenerateRequestSchema } from '../lib/schemas/generate';
 const MAX_REQUEST_BODY_BYTES = 1_048_576;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute window
 const RATE_LIMIT_MAX_REQUESTS = 10; // Max 10 requests per minute per IP
+// Bounds the output cost of one call (the model default is 64k). The limit also counts
+// thinking tokens, so it leaves ample room above the short replies the prompt asks for.
+const MAX_OUTPUT_TOKENS = 2048;
 const GEMINI_3_DEFAULT_TEMPERATURE = 1.0;
 const LEGACY_DEFAULT_TEMPERATURE = 0.7;
 const HANDOFF_READY_MESSAGE = 'Perfeito. Seu pré-atendimento está pronto. Preencha seus dados abaixo para continuar com nossa equipe.';
@@ -319,7 +324,12 @@ async function parseGenerateContents(
         return buildJsonResponse({ error: 'Message too long' }, 400, corsHeaders);
     }
 
-    return contents;
+    const recentContents = trimContentsToBudget(contents, MAX_MODEL_HISTORY_CHARS);
+    if (recentContents.length === 0) {
+        return buildJsonResponse({ error: 'Message too long' }, 400, corsHeaders);
+    }
+
+    return recentContents;
 }
 
 async function requestModelResponse(
@@ -337,6 +347,7 @@ async function requestModelResponse(
         config: {
             tools: [{ functionDeclarations: [budgetTool] }],
             systemInstruction: options.systemInstruction || SYSTEM_INSTRUCTION,
+            maxOutputTokens: MAX_OUTPUT_TOKENS,
             // Gemini 3.5 Flash-Lite depreca os parâmetros de amostragem.
             ...(modelName === 'gemini-3.5-flash-lite'
                 ? {}

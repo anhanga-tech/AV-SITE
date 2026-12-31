@@ -43,6 +43,36 @@ export function hasOversizedPayload(contents: unknown[]): boolean {
     return JSON.stringify(contents).length > MAX_CONTENTS_TOTAL_LENGTH;
 }
 
+// Text sent to the model per turn, in characters (roughly 6k-7k tokens). A normal chat
+// stays far below it; the cap bounds what one request can cost.
+export const MAX_MODEL_HISTORY_CHARS = 24_000;
+
+interface ChatContent {
+    role: 'user' | 'model';
+    parts: Array<{ text: string }>;
+}
+
+/**
+ * Keeps the most recent messages that fit in `maxChars`, in order. A trimmed
+ * history starts on a user turn, so the model never sees an orphan reply.
+ * Returns an empty array when not even the latest user turn fits.
+ */
+export function trimContentsToBudget<T extends ChatContent>(contents: T[], maxChars: number): T[] {
+    let total = 0;
+    let start = contents.length;
+
+    while (start > 0) {
+        total += contents[start - 1].parts.reduce((sum, part) => sum + part.text.length, 0);
+        if (total > maxChars) break;
+        start -= 1;
+    }
+
+    if (start === 0) return contents;
+
+    const firstUserTurn = contents.findIndex((message, index) => index >= start && message.role === 'user');
+    return firstUserTurn === -1 ? [] : contents.slice(firstUserTurn);
+}
+
 export function hasOversizedMessage(contents: unknown, maxMessageLength: number): boolean {
     if (!Array.isArray(contents)) return false;
 
