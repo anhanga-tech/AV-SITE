@@ -10,7 +10,7 @@ import { PreLeadScreen } from '../components/landings/quiz/PreLeadScreen.tsx';
 import { TRAVELER_PROFILES } from '../data/quiz.ts';
 
 /*
-  Regressão para o gap de acessibilidade registrado em .Jules/palette.md
+  Regressão para o gap de acessibilidade registrado em .jules/palette.md
   (2026-10-07): os campos nome/e-mail do quiz marcavam erro só via classe
   CSS (`has-error`), sem `aria-invalid`/`aria-describedby`/`role="alert"` —
   o padrão já seguido por TextField/FormField/CorpFormFields. Usuário de
