@@ -111,6 +111,45 @@ test('sentryBeforeSend drops an ordinary (untagged) stale-chunk exception', () =
     assert.equal(sentryBeforeSend(event), null);
 });
 
+function exceptionEvent(type: string, value: string, frames?: Array<{ filename?: string; function?: string }>) {
+    return {
+        type: undefined,
+        exception: { values: [{ type, value, ...(frames && { stacktrace: { frames } }) }] },
+    } as unknown as Parameters<typeof sentryBeforeSend>[0];
+}
+
+test('sentryBeforeSend drops the blocked-localStorage error of the injected Zaraz loader only', () => {
+    const message = "Failed to read the 'localStorage' property from 'Window': Access is denied for this document.";
+    const page = 'https://www.anhanga.tur.br/blog/disney-ou-beto-carrero/';
+    const bundle = 'https://www.anhanga.tur.br/assets/index-abc123.js';
+
+    assert.equal(sentryBeforeSend(exceptionEvent('SecurityError', message, [{ filename: page }])), null);
+
+    const kept = [
+        exceptionEvent('SecurityError', message, [{ filename: bundle }]),
+        exceptionEvent('SecurityError', message, [{ filename: page }, { filename: bundle }]),
+        exceptionEvent('SecurityError', message),
+        exceptionEvent('SecurityError', message, [{}]),
+        exceptionEvent('SecurityError', 'Blocked a frame from accessing a cross-origin frame.', [{ filename: page }]),
+        exceptionEvent('TypeError', message, [{ filename: page }]),
+    ];
+    for (const event of kept) assert.equal(sentryBeforeSend(event), event);
+});
+
+test('sentryBeforeSend drops AutoConsent errors by stack, not by message', () => {
+    const autoConsent = exceptionEvent('Error', 'Not Implemented', [
+        { function: 'async AutoConsent._start' },
+        { function: 'eval' },
+        { function: 'AutoConsentHeuristicCMP.optIn' },
+    ]);
+    assert.equal(sentryBeforeSend(autoConsent), null);
+
+    const own = exceptionEvent('Error', 'Not Implemented', [
+        { filename: 'https://www.anhanga.tur.br/assets/index-abc123.js', function: 'submitLead' },
+    ]);
+    assert.equal(sentryBeforeSend(own), own);
+});
+
 test('isKnownCrawlerUserAgent matches indexers and not real browsers or phone brands', () => {
     const crawlers = [
         'meta-webindexer/1.1',

@@ -33,6 +33,46 @@ function isBrowserExtensionMessage(values: Array<{ value?: string }> | undefined
     );
 }
 
+interface ClassifiableException {
+    type?: string;
+    value?: string;
+    stacktrace?: { frames?: Array<{ filename?: string; function?: string }> };
+}
+
+// Cloudflare injects the Zaraz loader inline before </head>, and it reads
+// `localStorage` without a guard. When the browser blocks storage, Zaraz does
+// not start (so that visit is not measured) but the site keeps working, and the
+// loader is not ours to fix. The inline scripts in index.html already guard
+// their own reads, so this only matches errors raised entirely by the page
+// document: the same error coming from a bundle asset is still reported.
+function isInjectedLoaderStorageError(exceptions: ClassifiableException[] | undefined): boolean {
+    return !!exceptions?.some(({ type, value, stacktrace }) => {
+        if (type !== 'SecurityError' || !/'localStorage' property from 'Window'/.test(value ?? '')) return false;
+
+        const frames = stacktrace?.frames ?? [];
+        return frames.length > 0 && frames.every(({ filename }) => isPageDocumentUrl(filename));
+    });
+}
+
+function isPageDocumentUrl(filename: string | undefined): boolean {
+    if (!filename) return false;
+
+    try {
+        const { protocol, pathname } = new URL(filename, 'https://www.anhanga.tur.br');
+        return /^https?:$/.test(protocol) && !/\.[cm]?[jt]sx?$/i.test(pathname);
+    } catch {
+        return false;
+    }
+}
+
+// Cookie auto-consent tools (the AutoConsent content script shipped by some
+// browsers and crawlers) run inside the page without an extension:// URL. Their
+// class name in the stack is the only reliable marker: the message alone
+// ("Not Implemented") could just as well be ours.
+function isAutoConsentFrame(frame: { function?: string }): boolean {
+    return /\bAutoConsent(?:HeuristicCMP)?\./.test(frame.function ?? '');
+}
+
 // Fires when a browser holds a pre-deploy bundle and tries to fetch a
 // content-hashed chunk/CSS file that a newer deploy has already replaced.
 // The `vite:preloadError` listener in index.tsx (lib/stale-chunk-recovery.ts)
@@ -117,6 +157,8 @@ export function sentryBeforeSend(event: Sentry.ErrorEvent): Sentry.ErrorEvent | 
 
     if (frames.some(isBrowserExtensionFrame)) return null;
     if (isBrowserExtensionMessage(exceptions)) return null;
+    if (frames.some(isAutoConsentFrame)) return null;
+    if (isInjectedLoaderStorageError(exceptions)) return null;
     if (isStaleChunkMessage(exceptions)) return null;
 
     return event;
