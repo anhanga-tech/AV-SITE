@@ -71,16 +71,18 @@ const endpoint = 'repos/' + process.env.GITHUB_REPOSITORY + '/labels';
 const api = (...args) => JSON.parse(execFileSync('gh', ['api', ...args], { encoding: 'utf8' }));
 const labels = api(endpoint + '?per_page=100');
 const changes = [];
+const differs = (label, fields) => Object.entries(fields).some(([key, value]) =>
+  (key === 'archived' ? Boolean(label.archived_at) : label[key]) !== value);
 for (const [name, fields] of targets) {
-  const label = labels.find(l => l.name === name);
+  const label = labels.find(l => l.name === name) ?? api(endpoint + '/' + encodeURIComponent(name));
   if (!label) throw Error('Label ausente: ' + name);
-  if (Object.entries(fields).some(([key, value]) => label[key] !== value)) changes.push([name, fields]);
+  if (differs(label, fields)) changes.push([name, fields]);
 }
 for (const [name, fields] of changes) {
   console.log(name, fields);
   if (!process.argv.includes('--apply')) continue;
   const result = api('--method', 'PATCH', endpoint + '/' + encodeURIComponent(name),
     ...Object.entries(fields).flatMap(([key, value]) => [typeof value === 'boolean' ? '-F' : '-f', key + '=' + value]));
-  if (Object.entries(fields).some(([key, value]) => result[key] !== value)) throw Error(name);
+  if (differs(result, fields)) throw Error(name);
 }
 console.log('Labels com alterações:', changes.length);
