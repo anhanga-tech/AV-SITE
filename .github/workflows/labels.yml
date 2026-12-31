@@ -1,16 +1,37 @@
 name: Sincronizar labels
 on:
   push:
-    branches: [main, codex/av-site-labels-triagem-2415-followup]
+    branches: [main]
     paths:
       - .github/scripts/labels.mjs
       - .github/workflows/labels.yml
+  pull_request:
+    paths:
+      - .github/scripts/**
+      - .github/workflows/issue-triage.yml
+      - .github/workflows/labels.yml
 permissions:
   contents: read
-  issues: write
-concurrency: sync-repository-labels
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+      - run: node --test .github/scripts/triage.test.mjs
+      - run: node .github/scripts/labels.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
   labels:
+    if: github.event_name == 'push'
+    needs: validate
+    concurrency: sync-repository-labels
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
