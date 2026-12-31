@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const catalog = [
   ['bug', 'd73a4a', 'Comportamento incorreto ou regressão'],
@@ -59,7 +60,7 @@ const catalog = [
   ['lollapalooza', 'd4c5f9', 'Campanhas do Lollapalooza'],
 ];
 const aliases = { 'high-priority': 'priority-high', feature: 'enhancement', test: 'tests', chat: 'chatbot' };
-const targets = new Map(catalog.map(([name, color, description]) => [name, { color, description }]));
+const targets = new Map(catalog.map(([name, color, description]) => [name, { color, description, archived: false }]));
 if (targets.size !== catalog.length || catalog.some(([, color, description]) =>
   !/^[0-9a-f]{6}$/.test(color) || !description || description.length > 100)) throw Error('Catálogo inválido');
 for (const [alias, name] of Object.entries(aliases)) {
@@ -67,22 +68,29 @@ for (const [alias, name] of Object.entries(aliases)) {
   targets.set(alias, { archived: true });
 }
 
-const endpoint = 'repos/' + process.env.GITHUB_REPOSITORY + '/labels';
-const api = (...args) => JSON.parse(execFileSync('gh', ['api', ...args], { encoding: 'utf8' }));
-const labels = api(endpoint + '?per_page=100');
-const changes = [];
-const differs = (label, fields) => Object.entries(fields).some(([key, value]) =>
-  (key === 'archived' ? Boolean(label.archived_at) : label[key]) !== value);
-for (const [name, fields] of targets) {
-  const label = labels.find(l => l.name === name) ?? api(endpoint + '/' + encodeURIComponent(name));
-  if (!label) throw Error('Label ausente: ' + name);
-  if (differs(label, fields)) changes.push([name, fields]);
+export function syncLabels(api, repository, apply = false) {
+  const endpoint = 'repos/' + repository + '/labels';
+  const labels = api(endpoint + '?per_page=100');
+  const changes = [];
+  const differs = (label, fields) => Object.entries(fields).some(([key, value]) =>
+    (key === 'archived' ? Boolean(label.archived_at) : label[key]) !== value);
+  for (const [name, fields] of targets) {
+    const label = labels.find(l => l.name === name) ?? api(endpoint + '/' + encodeURIComponent(name));
+    if (!label) throw Error('Label ausente: ' + name);
+    if (differs(label, fields)) changes.push([name, fields]);
+  }
+  for (const [name, fields] of changes) {
+    if (!apply) continue;
+    const result = api('--method', 'PATCH', endpoint + '/' + encodeURIComponent(name),
+      ...Object.entries(fields).flatMap(([key, value]) => [typeof value === 'boolean' ? '-F' : '-f', key + '=' + value]));
+    if (differs(result, fields)) throw Error(name);
+  }
+  return changes;
 }
-for (const [name, fields] of changes) {
-  console.log(name, fields);
-  if (!process.argv.includes('--apply')) continue;
-  const result = api('--method', 'PATCH', endpoint + '/' + encodeURIComponent(name),
-    ...Object.entries(fields).flatMap(([key, value]) => [typeof value === 'boolean' ? '-F' : '-f', key + '=' + value]));
-  if (differs(result, fields)) throw Error(name);
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const api = (...args) => JSON.parse(execFileSync('gh', ['api', ...args], { encoding: 'utf8' }));
+  const changes = syncLabels(api, process.env.GITHUB_REPOSITORY, process.argv.includes('--apply'));
+  for (const [name, fields] of changes) console.log(name, fields);
+  console.log('Labels com alterações:', changes.length);
 }
-console.log('Labels com alterações:', changes.length);

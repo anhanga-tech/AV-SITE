@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - .github/scripts/**
+      - tests/triage.test.ts
+      - tests/labels.test.ts
       - .github/workflows/issue-triage.yml
       - .github/workflows/labels.yml
 permissions:
@@ -21,7 +23,12 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github/scripts
-      - run: node --test .github/scripts/triage.test.mjs
+            tests
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test tests/triage.test.ts tests/labels.test.ts
       - run: node .github/scripts/labels.mjs
         env:
           GH_TOKEN: ${{ github.token }}

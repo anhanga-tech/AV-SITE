@@ -7,6 +7,15 @@ const types = {
   test: 'tests', tests: 'tests', chore: 'chore', infra: 'infra',
 };
 
+function readPriority(text) {
+  const plain = text.replace(/\*\*|__/g, '');
+  const field = plain.match(/^[ \t]*(?:#{1,6}|[-*+])?[ \t]*(?:priority|prioridade)[ \t]*(?::\s*|\r?\n\s*)([^\r\n]+)/m);
+  const value = field?.[1].trim().replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '').replace(/\s+\([^)]*\)$/, '');
+  if (value === 'high' || value === 'alta') return 'priority-high';
+  if (value === 'low' || value === 'baixa') return 'priority-low';
+  return 'priority-medium';
+}
+
 export function classify(title, body, existing) {
   const labels = new Set(existing);
   const normalize = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -15,9 +24,7 @@ export function classify(title, body, existing) {
   const prefix = subject.match(/^(?:\[(\w+)\]|(\w+)(?:\([^)]*\))?!?:)/);
   const type = prefix?.[1] ?? prefix?.[2];
   if (!existing.some(l => l.startsWith('priority-') || l === 'high-priority')) {
-    const priority = text.match(/^(?:#{1,6}\s*)?(?:priority|prioridade)\s*:?\s*(high|alta|medium|media|low|baixa)\b/m)?.[1];
-    labels.add(/^(high|alta)$/.test(priority) ? 'priority-high'
-      : /^(low|baixa)$/.test(priority) ? 'priority-low' : 'priority-medium');
+    labels.add(readPriority(text));
   }
   for (const [label, pattern] of [
     ['seo', /\bseo\b/], ['geo', /\bgeo\b/],
@@ -27,10 +34,10 @@ export function classify(title, body, existing) {
   ]) {
     if (pattern.test(text)) labels.add(label);
   }
-  const current = existing.find(l => Object.values(types).includes(l));
+  const current = existing.find(l => l !== 'question' && Object.values(types).includes(l));
   const inferred = Object.hasOwn(types, type) ? types[type] : undefined;
   if (!current && inferred) labels.add(inferred);
-  return { type: current ?? inferred ?? 'a classificar',
+  return { type: current ?? inferred ?? (labels.has('question') ? 'question' : 'a classificar'),
     add: [...labels].filter(l => !existing.includes(l)) };
 }
 
