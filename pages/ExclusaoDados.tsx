@@ -4,7 +4,7 @@ import { WebPageSchema } from "@/components/schemas/WebPageSchema";
 
 const CANONICAL = "https://www.anhanga.tur.br/exclusao-de-dados/";
 const DESCRIPTION = "Instruções para solicitar a exclusão de dados pessoais junto à Anhangá Turismo, conforme a LGPD (Lei nº 13.709/2018).";
-const UPDATED = "28 de dezembro de 2026";
+const UPDATED = "30 de dezembro de 2026";
 const UPDATED_ISO = "2026-12-28";
 
 const ExclusaoDados = () => (
@@ -82,6 +82,10 @@ const ExclusaoDados = () => (
                                     <tr>
                                         <td className="py-2 pr-4">Dados do seu atendimento consultados por assistentes internos de IA da nossa equipe entre outubro e dezembro de 2026</td>
                                         <td className="py-2">Servidor desses assistentes, na Oracle, e OpenAI, nos Estados Unidos. Apagamos as conversas que contenham seus dados, solicitamos à OpenAI a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="py-2 pr-4">Dados do seu atendimento consultados pelo Claude, assistente interno de IA da nossa equipe</td>
+                                        <td className="py-2">Anthropic, PBC, nos Estados Unidos. Apagamos as conversas que contenham seus dados, solicitamos à Anthropic a exclusão do que ficar nos registros dela e informamos o retorno, já que essa parte da remoção depende dela</td>
                                     </tr>
                                     <tr>
                                         <td className="py-2 pr-4">Cookies de identificação persistentes</td>
