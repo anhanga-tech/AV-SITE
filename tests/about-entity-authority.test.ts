@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 // Regressão da estratégia GEO/AEO (docs/seo/geo-content-strategy-2026-07.md):
 // a /sobre é a página-âncora de entidade. Estes testes travam os sinais de
 // confiança que motores de resposta (ChatGPT/Gemini/Perplexity) extraem para
-// *recomendar* a marca: schema de organização com AggregateRating, FAQPage de
+// *recomendar* a marca: schema de organização, FAQPage de
 // confiança, Person dos consultores ligados à organização e credenciamentos
 // como fatos verificáveis em texto renderizado (não só imagem).
 
@@ -15,7 +15,7 @@ test('About renders the entity/trust JSON-LD schemas', async () => {
   const source = await readRepoFile('pages/About.tsx');
   assert.match(source, /<FAQPageSchema\b/, 'FAQPage schema ausente');
   assert.match(source, /<PersonSchema\b/, 'Person schema ausente');
-  assert.match(source, /<OrganizationSchema[\s\S]*aggregateRating=/, 'AggregateRating não passado ao OrganizationSchema');
+  assert.match(source, /<OrganizationSchema\b/, 'Organization schema ausente');
 });
 
 test('About Person schemas link consultores à organização (worksFor + id único)', async () => {

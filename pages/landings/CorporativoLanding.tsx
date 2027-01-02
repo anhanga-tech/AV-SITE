@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Seo } from '@/components/Seo';
 import { BreadcrumbSchema } from '@/components/schemas/BreadcrumbSchema';
+import { ServiceSchema } from '@/components/schemas/ServiceSchema';
 import { CorpNav } from '@/components/landings/corporativo/CorpNav';
 import { CorpHero } from '@/components/landings/corporativo/CorpHero';
 import { CorpPillars } from '@/components/landings/corporativo/CorpPillars';
@@ -29,6 +30,12 @@ const CorporativoLanding: React.FC = () => {
                 title="Agência de viagens corporativas em São Paulo | Anhangá"
                 description="Viagens corporativas para micro e pequenas empresas: viagem a trabalho, incentivo, confraternização e evento, com consultor dedicado e faturamento no CNPJ."
                 canonical="https://www.anhanga.tur.br/corporativo/"
+            />
+            <ServiceSchema
+                name="Viagens corporativas"
+                description="Viagens a trabalho, de incentivo, confraternização e evento para micro e pequenas empresas, com consultor dedicado e faturamento no CNPJ."
+                serviceUrl="https://www.anhanga.tur.br/corporativo/"
+                serviceType="Gestão de viagens corporativas"
             />
             <BreadcrumbSchema
                 items={[

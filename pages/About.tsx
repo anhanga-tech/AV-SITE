@@ -15,18 +15,13 @@ import { TrustSection } from '../components/about/TrustSection';
 import { ConsultoresSection } from '../components/about/ConsultoresSection';
 import { TrustFaqSection } from '../components/about/TrustFaqSection';
 import { CtaSection } from '../components/about/CtaSection';
-import { getReviewSummary } from '../data/reviewsAdapter';
 import { AUTHORS } from '../data/blogData';
 import { getAuthorEntityId, getAuthorUrl } from '../utils/author';
-import googleReviewsRaw from '../data/googleReviews.json';
-import type { GoogleReviewsData } from '../types/reviews';
 
 const ORG_NAME = 'Anhangá Viagens';
 const ORG_URL = 'https://www.anhanga.tur.br/';
 const ABOUT_DESCRIPTION =
   'Agência de viagens em São Paulo com atendimento consultivo e roteiros sob medida — sem pacote pronto. Credenciada Cadastur, agente Beto Carrero World.';
-
-const reviewSummary = getReviewSummary(googleReviewsRaw as GoogleReviewsData);
 
 // FAQ de entidade/confiança — respostas answer-first e verificáveis, o padrão
 // que motores de resposta (ChatGPT, Gemini, Perplexity) extraem para
@@ -103,12 +98,7 @@ const About: React.FC = () => {
         description={ABOUT_DESCRIPTION}
         canonical="https://www.anhanga.tur.br/sobre/"
       />
-      <OrganizationSchema
-        aggregateRating={reviewSummary ? {
-          ratingValue: reviewSummary.averageRating,
-          reviewCount: reviewSummary.totalReviews,
-        } : undefined}
-      />
+      <OrganizationSchema />
       <WebPageSchema
         type="AboutPage"
         name="Sobre a Anhangá Viagens"

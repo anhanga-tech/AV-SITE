@@ -4,18 +4,9 @@ import { BRAND_LOGO_BLUE_URL } from '../../lib/media-assets';
 import { CREDENTIALED_PARKS } from '../parques-brasil/constants';
 import { ORGANIZATION_ID } from './schema-ids';
 
-interface AggregateRatingProps {
-  ratingValue: number;
-  reviewCount: number;
-  bestRating?: number;
-  worstRating?: number;
-}
-
-interface OrganizationSchemaProps {
-  aggregateRating?: AggregateRatingProps;
-}
-
-export const OrganizationSchema: React.FC<OrganizationSchemaProps> = ({ aggregateRating }) => {
+// Sem aggregateRating de propósito: o Google não aceita, para estrelas na busca, a nota
+// que a própria empresa publica sobre si no seu site. A nota segue visível na página.
+export const OrganizationSchema: React.FC = () => {
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": ["TravelAgency", "Organization"],
@@ -73,16 +64,6 @@ export const OrganizationSchema: React.FC<OrganizationSchemaProps> = ({ aggregat
       "Beto Carrero World"
     ]
   };
-
-  if (aggregateRating) {
-    data.aggregateRating = {
-      "@type": "AggregateRating",
-      "ratingValue": aggregateRating.ratingValue,
-      "reviewCount": aggregateRating.reviewCount,
-      "bestRating": aggregateRating.bestRating ?? 5,
-      "worstRating": aggregateRating.worstRating ?? 1
-    };
-  }
 
   return <StructuredData id="organization" data={data} />;
 };

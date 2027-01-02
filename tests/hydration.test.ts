@@ -182,7 +182,8 @@ test('Home prerender ships real testimonials and the contact block in the first-
 
   assert.doesNotMatch(appHtml, /<section id="depoimentos"[^>]*><\/section>/);
   assert.doesNotMatch(appHtml, /<section id="contato"[^>]*><\/section>/);
-  assert.match(appHtml, /itemProp="reviewBody"|itemprop="reviewBody"/);
+  // A nota da própria agência não vai como dado estruturado (ver OrganizationSchema).
+  assert.doesNotMatch(appHtml, /schema\.org\/(Review|Rating)/);
   assert.ok(displayReviews.length > 0, 'nenhum depoimento para exibir');
   // O HTML traz o nome escapado ("Ana &amp; João"); compara com o mesmo escape do React.
   const expectedName = renderToStaticMarkup(React.createElement(React.Fragment, null, displayReviews[0].authorName));
