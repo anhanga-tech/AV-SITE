@@ -3,7 +3,7 @@ import type { FAQItem } from '../shared/useFaqAccordion';
 export const BETO_FAQ_ITEMS: FAQItem[] = [
   {
     question: 'Quanto custa em média um pacote para o Beto Carrero?',
-    answer: 'Depende da data, da cidade de saída, do hotel e de quantas pessoas vão, por isso o valor sai na proposta. O ingresso você já consegue ver antes: no site do parque, o de 1 dia custava de R$ 139,90 a R$ 239,90 por pessoa na compra antecipada, nas datas de 2027 que consultamos em janeiro.',
+    answer: 'Depende da data, da cidade de saída, do hotel e de quantas pessoas vão, por isso o valor sai na proposta. O ingresso você já consegue ver antes: no site do parque, o de 1 dia custava de R$ 139,90 a R$ 239,90 por pessoa na compra antecipada, nas 13 datas de 2027 do nosso guia de custo.',
     guide: {
       href: '/blog/quanto-custa-beto-carrero-world-2026/',
       label: 'Guia: quanto custa o Beto Carrero World em 2027',
