@@ -700,8 +700,9 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
   },
   {
     "title": "Disney ou Universal em Orlando: qual escolher?",
-    "excerpt": "Disney ou Universal em Orlando? Compare o ritmo, as atrações, a idade das crianças, o custo da fila rápida e o tipo de viagem que cada complexo entrega.",
+    "excerpt": "Disney ou Universal em Orlando? Veja as diferenças de parques, altura mínima, preço do ingresso em 2027 e dias de viagem, e qual combina com a sua família.",
     "date": "2026-09-22",
+    "dateModified": "2027-01-02",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/onde-ficar-em-orlando.jpg",
@@ -722,12 +723,16 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       "viagem-em-familia",
       "planejamento"
     ],
-    "seoTitle": "Disney ou Universal em Orlando?",
-    "seoDescription": "Disney ou Universal em Orlando? Compare atrações, idade das crianças, ritmo, filas rápidas e hospedagem para escolher o complexo certo.",
+    "seoTitle": "Disney ou Universal: diferenças e preços",
+    "seoDescription": "Disney e Universal não são a mesma coisa. Compare parques, altura mínima, preço do ingresso em 2027 e dias de viagem para escolher o melhor para a sua família.",
     "faq": [
       {
+        "question": "Universal e Disney são a mesma coisa?",
+        "answer": "Não. São empresas concorrentes, com parques, ingressos e hotéis separados. O Walt Disney World é da Disney e tem quatro parques temáticos. O Universal Orlando é da Comcast, dona da NBCUniversal, e tem três. O ingresso de um não vale no outro."
+      },
+      {
         "question": "Disney ou Universal é melhor para crianças pequenas?",
-        "answer": "Para crianças pequenas, a Disney costuma oferecer mais atrações sem altura mínima, personagens e experiências distribuídas pelos quatro parques. A Universal também funciona, especialmente para famílias que gostam de Harry Potter, dinossauros e atrações mais intensas, mas a altura mínima elimina mais brinquedos para os menores."
+        "answer": "A Disney, na maioria dos casos. No Magic Kingdom, só sete atrações pedem altura mínima, e a criança menor que isso ainda tem muito o que fazer. Na Universal o limite aparece mais: no Epic Universe, nove das 11 atrações exigem pelo menos 87 cm, e três delas exigem 122 cm."
       },
       {
         "question": "Dá para fazer Disney e Universal na mesma viagem?",
@@ -735,7 +740,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Qual é mais barato: Disney ou Universal?",
-        "answer": "Não existe um vencedor fixo. O valor depende de datas, número de parques, ingressos, hospedagem, alimentação e fila rápida. Universal pode render mais por dia para quem usa o Express, especialmente em hotel que inclui o benefício. Disney exige comparar ingresso, Lightning Lane e a quantidade de parques que realmente entra no roteiro."
+        "answer": "No ingresso de um dia, quase empatam: em 2027, a Disney vai de US$ 119 a US$ 229 e a Universal, pela nossa estimativa, de US$ 125 a US$ 210, antes do imposto. Em cinco dias de parque, a Universal costuma sair por menos. O total depende mais da data, do hotel e da fila rápida do que da marca."
       },
       {
         "question": "Vale a pena comprar Express Pass na Universal?",
@@ -747,7 +752,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       }
     ],
     "slug": "disney-ou-universal-orlando-qual-escolher",
-    "readingTime": "8 min de leitura"
+    "readingTime": "11 min de leitura"
   },
   {
     "title": "Epic Universe em Orlando: vale a pena em 2026?",
@@ -1183,6 +1188,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Viagem Solo Depois dos 50: Por Que Cada Vez Mais Gente Está Viajando Sozinha",
     "excerpt": "Viajar sozinho depois dos 50 deixou de ser exceção. Veja por que está crescendo, como fica a questão de segurança e companhia, e por que cruzeiro costuma ser o formato mais fácil para começar.",
     "date": "2026-08-11",
+    "dateModified": "2027-01-02",
     "author": "felipe-william",
     "category": "Melhor Idade",
     "image": "https://media.anhanga.tur.br/images/blog/viagem-solo-depois-dos-50.jpg",
@@ -1197,9 +1203,17 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       "planejamento",
       "norwegian-cruise-line"
     ],
-    "seoTitle": "Viagem Solo Depois dos 50: Como Funciona",
-    "seoDescription": "Viajar sozinho depois dos 50 está em alta. Veja por que é seguro, como encontrar companhia e por que cruzeiros são o formato ideal para começar.",
+    "seoTitle": "Viagens para Solteiros Acima de 50 Anos",
+    "seoDescription": "Viagem solo depois dos 50: compare grupo 50+, cruzeiro e roteiro individual, veja saídas de 2027 no Brasil e no exterior e evite a taxa de quarto individual.",
     "faq": [
+      {
+        "question": "Existe viagem só para solteiros acima de 50 anos?",
+        "answer": "Existem grupos voltados a solteiros, mas a maior parte das saídas 50+ é aberta a quem vai sozinho, em casal ou com amigos. Para quem quer companhia, o grupo 50+ já resolve. Antes de fechar, pergunte quantas pessoas do grupo viajam sozinhas."
+      },
+      {
+        "question": "Quem viaja sozinho em grupo paga mais pelo quarto?",
+        "answer": "Em geral, sim. O preço anunciado costuma ser por pessoa em quarto duplo, e o quarto individual tem acréscimo. Algumas operadoras ajudam a encontrar alguém para dividir. Peça os dois valores na cotação."
+      },
       {
         "question": "É seguro viajar sozinho depois dos 50 anos?",
         "answer": "É, com os cuidados certos: hospedagem bem localizada, seguro-viagem adequado e compartilhar o itinerário com alguém de confiança. Cada vez mais viajantes dessa faixa etária optam por viajar sozinhos justamente pela liberdade de montar o roteiro do próprio jeito."
@@ -1218,7 +1232,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       }
     ],
     "slug": "viagem-solo-depois-dos-50",
-    "readingTime": "5 min de leitura"
+    "readingTime": "7 min de leitura"
   },
   {
     "title": "Turismo para a Terceira Idade: o Guia Completo para Planejar Sem Sustos",
