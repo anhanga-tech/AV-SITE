@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Button from './Button';
 import SectionTitle from './SectionTitle';
 import { BETO_AGE_RULES, BETO_PRICES_CHECKED_AT, BETO_TICKET_PRICES } from './betoTicketPrices';
 
@@ -16,7 +17,7 @@ const TripPlanning: React.FC = () => (
         subtitle="O ingresso muda com a data. Escolha o mês antes de comprar o voo."
       />
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-5">
+      <div className="mt-12 grid items-start gap-8 lg:grid-cols-5">
         <div className={`${CARD_CLASS} lg:col-span-3`}>
           <h3 className={HEADING_CLASS}>Ingresso do parque em 2027</h3>
           <table className="w-full text-left text-base text-fun-dark md:text-lg">
@@ -46,6 +47,12 @@ const TripPlanning: React.FC = () => (
               Ver as 13 datas, a meia-entrada e as filas
             </Link>
           </p>
+          <div className="mt-6 border-t border-zinc-200 pt-6">
+            <p className="mb-4 text-lg leading-relaxed text-fun-dark">
+              <strong>Já tem hotel e transporte?</strong> A gente também vende só o ingresso.
+            </p>
+            <Button text="Quero só o ingresso" variant="outline" dataTracking="ingresso-betocarrero" />
+          </div>
         </div>
 
         <div className={`${CARD_CLASS} lg:col-span-2`}>

@@ -30,6 +30,10 @@ export const BETO_FAQ_ITEMS: FAQItem[] = [
     answer: 'Sim! Trabalhamos com ingressos oficiais. Você recebe o QR Code direto no seu WhatsApp e entra no parque sem pegar fila na bilheteria.'
   },
   {
+    question: 'Posso comprar só o ingresso do Beto Carrero?',
+    answer: 'Pode. Vendemos o ingresso oficial sem hotel nem voo. Mande a data da visita e a idade de cada pessoa, e a gente confirma o valor e a disponibilidade antes de você pagar.'
+  },
+  {
     question: 'Posso escolher hotel e datas?',
     answer: 'Pode. Você diz quando quer ir, e a gente monta voo e hotel para esses dias. Antes de emitir a passagem, conferimos se o parque vende ingresso nas datas escolhidas, porque em algumas terças e quartas da baixa temporada não há venda.'
   },

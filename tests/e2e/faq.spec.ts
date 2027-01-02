@@ -116,11 +116,12 @@ test.describe('Landing Page FAQ Suite', () => {
       const match = scripts.find((s) => s.innerHTML.includes('FAQPage'));
       return match ? JSON.parse(match.innerHTML) : null;
     });
-    expect(faqSchema?.mainEntity).toHaveLength(9);
+    expect(faqSchema?.mainEntity).toHaveLength(10);
 
     const schemaQuestions = faqSchema.mainEntity.map((entry: { name: string }) => entry.name);
     expect(schemaQuestions).toContain('Qual a idade recomendada para visitar o parque?');
     expect(schemaQuestions).toContain('A partir de que idade a criança paga no Beto Carrero?');
     expect(schemaQuestions).toContain('Os pacotes incluem ingresso do Beto Carrero?');
+    expect(schemaQuestions).toContain('Posso comprar só o ingresso do Beto Carrero?');
   });
 });

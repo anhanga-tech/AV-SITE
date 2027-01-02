@@ -43,7 +43,7 @@ const Hero: React.FC = () => {
 
           {/* Subheadline */}
           <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-sans text-fun-dark mb-8 md:mb-12 leading-relaxed font-semibold max-w-lg lg:max-w-2xl mx-auto lg:mx-0">
-            Voo, hotel e ingresso para 2027, num plano só. <br className="hidden lg:block" />
+            Voo, hotel e ingresso num plano só, ou só o ingresso. <br className="hidden lg:block" />
             Você só se preocupa em <span className="bg-fun-pink text-white px-2 py-0.5 transform -rotate-1 inline-block rounded-sm shadow-sm">gritar na montanha-russa.</span>
           </p>
 

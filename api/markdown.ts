@@ -148,7 +148,7 @@ const betoCarreroPage = memoize0((): string => {
 
 ## Sobre
 
-Beto Carrero World é o maior parque temático da América Latina, localizado em Penha, Santa Catarina. A Anhangá oferece pacotes completos com hotel próximo, ingressos e, opcionalmente, transfers. Somos parceiros credenciados oficiais do parque.
+Beto Carrero World é o maior parque temático da América Latina, localizado em Penha, Santa Catarina. A Anhangá oferece pacotes completos com hotel próximo, ingressos e, opcionalmente, transfers. Também vendemos só o ingresso, sem hotel nem voo. Somos parceiros credenciados oficiais do parque.
 
 ## O que está incluído nos pacotes
 

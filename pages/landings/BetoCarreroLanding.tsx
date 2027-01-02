@@ -15,7 +15,7 @@ const BetoCarreroLanding: React.FC = () => {
     <>
       <Seo
         title="Pacote Beto Carrero World 2027"
-        description="Pacote Beto Carrero 2027 com voo, hotel e ingresso oficial. Veja preços por mês, a idade que paga e quantos dias ficar, e peça sua proposta à Anhangá."
+        description="Pacote Beto Carrero 2027 com voo, hotel e ingresso, ou só o ingresso oficial. Veja preços por mês, a idade que paga e quantos dias ficar."
         canonical="https://www.anhanga.tur.br/beto-carrero/"
         noHreflang
       />

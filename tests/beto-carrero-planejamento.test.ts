@@ -30,6 +30,7 @@ test('a landing mostra preços, regra de idade e link para o guia de custo no HT
     assert.ok(row.includes(`>${price.oneDay}<`) && row.includes(`>${price.twoDays}<`), `preço errado: ${price.date}`);
   }
   assert.match(html, /compra antecipada/);
+  assert.match(html, /Quero só o ingresso/);
   assert.match(html, /De 2 a 4 anos e 11 meses/);
   assert.match(html, /href="\/blog\/quanto-custa-beto-carrero-world-2026\/"/);
   assert.match(html, /<h1[\s\S]*Beto Carrero[\s\S]*em 2027[\s\S]*<\/h1>/);
