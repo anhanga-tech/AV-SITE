@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Button from './Button';
 import { Calendar, MapPin, Music2, Share2, Check } from 'lucide-react';
-import { WAITLIST_CTA_LABEL, WAITLIST_SECTION_ID } from './constants';
+import { STAY_CTA_LABEL, STAY_SECTION_ID } from './constants';
 import { getMediaUrl } from '../../../data/mediaConfig';
 
 const Hero: React.FC = () => {
@@ -10,7 +10,7 @@ const Hero: React.FC = () => {
     const handleShare = async () => {
     const shareData = {
       title: 'Anhangá Viagens | Lollapalooza Brasil',
-      text: 'Lolla 2026 esgotado, mas a lista de espera 2027 da Anhangá já está aberta. 🎸',
+      text: 'Hospedagem para o Lollapalooza Brasil 2027 com a Anhangá, de 19 a 21 de março. 🎸',
       url: window.location.href
     };
 
@@ -59,7 +59,7 @@ const Hero: React.FC = () => {
         {/* Pills */}
         <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 mb-6 md:mb-8 animate-fade-in">
           <span className="py-1.5 px-4 rounded-full bg-anhanga-yellow text-anhanga-darkBlue font-black text-xs md:text-sm uppercase tracking-widest flex items-center gap-2 shadow-[0_0_15px_rgba(255,214,0,0.5)]">
-            <Calendar size={14} strokeWidth={3} aria-hidden="true" /> Lista de espera 2027
+            <Calendar size={14} strokeWidth={3} aria-hidden="true" /> 19, 20 e 21 de março de 2027
           </span>
           <span className="py-1.5 px-4 rounded-full bg-white/10 backdrop-blur-md text-white font-bold text-xs md:text-sm uppercase tracking-widest flex items-center gap-2 border border-white/20">
             <MapPin size={14} aria-hidden="true" /> Autódromo de Interlagos - SP
@@ -67,7 +67,7 @@ const Hero: React.FC = () => {
         </div>
         
         {/* Main Value Proposition — h1 is visibly rendered to avoid sr-only cloaking risk */}
-        <h1 className="text-sm font-semibold uppercase tracking-normal text-white/70 mb-2 md:mb-4">Lollapalooza Brasil: campanha 2026 esgotada e lista de espera 2027</h1>
+        <h1 className="text-sm font-semibold uppercase tracking-normal text-white/70 mb-2 md:mb-4">Hospedagem para o Lollapalooza Brasil 2027</h1>
         <div aria-hidden="true" className="flex flex-col items-center justify-center mb-6 md:mb-8 text-white max-w-5xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-4 gap-y-2 mb-2 sm:mb-4">
                 <span className="text-xl sm:text-3xl md:text-5xl font-bold drop-shadow-2xl">no</span>
@@ -92,11 +92,11 @@ const Hero: React.FC = () => {
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Button
-            text={WAITLIST_CTA_LABEL}
-            href={`#${WAITLIST_SECTION_ID}`}
+            text={STAY_CTA_LABEL}
+            href={`#${STAY_SECTION_ID}`}
             className="animate-pulse hover:animate-none w-full sm:w-auto text-sm sm:text-lg px-6 py-3 sm:px-8 sm:py-4"
-            dataTracking="hero-lolla-waitlist"
-            id="btn-lolla-waitlist-hero"
+            dataTracking="hero-lolla-stay"
+            id="btn-lolla-stay-hero"
           />
 
           <Button
@@ -135,7 +135,7 @@ const Hero: React.FC = () => {
         
         <div className="mt-6 md:mt-8 flex items-center justify-center gap-2 text-[10px] sm:text-xs md:text-sm text-zinc-400 font-medium">
             <Music2 size={14} className="text-anhanga-yellow" aria-hidden="true" />
-            <span>Campanha 2026 encerrada. Cadastre-se para ser avisado sobre 2027.</span>
+            <span>Você compra o ingresso no canal oficial. A gente encontra o hotel.</span>
         </div>
       </div>
     </section>

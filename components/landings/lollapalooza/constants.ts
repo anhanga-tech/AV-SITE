@@ -1,7 +1,6 @@
-export const WAITLIST_SECTION_ID = 'lista-de-espera';
-export const WAITLIST_CTA_LABEL = 'Entrar na lista de espera';
+export const STAY_SECTION_ID = 'hospedagem';
+export const STAY_CTA_LABEL = 'Pedir hospedagem';
 export const NAVIGATION_LINKS = [
-  { name: 'Lista de Espera', href: '#lista-de-espera' },
-  { name: 'O Pacote', href: '#pacote' },
+  { name: 'Como funciona', href: '#pacote' },
   { name: 'Por que Anhangá', href: '#diferenciais' },
 ];

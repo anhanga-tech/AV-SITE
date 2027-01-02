@@ -160,13 +160,13 @@ const FAQS = [
         )
     },
     {
-        question: "Como funciona a página do Lollapalooza Brasil na Anhangá?",
+        question: "A Anhangá oferece hospedagem para o Lollapalooza Brasil 2027?",
         answer: (
             <div>
                 <p className="mb-4">
-                    Somos especialistas em grandes festivais. A landing do <strong>Lollapalooza Brasil</strong> concentra as atualizações da campanha vigente, histórico da operação e a lista de espera para a próxima abertura quando a edição atual já estiver encerrada.
+                    Sim. Procuramos hotel em São Paulo para quem vai ao <strong>Lollapalooza Brasil</strong>, nos dias 19, 20 e 21 de março de 2027, no Autódromo de Interlagos.
                 </p>
-                <p className="font-bold text-brand-dark italic">Quem se cadastra primeiro recebe aviso prioritário quando a próxima edição abre.</p>
+                <p className="font-bold text-brand-dark italic">Ingresso e transporte não estão inclusos.</p>
             </div>
         )
     },

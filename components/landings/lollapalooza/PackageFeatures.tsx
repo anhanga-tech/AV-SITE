@@ -2,7 +2,7 @@ import React from 'react';
 import { BedDouble, Headset, Map, TrainFront, Wand2, type LucideIcon } from 'lucide-react';
 import useIntersectionObserver from './hooks/useIntersectionObserver';
 import Button from './Button';
-import { WAITLIST_CTA_LABEL, WAITLIST_SECTION_ID } from './constants';
+import { STAY_CTA_LABEL, STAY_SECTION_ID } from './constants';
 import { optimizeRemoteImageUrl } from '../../../data/mediaConfig';
 
 // Tipos para os dados
@@ -19,8 +19,8 @@ export interface FeatureItem {
 const FEATURES: FeatureItem[] = [
   {
     id: 'experience',
-    title: 'O QUE FEZ 2026 ESGOTAR',
-    subtitle: 'A campanha combinou hotel estratégico e suporte humano para quem queria viver o festival sem caos.',
+    title: 'HOSPEDAGEM PARA O LOLLA 2027',
+    subtitle: 'Você conta os dias de festival e de onde sai. A gente procura o hotel para essas noites e explica as regras antes de fechar.',
     icon: Wand2,
     image: 'images/lollapalooza/package/esgotou-2026.webp',
     className: 'col-span-1 md:col-span-2 md:row-span-2 min-h-[400px] sm:min-h-[500px]'
@@ -67,19 +67,19 @@ interface PackageFeaturesProps {
   cta?: { text: string; href: string; id: string; dataTracking: string };
 }
 
-const WAITLIST_CTA = {
-  text: WAITLIST_CTA_LABEL,
-  href: `#${WAITLIST_SECTION_ID}`,
-  id: 'btn-lolla-waitlist-mid',
-  dataTracking: 'mid-lolla-waitlist',
+const STAY_CTA = {
+  text: STAY_CTA_LABEL,
+  href: `#${STAY_SECTION_ID}`,
+  id: 'btn-lolla-stay-mid',
+  dataTracking: 'mid-lolla-stay',
 };
 
 const PackageFeatures: React.FC<PackageFeaturesProps> = ({
   features = FEATURES,
-  badge = 'Destaques da Operação 2026',
-  titleLead = 'A EXPERIÊNCIA QUE LOTOU',
-  titleHighlight = 'E JÁ PREPARA 2027.',
-  cta = WAITLIST_CTA,
+  badge = 'Hospedagem Lolla 2027',
+  titleLead = 'VOCÊ ESCOLHE OS SHOWS.',
+  titleHighlight = 'A GENTE ACHA O HOTEL.',
+  cta = STAY_CTA,
 }) => {
   const { elementRef, isVisible } = useIntersectionObserver(0.1);
 

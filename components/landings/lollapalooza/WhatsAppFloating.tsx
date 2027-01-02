@@ -1,22 +1,21 @@
 import React from 'react';
-import { BellRing } from 'lucide-react';
-import { WAITLIST_SECTION_ID } from './constants';
+import { BedDouble } from 'lucide-react';
+import { STAY_SECTION_ID } from './constants';
 
 /**
- * Botão flutuante do WhatsApp - Versão com Tracking
- * Usa getWhatsAppLink() para incluir automaticamente todos os parâmetros de tracking.
+ * Botão flutuante que leva ao formulário de hospedagem.
  */
 const WhatsAppFloating: React.FC = () => {
   return (
     <a
-      href={`#${WAITLIST_SECTION_ID}`}
+      href={`#${STAY_SECTION_ID}`}
       className="fixed bottom-6 right-6 z-50 bg-anhanga-yellow text-anhanga-darkBlue px-4 py-3 rounded-full shadow-2xl hover:scale-110 transition-transform duration-300 flex items-center justify-center gap-2 animate-pulse hover:animate-none font-black uppercase text-xs tracking-wider"
-      aria-label="Ir para a lista de espera"
-      id="btn-lolla-waitlist-floating"
-      data-tracking="floating-lolla-waitlist"
+      aria-label="Hotel Lolla 2027: ir para o formulário"
+      id="btn-lolla-stay-floating"
+      data-tracking="floating-lolla-stay"
     >
-      <BellRing size={18} aria-hidden="true" />
-      Lista 2027
+      <BedDouble size={18} aria-hidden="true" />
+      Hotel Lolla 2027
     </a>
   );
 };
