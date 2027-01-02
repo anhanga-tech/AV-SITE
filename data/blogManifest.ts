@@ -740,7 +740,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "Qual é mais barato: Disney ou Universal?",
-        "answer": "No ingresso de um dia, quase empatam: em 2027, a Disney vai de US$ 119 a US$ 229 e a Universal de cerca de US$ 125 a US$ 210, antes do imposto. Em cinco dias de parque, a Universal costuma sair por menos. O total depende mais da data, do hotel e da fila rápida do que da marca."
+        "answer": "No ingresso de um dia, quase empatam: em 2027, a Disney vai de US$ 119 a US$ 229 e a Universal, pela nossa estimativa, de US$ 125 a US$ 210, antes do imposto. Em cinco dias de parque, a Universal costuma sair por menos. O total depende mais da data, do hotel e da fila rápida do que da marca."
       },
       {
         "question": "Vale a pena comprar Express Pass na Universal?",
