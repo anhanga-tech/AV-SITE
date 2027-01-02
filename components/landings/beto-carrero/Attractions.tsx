@@ -48,9 +48,9 @@ const attractions: Attraction[] = [
   },
   {
     id: 4,
-    name: "Big Tower",
+    name: "Big Drop",
     category: "Adrenalina",
-    description: "100 metros de queda livre. A vista é linda, se você tiver coragem de abrir o olho.",
+    description: "A antiga Big Tower: uma torre de queda livre. A vista é linda, se você tiver coragem de abrir o olho.",
     image: optimizeRemoteImageUrl(`${PROD_ASSET_BASE}/big-tower.webp`, 800),
     color: "bg-fun-blue",
     icon: <Zap size={18} strokeWidth={3} className="text-white" />,

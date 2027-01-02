@@ -13,7 +13,7 @@ test.describe('Landing Page FAQ Suite', () => {
       path: '/beto-carrero',
       title: 'Dúvidas? Relaxa.',
       firstQuestion: 'Quanto custa em média um pacote para o Beto Carrero?',
-      firstAnswerFragment: 'R$ 1.200'
+      firstAnswerFragment: 'R$ 139,90'
     },
     {
       path: '/lollapalooza',
@@ -99,7 +99,7 @@ test.describe('Landing Page FAQ Suite', () => {
     depois do rodapé, com um conjunto de perguntas totalmente diferente
     (custo/idade/estacionamento/duração) — só esse segundo era descrito pelo
     FAQPageSchema. As duas listas de perguntas foram mescladas numa só
-    (betoFaqItems.ts): prova que sobra um FAQ só, com as 8 perguntas, e que o
+    (betoFaqItems.ts): prova que sobra um FAQ só, com todas as perguntas, e que o
     schema agora descreve todas — não só metade.
   */
   test('/beto-carrero renderiza um FAQ só, com as perguntas mescladas cobertas pelo schema', async ({ page }) => {
@@ -116,10 +116,12 @@ test.describe('Landing Page FAQ Suite', () => {
       const match = scripts.find((s) => s.innerHTML.includes('FAQPage'));
       return match ? JSON.parse(match.innerHTML) : null;
     });
-    expect(faqSchema?.mainEntity).toHaveLength(8);
+    expect(faqSchema?.mainEntity).toHaveLength(10);
 
     const schemaQuestions = faqSchema.mainEntity.map((entry: { name: string }) => entry.name);
     expect(schemaQuestions).toContain('Qual a idade recomendada para visitar o parque?');
+    expect(schemaQuestions).toContain('A partir de que idade a criança paga no Beto Carrero?');
     expect(schemaQuestions).toContain('Os pacotes incluem ingresso do Beto Carrero?');
+    expect(schemaQuestions).toContain('Posso comprar só o ingresso do Beto Carrero?');
   });
 });

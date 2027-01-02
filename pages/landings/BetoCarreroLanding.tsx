@@ -15,7 +15,7 @@ const BetoCarreroLanding: React.FC = () => {
     <>
       <Seo
         title="Pacote Beto Carrero World 2027"
-        description="Garanta seu pacote para o Beto Carrero com hotel, passagens e ingressos. Planejamento completo para famílias com o suporte da Anhangá Viagens."
+        description="Pacote Beto Carrero 2027 com voo, hotel e ingresso, ou só o ingresso oficial. Veja preços por mês, a idade que paga e quantos dias ficar."
         canonical="https://www.anhanga.tur.br/beto-carrero/"
         noHreflang
       />
@@ -51,19 +51,15 @@ const BetoCarreroLanding: React.FC = () => {
       <BetoCarreroApp />
       <section className="bg-brand-surface border-t border-brand-cyan/10 py-14">
         <div className="container mx-auto px-6 max-w-5xl">
-          <h2 className="text-3xl md:text-4xl font-black text-brand-dark mb-4">Pacote Beto Carrero para viajar com tranquilidade</h2>
+          <h2 className="text-3xl md:text-4xl font-black text-brand-dark mb-4">O que mandar para receber sua proposta</h2>
           <p className="text-zinc-700 text-lg leading-relaxed mb-5">
-            Nosso <strong>pacote Beto Carrero</strong> é desenhado para quem quer curtir o parque sem dor de cabeça com reservas, horários e deslocamentos.
+            Com estas quatro respostas, um consultor já consegue montar o pacote e dizer se a sua data é boa:
           </p>
-          <p className="text-zinc-700 text-lg leading-relaxed mb-5">
-            Você recebe planejamento completo com opções de hotel, logística e ingressos, além de orientação prática para aproveitar melhor cada dia de viagem em família.
-          </p>
-          <h3 className="text-xl md:text-2xl font-extrabold text-brand-dark mb-3">O que pode entrar no seu pacote</h3>
-          <ul className="list-disc list-inside text-zinc-700 space-y-1 mb-6">
-            <li>Hospedagem com localização estratégica</li>
-            <li>Ingressos para o parque e upgrades opcionais</li>
-            <li>Roteiro de atrações por perfil do grupo</li>
-            <li>Suporte por WhatsApp durante a viagem</li>
+          <ul className="list-disc list-inside text-zinc-700 text-lg space-y-1 mb-6">
+            <li>Cidade de saída e se vocês preferem ir de avião ou de carro</li>
+            <li>Datas possíveis, mesmo que aproximadas</li>
+            <li>Quantas pessoas vão e a idade de cada criança</li>
+            <li>Só o parque ou também praia, como Balneário Camboriú e Bombinhas</li>
           </ul>
           <div className="flex flex-wrap gap-3">
             <button
@@ -81,8 +77,8 @@ const BetoCarreroLanding: React.FC = () => {
             <Link to="/orlando/" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-brand-dark font-semibold hover:border-brand-cyan/40 transition-colors">
               Ver pacotes para Orlando
             </Link>
-            <Link to="/blog/" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-brand-dark font-semibold hover:border-brand-cyan/40 transition-colors">
-              Ver dicas de planejamento
+            <Link to="/blog/disney-ou-beto-carrero/" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-brand-dark font-semibold hover:border-brand-cyan/40 transition-colors">
+              Comparar com a Disney
             </Link>
             <a href="https://www.betocarrero.com.br/" target="_blank" rel="noopener noreferrer" className="px-5 py-3 rounded-full bg-white border border-zinc-200 text-brand-dark font-semibold hover:border-brand-cyan/40 transition-colors">
               Site Oficial Beto Carrero

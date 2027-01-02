@@ -74,7 +74,7 @@ export const DESTINATIONS: Destination[] = [
         description: "Maior parque temático da AL",
         continent: "América do Sul",
         details: "Diversão garantida para toda a família em Santa Catarina.",
-        activities: ["Hot Wheels", "FireWhip", "Zoológico"]
+        activities: ["Hot Wheels", "FireWhip", "Madagascar"]
     },
     {
         coords: [-29.3738, -50.8764],

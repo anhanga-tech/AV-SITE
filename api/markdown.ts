@@ -1,4 +1,6 @@
 import { FAQ_SCHEMA_ITEMS } from '../data/faqData';
+import { BETO_FAQ_ITEMS } from '../components/landings/beto-carrero/betoFaqItems';
+import { BETO_PRICES_CHECKED_AT, BETO_TICKET_PRICES } from '../components/landings/beto-carrero/betoTicketPrices';
 import { BLOG_POST_MANIFEST } from '../data/blogManifest';
 import { BLOG_POST_MARKDOWN } from '../data/blogMarkdown';
 import { checkRateLimit } from '../lib/rate-limit';
@@ -68,7 +70,7 @@ Agência especializada em roteiros 100% personalizados para destinos nacionais e
 | Orlando | EUA | ⭐ 4.98 | R$ 15.000 |
 | Punta Cana | Rep. Dominicana | ⭐ 4.95 | R$ 3.800 |
 | Cancún | México | ⭐ 4.89 | R$ 4.100 |
-| Beto Carrero World | Brasil | ⭐ 4.92 | R$ 1.200 |
+| Beto Carrero World | Brasil | ⭐ 4.92 | Sob consulta |
 | Gramado | Brasil | ⭐ 4.91 | R$ 2.200 |
 | Rio de Janeiro | Brasil | ⭐ 4.93 | R$ 1.900 |
 | Natal | Brasil | ⭐ 4.92 | R$ 2.300 |
@@ -141,12 +143,12 @@ const betoCarreroPage = memoize0((): string => {
     return `# Pacote Beto Carrero World — Anhangá Viagens
 
 **URL:** ${SITE_BASE}/beto-carrero
-**A partir de:** R$ 1.200 a R$ 1.800 por pessoa
+**Preço do pacote:** sob consulta, conforme data, origem e hotel
 **Avaliação:** ⭐ 5.0
 
 ## Sobre
 
-Beto Carrero World é o maior parque temático da América Latina, localizado em Penha, Santa Catarina. A Anhangá oferece pacotes completos com hotel próximo, ingressos e, opcionalmente, transfers. Somos parceiros credenciados oficiais do parque.
+Beto Carrero World é o maior parque temático da América Latina, localizado em Penha, Santa Catarina. A Anhangá oferece pacotes completos com hotel próximo, ingressos e, opcionalmente, transfers. Também vendemos só o ingresso, sem hotel nem voo. Somos parceiros credenciados oficiais do parque.
 
 ## O que está incluído nos pacotes
 
@@ -160,26 +162,20 @@ Beto Carrero World é o maior parque temático da América Latina, localizado em
 
 - Hot Wheels (família e crianças)
 - FireWhip (montanha-russa radical)
-- Zoológico interno
+- Big Drop (torre de queda livre)
 - Área temática Madagascar
+
+## Ingresso do parque em 2027
+
+| Data | 1 dia | 2 dias |
+| --- | --- | --- |
+${BETO_TICKET_PRICES.map((price) => `| ${price.date} | ${price.oneDay} | ${price.twoDays} |`).join('\n')}
+
+Preço por pessoa do ingresso comum, para compra antecipada, no site do parque em ${BETO_PRICES_CHECKED_AT}. No dia da visita, a bilheteria cobra mais. O valor muda por lote.
 
 ## Perguntas Frequentes
 
-### Quanto custa em média um pacote para o Beto Carrero?
-
-O valor varia conforme a temporada e o tipo de hospedagem, mas pacotes personalizados que incluem hotel próximo e ingressos costumam começar em torno de R$ 1.200 a R$ 1.800 por pessoa, dependendo da origem e duração.
-
-### Qual a idade recomendada para visitar o parque?
-
-O Beto Carrero World possui atrações para todas as idades. Desde a área temática da Hot Wheels e Madagascar para os pequenos, até montanhas-russas radicais como a FireWhip para os mais velhos. É um destino perfeito para famílias com crianças de todas as faixas etárias.
-
-### Como funciona o estacionamento no Beto Carrero?
-
-O parque oferece um amplo estacionamento oficial pago e seguro. Para quem quer mais comodidade, nossos pacotes podem incluir transfers privativos ou coletivos saindo direto do hotel, eliminando preocupações com trânsito e vagas.
-
-### Qual a duração ideal para viajar ao Beto Carrero?
-
-Para aproveitar o parque com conforto e conhecer as principais atrações, recomendamos roteiros de 3 a 4 dias, permitindo pelo menos 2 dias inteiros dentro do parque.
+${BETO_FAQ_ITEMS.map((item) => `### ${item.question}\n\n${item.answer}`).join('\n\n')}
 `;
 });
 
