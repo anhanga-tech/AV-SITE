@@ -7,7 +7,7 @@ export const BETO_BLOG_GUIDES: readonly LandingBlogGuide[] = [
   },
   {
     href: '/blog/quanto-custa-beto-carrero-world-2026/',
-    title: 'Beto Carrero World 2026: Quantos Dias, Quanto Custa e Vale a Pena?',
+    title: 'Quanto custa o Beto Carrero World em 2027, mês a mês',
   },
   {
     href: '/blog/disney-ou-beto-carrero/',

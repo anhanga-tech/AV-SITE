@@ -1358,10 +1358,10 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "readingTime": "5 min de leitura"
   },
   {
-    "title": "Como Saber se uma Agência de Viagens é Confiável (Cadastur e CNPJ)",
-    "excerpt": "Cadastur, CNPJ, avaliações reais: veja os sinais concretos para checar antes de fechar pacote com uma agência de viagens, sem depender só do feed do Instagram.",
+    "title": "Como saber se uma agência de viagens é confiável: Cadastur, CNPJ e sinais de golpe",
+    "excerpt": "Consulte o Cadastur em 2 minutos, confira a validade do registro e o CNPJ e saiba o que fazer se você já pagou e a agência sumiu.",
     "date": "2026-07-22",
-    "dateModified": "2026-07-23",
+    "dateModified": "2027-01-02",
     "author": "felipe-william",
     "category": "Planejamento",
     "image": "https://media.anhanga.tur.br/images/blog/agencia-de-viagens-confiavel-cadastur.jpg",
@@ -1376,38 +1376,39 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       "dicas",
       "seguranca"
     ],
-    "seoTitle": "Agência de Viagens Confiável: Como Saber",
-    "seoDescription": "Veja como consultar o Cadastur, conferir o CNPJ e identificar sinais reais de confiança antes de contratar uma agência de viagens para sua próxima viagem.",
+    "seoTitle": "Agência de viagens é confiável? Consulte",
+    "seoDescription": "Passo a passo para consultar o Cadastur de uma agência de viagens, conferir validade e CNPJ, reconhecer sinais de golpe e reclamar se algo der errado.",
     "faq": [
       {
-        "question": "O que é o Cadastur?",
-        "answer": "É o cadastro obrigatório do Ministério do Turismo para quem presta serviço turístico no Brasil, incluindo agências de viagens, guias e meios de hospedagem. Sem ele, a empresa não está regularizada para operar como agência."
+        "question": "Como consultar se uma agência de viagens tem Cadastur?",
+        "answer": "Entre em cadastur.turismo.gov.br, escolha Sou turista e depois Consulta de prestadores. Busque pelo CNPJ ou pelo nome da empresa e confira se o registro é de agência de turismo e se está dentro da validade. A consulta é gratuita."
       },
       {
-        "question": "Como eu confirmo se uma agência de viagens tem Cadastur?",
-        "answer": "Acesse cadastur.turismo.gov.br, use a Consulta Pública e busque pelo CNPJ ou nome da empresa. Confira se o status aparece como ativo na categoria Agência de Viagens."
+        "question": "O Cadastur é obrigatório para agência de viagens?",
+        "answer": "Sim. A Lei 11.771/2008 exige o cadastro no Ministério do Turismo para agências de turismo, e o registro vale por 2 anos. Trabalhar sem ele ou com ele vencido pode gerar advertência e multa."
       },
       {
-        "question": "Quais agências de viagens são confiáveis?",
-        "answer": "Não existe uma lista fechada de agências confiáveis. O caminho é verificar critérios concretos: Cadastur ativo, CNPJ regular, avaliações reais no Google (não só no site da própria empresa) e forma de pagamento rastreável, em vez de confiar apenas na indicação de terceiros."
+        "question": "Ter Cadastur garante que a agência é confiável?",
+        "answer": "Não. O Cadastur mostra que a empresa está registrada, mas não avalia o atendimento nem garante a entrega da viagem. Confira também o CNPJ, as avaliações fora do site da agência, o contrato e quem recebe o pagamento."
       },
       {
         "question": "Uma agência sem loja física pode ser confiável?",
-        "answer": "Sim. Muitas agências sérias operam em formato home office ou totalmente remoto. O que importa não é ter vitrine na rua, mas ter CNPJ ativo, Cadastur regular e um histórico de atendimento que dá pra checar."
+        "answer": "Sim. Muitas agências atendem só pela internet. O que precisa existir é CNPJ ativo, Cadastur válido, contrato e um histórico que você consiga verificar."
       },
       {
-        "question": "Que documentos uma agência de viagens confiável deve emitir?",
-        "answer": "Contrato ou voucher com CNPJ, confirmação de reserva com o fornecedor (companhia aérea, hotel ou operadora) e nota fiscal ou recibo. Combinar tudo só por Pix pessoal, sem nenhum desses documentos, é sinal de alerta."
+        "question": "Paguei e a agência sumiu. O que fazer?",
+        "answer": "Guarde conversas, anúncio, contrato e comprovantes. Se pagou por Pix, avise o seu banco imediatamente e peça a contestação. Registre boletim de ocorrência e procure o Procon. Se a empresa estiver cadastrada, reclame também no Consumidor.gov.br."
       }
     ],
     "slug": "agencia-de-viagens-confiavel-cadastur",
-    "readingTime": "5 min de leitura"
+    "readingTime": "5 min de leitura",
+    "faqMissingFromBody": true
   },
   {
-    "title": "Beto Carrero World 2026: Quantos Dias, Quanto Custa e Vale a Pena?",
-    "excerpt": "Ingresso a partir de R$ 129,90, 2 dias inteiros de parque e onde ficar hospedado. Respostas diretas de quem é agente credenciado do parque.",
+    "title": "Quanto custa o Beto Carrero World em 2027, mês a mês",
+    "excerpt": "Ingresso de 1 dia de R$ 139,90 a R$ 239,90 em 2027, conforme a data. Tabela mês a mês, regra de idade, custos extras e onde ficar.",
     "date": "2026-07-22",
-    "dateModified": "2026-07-23",
+    "dateModified": "2027-01-02",
     "author": "felipe-william",
     "category": "Destinos",
     "image": "https://media.anhanga.tur.br/images/blog/quanto-custa-beto-carrero-world-2026.webp",
@@ -1423,32 +1424,37 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       "quanto-custa",
       "planejamento"
     ],
-    "seoTitle": "Beto Carrero: Dias, Custo e Vale a Pena",
-    "seoDescription": "Quantos dias ficar, quanto custa o ingresso em 2026, melhor época sem fila e onde se hospedar perto do Beto Carrero World. Respostas diretas, sem enrolação.",
+    "seoTitle": "Quanto custa o Beto Carrero em 2027",
+    "seoDescription": "Preço do ingresso do Beto Carrero World em 2027, mês a mês, de 1 e 2 dias. Veja a idade que paga, estacionamento, fura-fila, quantos dias ficar e onde dormir.",
     "faq": [
       {
+        "question": "Quanto custa o ingresso do Beto Carrero World em 2027?",
+        "answer": "Nas datas que consultamos no site oficial em 02/01/2027, o passaporte de 1 dia comprado com antecedência vai de R$ 139,90 a R$ 239,90, e o de 2 dias, de R$ 209,90 a R$ 359,90. Julho é o mês mais caro da amostra. O valor cheio, cobrado de quem compra no próprio dia, aparece como R$ 399 para 1 dia e R$ 549 para 2 dias em janeiro."
+      },
+      {
+        "question": "A partir de que idade a criança paga no Beto Carrero?",
+        "answer": "A partir de 2 anos completos. De 2 anos a 4 anos e 11 meses existe um passaporte infantil, cerca de 30% mais barato que o comum. A partir de 5 anos, a criança paga o valor integral. Até 1 ano e 11 meses a entrada é gratuita, com documento original."
+      },
+      {
         "question": "Quantos dias são necessários para conhecer o Beto Carrero World?",
-        "answer": "Dois dias inteiros dentro do parque dão para ver praticamente tudo sem correria. Contando chegada, deslocamento até Penha ou Navegantes e um dia de descanso, o roteiro completo fica em 3 a 4 dias — é a duração que mais recomendamos para famílias que não moram no Sul."
+        "answer": "Dois dias inteiros de parque para a maioria das famílias. Contando chegada e deslocamento, o roteiro completo fica em 3 a 4 dias para quem não mora no Sul."
       },
       {
-        "question": "Quanto custa o ingresso do Beto Carrero World em 2026?",
-        "answer": "Comprando online com antecedência, o passaporte de 1 dia sai de R$ 129,90 a R$ 139,90 na baixa temporada e de R$ 169,90 a R$ 199,90 em época de alta demanda. O passaporte de 2 dias fica entre R$ 239,90 e R$ 269,90. Na bilheteria, sem compra antecipada, o mesmo ingresso de 1 dia pode passar de R$ 350 — a diferença é grande o suficiente para nunca comprar na hora."
+        "question": "A meia-entrada do Beto Carrero compensa?",
+        "answer": "Nem sempre. O desconto de 50% é calculado sobre o valor de bilheteria, não sobre a promoção. Em janeiro de 2027, a meia de 1 dia custa R$ 199,50, mais do que o ingresso antecipado comum em boa parte do ano. Compare os dois valores na sua data antes de comprar."
       },
       {
-        "question": "Qual a melhor época para ir ao Beto Carrero com menos fila?",
-        "answer": "Dias de semana fora de feriado e fora de julho e do verão (dezembro a fevereiro) têm as filas mais curtas. Nos períodos de pico, atrações como a FireWhip e a Big Tower chegam a 2 a 3 horas de espera; em baixa temporada, a mesma fila costuma ficar em 20 a 40 minutos."
+        "question": "O Beto Carrero abre todos os dias?",
+        "answer": "Não. Em algumas terças e quartas de abril, maio, junho, agosto e setembro de 2027 que testamos, não havia ingresso à venda no site. Confira o calendário oficial do parque antes de comprar o voo."
       },
       {
         "question": "Onde ficar hospedado perto do Beto Carrero World?",
-        "answer": "Penha é a opção mais prática e barata: 5 a 15 minutos do parque, dá para ir a pé de algumas pousadas. Balneário Camboriú fica a cerca de 40 km (40 a 50 minutos de carro), tem mais opções de hotel e vida noturna, mas custa mais e exige deslocamento diário. Navegantes, a 15 km, é o meio-termo — e é onde fica o aeroporto (NVT) que recebe voos diretos de São Paulo."
-      },
-      {
-        "question": "O Beto Carrero World vale a pena?",
-        "answer": "Para quem quer a experiência de parque temático de grande porte sem o custo e a logística de uma viagem internacional, sim. É o maior parque temático da América Latina, recebe mais de 2 milhões de visitantes por ano e tem atrações como a FireWhip, uma das montanhas-russas mais radicais do país. O ingresso não é o item caro da conta — a compra antecipada e a escolha da hospedagem certa é que definem se a viagem sai em conta ou não."
+        "answer": "Penha é a opção mais prática para quem vai só ao parque. Navegantes ajuda quem chega de avião. Balneário Camboriú tem mais hotéis e vida noturna, mas exige 40 a 50 minutos de carro até o parque."
       }
     ],
     "slug": "quanto-custa-beto-carrero-world-2026",
-    "readingTime": "7 min de leitura"
+    "readingTime": "8 min de leitura",
+    "faqMissingFromBody": true
   },
   {
     "title": "Quanto Custa uma Viagem para a Disney em 2027? Planilha Real, Item por Item",
