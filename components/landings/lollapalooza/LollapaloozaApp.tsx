@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { ClientOnly } from '../../ClientOnly';
 import Navbar from './Navbar';
 import Hero from './Hero';
-import WaitlistSection from './WaitlistSection';
+import StayPlanner from './StayPlanner';
 import PackageFeatures from './PackageFeatures';
 import WhyUs from './WhyUs';
 import CTASection from './CTASection';
@@ -50,7 +50,7 @@ function LollapaloozaApp({ children }: LollapaloozaAppProps) {
       <Navbar />
       <main id="main-content">
         <Hero />
-        <WaitlistSection />
+        <StayPlanner />
         <ClientOnly fallback={<VenueMapFallback />}>
           <Suspense fallback={<VenueMapFallback />}>
             <VenueMap />

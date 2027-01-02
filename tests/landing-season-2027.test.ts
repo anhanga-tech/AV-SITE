@@ -16,8 +16,8 @@ function renderInRouter(element: React.ReactElement): string {
 /*
   Issue #1971 (item 10, conteúdo): as landings sazonais ainda vendiam a temporada
   2026 — lineup e datas do Lolla 2026, "Orlando 2026", "Beto Carrero World 2026" —
-  e duas metas passavam de 160 caracteres. Decisões aprovadas: Lolla vira só lista
-  de espera 2027 (sem grade de lineup), Orlando/Beto passam a 2027, metas enxutas
+  e duas metas passavam de 160 caracteres. Decisões aprovadas: Lolla sem grade de
+  lineup (lista de espera até 02/01/2027, quando passou a oferecer hospedagem), Orlando/Beto passam a 2027, metas enxutas
   aprovadas e alts do OrlandoHero em PT-BR.
 */
 
@@ -27,16 +27,16 @@ function metaDescription(headHtml: string): string {
   return match[1];
 }
 
-test('Lollapalooza landing is a 2027 waitlist without the 2026 lineup grid', async () => {
+test('Lollapalooza landing offers 2027 lodging, without the waitlist or the 2026 lineup grid', async () => {
   const appHtml = renderInRouter(React.createElement(LollapaloozaApp));
 
   assert.doesNotMatch(appHtml, /id="lineup"/);
   assert.doesNotMatch(appHtml, /href="#lineup"/);
   assert.doesNotMatch(appHtml, /Lineup\s*(<[^>]+>\s*)*2026/);
-  assert.doesNotMatch(appHtml, /2[012],? (e )?2?2? ?de Março/);
   assert.doesNotMatch(appHtml, /Prepare-se para ver/);
-  assert.match(appHtml, /Lista de espera 2027/);
-  assert.match(appHtml, /id="lista-de-espera"/);
+  assert.match(appHtml, /19, 20 e 21 de março de 2027/);
+  assert.match(appHtml, /id="hospedagem"/);
+  assert.doesNotMatch(appHtml, /lista de espera|lista-de-espera|campanha 2026|esgotad/i);
 });
 
 test('Orlando landing sells the 2027 season with PT-BR image alts', () => {
