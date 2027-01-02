@@ -15,11 +15,6 @@ import { FAQPageSchema } from '../components/schemas/FAQPageSchema';
 import { ServiceSchema } from '../components/schemas/ServiceSchema';
 import { WebSiteSchema } from '../components/schemas/WebSiteSchema';
 import { FAQ_SCHEMA_ITEMS } from '../data/faqData';
-import { getReviewSummary } from '../data/reviewsAdapter';
-import type { GoogleReviewsData } from '../types/reviews';
-import googleReviewsRaw from '../data/googleReviews.json';
-
-const reviewSummary = getReviewSummary(googleReviewsRaw as GoogleReviewsData);
 
 import { Seo } from '../components/Seo';
 
@@ -117,12 +112,7 @@ const Home: React.FC = () => {
         canonical="https://www.anhanga.tur.br/"
       />
       <WebSiteSchema />
-      <OrganizationSchema
-        aggregateRating={reviewSummary ? {
-          ratingValue: reviewSummary.averageRating,
-          reviewCount: reviewSummary.totalReviews,
-        } : undefined}
-      />
+      <OrganizationSchema />
       <FAQPageSchema items={FAQ_SCHEMA_ITEMS} />
       <ServiceSchema
         name="Agência de Viagens Personalizadas"

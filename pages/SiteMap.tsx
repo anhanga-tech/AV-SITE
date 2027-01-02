@@ -12,6 +12,7 @@ const CORE_LINKS = [
   { to: '/orlando/', label: 'Pacotes para Orlando' },
   { to: '/parques-brasil/', label: 'Parques do Brasil: qual escolher' },
   { to: '/beto-carrero/', label: 'Pacote Beto Carrero' },
+  { to: '/hopi-hari/', label: 'Pacote Hopi Hari' },
   { to: '/melhor-idade/', label: 'Viagens para Melhor Idade' },
   { to: '/shows-em-sao-paulo/', label: 'Viagem para shows em São Paulo' },
   { to: '/lollapalooza/', label: 'Lollapalooza Brasil' },

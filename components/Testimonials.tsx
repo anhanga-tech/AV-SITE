@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useSyncExternalStore, memo } from 'react';
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
-import { BRAND_LOGO_PNG_URL } from '../lib/media-assets';
 import { SectionHeader } from './ui/SectionHeader';
 import { ReviewAvatar } from './ui/ReviewAvatar';
 import { GoogleIcon } from './ui/GoogleIcon';
@@ -81,23 +80,7 @@ const Testimonials: React.FC = memo(() => {
 
                 return (
                   <div key={review.id} className="w-full flex-shrink-0 px-2 md:px-12">
-                    <div
-                      className="relative"
-                      itemScope
-                      itemType="https://schema.org/Review"
-                    >
-                      <div itemProp="itemReviewed" itemScope itemType="https://schema.org/LocalBusiness">
-                        <meta itemProp="name" content="Anhangá Viagens" />
-                        <meta itemProp="image" content={BRAND_LOGO_PNG_URL} />
-                        <meta itemProp="telephone" content="+551152833309" />
-                        <meta itemProp="address" content="Av. Dom Pedro I, 773, São Paulo, SP" />
-                      </div>
-                      <div itemProp="reviewRating" itemScope itemType="https://schema.org/Rating">
-                        <meta itemProp="ratingValue" content={String(review.rating)} />
-                        <meta itemProp="bestRating" content="5" />
-                      </div>
-                      <meta itemProp="datePublished" content={review.date} />
-
+                    <div className="relative">
                       <div className={`
                         bg-white rounded-[2.5rem] p-8 md:p-10 shadow-float
                         flex flex-col md:flex-row items-center gap-6 relative z-10
@@ -134,12 +117,9 @@ const Testimonials: React.FC = memo(() => {
                         {/* Content */}
                         <div className="text-center md:text-left flex-1 min-w-0">
                           <p
-                            itemProp="author"
-                            itemScope
-                            itemType="https://schema.org/Person"
                             className="font-black text-sm text-brand-dark uppercase tracking-wide leading-none"
                           >
-                            <span itemProp="name">{review.authorName}</span>
+                            {review.authorName}
                           </p>
 
                           <div className="flex items-center gap-2 mt-1.5 mb-4 justify-center md:justify-start">
@@ -154,7 +134,6 @@ const Testimonials: React.FC = memo(() => {
 
                           <Quote className="size-7 text-brand-cyan/20 mx-auto md:mx-0 mb-1.5 fill-current" />
                           <p
-                            itemProp="reviewBody"
                             className="text-lg md:text-xl font-bold text-zinc-600 leading-relaxed mb-3 font-serif italic"
                             style={{ textWrap: 'pretty' }}
                           >
@@ -162,7 +141,7 @@ const Testimonials: React.FC = memo(() => {
                           </p>
                           {review.destination && (
                             <span className="text-brand-cyan font-semibold text-sm">
-                              Viajou para <span itemProp="keywords">{review.destination}</span>
+                              Viajou para {review.destination}
                             </span>
                           )}
                         </div>

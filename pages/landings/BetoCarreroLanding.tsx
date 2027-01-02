@@ -45,6 +45,9 @@ const BetoCarreroLanding: React.FC = () => {
           <Link to="/parques-brasil/" className="text-sm font-medium text-zinc-500 hover:text-anhanga-action transition-colors">
             Comparar com os outros parques do Brasil
           </Link>
+          <Link to="/hopi-hari/" className="text-sm font-medium text-zinc-500 hover:text-anhanga-action transition-colors">
+            Pacote Hopi Hari
+          </Link>
         </div>
       </div>
 

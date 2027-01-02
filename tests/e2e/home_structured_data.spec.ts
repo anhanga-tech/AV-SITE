@@ -1,10 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-const googleReviews = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, 'fixtures/google-reviews.json'), 'utf8')
-) as { averageRating: number; totalReviews: number };
 
 function parseStructuredData(rawJson: string): Record<string, unknown> {
   return JSON.parse(rawJson);
@@ -45,18 +39,14 @@ test.describe('Home structured data', () => {
     expect(serviceSchema.name).toBe('Agência de Viagens Personalizadas');
     expect(serviceSchema.aggregateRating).toBeUndefined();
 
-    // aggregateRating must be on the Organization schema (TravelAgency parent type),
-    // which Google supports for Review Snippets — Service is not a valid parent.
+    // A nota da própria agência não é elegível a estrelas no Google: fica só visível na página.
     const orgScript = page.locator(
       'script[type="application/ld+json"][data-av-head="script:ld-json:organization"]'
     );
     await expect(orgScript).toHaveCount(1);
 
     const orgSchema = parseStructuredData(await orgScript.first().innerHTML());
-    const rating = orgSchema.aggregateRating as Record<string, unknown>;
-    expect(rating).toBeDefined();
-    expect(rating['@type']).toBe('AggregateRating');
-    expect(rating['ratingValue']).toBe(googleReviews.averageRating);
-    expect(rating['reviewCount']).toBe(googleReviews.totalReviews);
+    expect(orgSchema['@type']).toContain('TravelAgency');
+    expect(orgSchema.aggregateRating).toBeUndefined();
   });
 });

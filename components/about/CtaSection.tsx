@@ -39,6 +39,12 @@ export const CtaSection: React.FC = () => (
           Conheça o atendimento para empresas
         </Link>
       </p>
+      <p className="mt-2 text-sm text-zinc-500 font-medium">
+        Prefere ligar ou escrever?{' '}
+        <Link to="/contato/" className="text-anhanga-action font-bold hover:underline">
+          Veja telefone, e-mail e endereço
+        </Link>
+      </p>
     </div>
   </m.section>
 );
