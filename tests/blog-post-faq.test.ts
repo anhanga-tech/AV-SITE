@@ -23,6 +23,8 @@ const TEMPLATE_FAQ_SLUGS = [
   'como-planejar-viagem-orlando-sob-medida',
   'melhor-epoca-viajar-orlando-guia-perfil-viajante',
   'primeiro-cruzeiro',
+  'quanto-custa-beto-carrero-world-2026',
+  'agencia-de-viagens-confiavel-cadastur',
 ];
 const CONTROL_SLUG = 'quanto-custa-viagem-disney-2026';
 
