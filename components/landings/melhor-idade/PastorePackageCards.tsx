@@ -39,7 +39,7 @@ function PackageMeta({ pacote, className }: { pacote: PastorePackage; className?
       <div className="flex items-center gap-1.5">
         <CalendarDays className="size-4 text-anhanga-action flex-shrink-0" aria-hidden="true" />
         <dt className="sr-only">Duração</dt>
-        <dd className="text-slate-600">{pacote.noites} noites</dd>
+        <dd className="text-slate-600">{pacote.dias} dias</dd>
       </div>
     </dl>
   );
@@ -69,17 +69,19 @@ function PeriodBadge({ periodo }: { periodo: string }): React.ReactElement {
 // em CruiseOfferCards.tsx — o card não é clicável, só o botão dentro dele.
 export function FeaturedPackage({ pacote }: { pacote: PastorePackage }): React.ReactElement {
   return (
-    <article className="grid md:grid-cols-2 gap-0 rounded-3xl overflow-hidden bg-white shadow-float">
+    <article className={`grid gap-0 ${pacote.imagem ? 'md:grid-cols-2' : ''} rounded-3xl overflow-hidden bg-white shadow-float`}>
       {/* w-full é obrigatório: sem largura explícita o container do LazyImage
           deriva a largura da altura (aspect-ratio) e estoura a coluna do grid. */}
-      <LazyImage
-        src={pacote.imagem}
-        alt={pacote.imagemAlt}
-        width={800}
-        height={600}
-        sizes="(min-width: 768px) 50vw, 100vw"
-        className="w-full h-64 md:h-full"
-      />
+      {pacote.imagem ? (
+        <LazyImage
+          src={pacote.imagem.src}
+          alt={pacote.imagem.alt}
+          width={800}
+          height={600}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="w-full h-64 md:h-full"
+        />
+      ) : null}
       <div className="p-8 md:p-10 flex flex-col">
         <PeriodBadge periodo={pacote.periodo} />
         <h3 className="mt-3 text-2xl md:text-3xl font-black text-anhanga-dark leading-tight">
@@ -111,17 +113,10 @@ export function FeaturedPackage({ pacote }: { pacote: PastorePackage }): React.R
   );
 }
 
+// Sem foto de propósito: não há foto licenciada da maioria destes destinos.
 export function PastorePackageCard({ pacote }: { pacote: PastorePackage }): React.ReactElement {
   return (
-    <article className="flex flex-col rounded-2xl overflow-hidden bg-white shadow-float">
-      <LazyImage
-        src={pacote.imagem}
-        alt={pacote.imagemAlt}
-        width={480}
-        height={300}
-        sizes="(min-width: 768px) 33vw, 100vw"
-        className="w-full h-48"
-      />
+    <article className="flex h-full flex-col rounded-2xl overflow-hidden bg-white shadow-float">
       <div className="p-6 flex flex-col flex-1">
         <PeriodBadge periodo={pacote.periodo} />
         <h3 className="mt-2 text-xl font-black text-anhanga-dark leading-tight">{pacote.destino}</h3>
