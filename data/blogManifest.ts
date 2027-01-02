@@ -1441,11 +1441,11 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       },
       {
         "question": "A meia-entrada do Beto Carrero compensa?",
-        "answer": "Nem sempre. O desconto de 50% é calculado sobre o valor de bilheteria, não sobre a promoção. Em janeiro de 2027, a meia de 1 dia custa R$ 199,50, mais do que o ingresso antecipado comum em boa parte do ano. Compare os dois valores na sua data antes de comprar."
+        "answer": "Nem sempre. O desconto de 50% é calculado sobre o valor de bilheteria, não sobre a promoção. Em janeiro de 2027, a meia de 1 dia custa R$ 199,50, mais do que o ingresso antecipado comum em várias datas. Compare os dois valores na sua data antes de comprar."
       },
       {
         "question": "O Beto Carrero abre todos os dias?",
-        "answer": "Não. Em algumas terças e quartas de abril, maio, junho, agosto e setembro de 2027 que testamos, não havia ingresso à venda no site. Confira o calendário oficial do parque antes de comprar o voo."
+        "answer": "Nem sempre há ingresso à venda. No site do parque, em 2 de janeiro de 2027, não encontramos ingresso para algumas terças e quartas de abril, maio, junho, agosto e setembro. Confira o calendário oficial do parque antes de comprar o voo."
       },
       {
         "question": "Onde ficar hospedado perto do Beto Carrero World?",
