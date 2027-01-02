@@ -1453,7 +1453,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
       }
     ],
     "slug": "quanto-custa-beto-carrero-world-2026",
-    "readingTime": "8 min de leitura",
+    "readingTime": "9 min de leitura",
     "faqMissingFromBody": true
   },
   {
