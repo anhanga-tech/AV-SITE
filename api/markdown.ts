@@ -104,33 +104,38 @@ const lollapaloozaPage = memoize0((): string => {
     return `# Lollapalooza Brasil — Anhangá Viagens
 
 **URL:** ${SITE_BASE}/lollapalooza
-**Status:** Campanha 2026 encerrada. Lista de espera para 2027 aberta.
+**Status:** Hospedagem para a edição de 2027.
+**Datas:** 19, 20 e 21 de março de 2027, no Autódromo de Interlagos, em São Paulo.
 
 ## Sobre
 
-A Anhangá Viagens é especialista em pacotes para o Lollapalooza Brasil. A operação da edição 2026 foi encerrada com sucesso e disponibilidade esgotada. Esta página concentra a lista de espera para a próxima edição.
-
-## Lista de espera 2027
-
-Quem se cadastra nesta página recebe aviso prioritário quando os pacotes para o Lollapalooza Brasil 2027 abrirem. Cadastro disponível em: ${SITE_BASE}/lollapalooza
+A Anhangá Viagens procura hospedagem em São Paulo para quem vai ao Lollapalooza Brasil 2027. Ingresso e transporte não estão inclusos. Pedido de cotação em: ${SITE_BASE}/lollapalooza
 
 ## Perguntas Frequentes
 
-### Os pacotes para o Lollapalooza 2026 estão esgotados?
+### Ainda dá para reservar hospedagem para o Lollapalooza 2027?
 
-Sim. A campanha de pacotes 2026 foi encerrada com disponibilidade esgotada. Mantivemos esta página ativa para orientar quem pesquisou pela edição atual e abrir a lista de espera da edição 2027.
+Sim. A Anhangá procura hospedagem em São Paulo para quem vai ao festival, de acordo com os dias, a cidade de saída e o orçamento. As opções dependem da disponibilidade dos hotéis na hora da cotação.
 
-### Como funciona a Lista de Espera Lolla 2027?
+### Quando é o Lollapalooza Brasil 2027?
 
-Você deixa nome e e-mail nesta página e a Anhangá entra em contato quando a próxima campanha abrir. Isso ajuda a priorizar quem já demonstrou interesse na experiência do festival.
+Nos dias 19, 20 e 21 de março de 2027, no Autódromo de Interlagos, em São Paulo. Segundo a organização, os portões abrem às 11h e o evento termina à 1h da manhã.
+
+### O pacote inclui ingresso?
+
+Não. A gente cuida da hospedagem. O ingresso é vendido no canal oficial do festival, a Ticketmaster Brasil.
+
+### O pacote inclui transporte até o autódromo?
+
+Não. O transporte não está incluso. A gente considera o acesso à Linha 9-Esmeralda na hora de sugerir o hotel.
 
 ### Qual a melhor região para se hospedar durante o festival?
 
-As regiões com acesso facilitado à Linha 9 - Esmeralda, além de bairros como Pinheiros e Vila Olímpia, seguem sendo as mais estratégicas para quem quer logística inteligente nos dias de evento.
+Bairros com acesso à Linha 9-Esmeralda, que atende a estação Autódromo, facilitam a chegada. Pinheiros e Vila Olímpia são boas opções para quem também quer bares e restaurantes por perto.
 
-### Posso montar um pacote personalizado para 2027?
+### Quantas noites devo reservar?
 
-Sim. A lista de espera serve justamente para identificar quem quer prioridade quando retomarmos orçamento, hospedagem e operação para a próxima edição do Lollapalooza.
+Conte a noite de cada dia de festival, inclusive a do último, porque os shows terminam de madrugada. Quem vai nos três dias costuma precisar de pelo menos três noites, de sexta para segunda.
 `;
 });
 

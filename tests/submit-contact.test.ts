@@ -119,7 +119,7 @@ test('chatbot contact modal saves trip context with the same key used for the pr
 });
 
 test('landing de shows grava o show e a cidade de origem; outras origens não', async () => {
-    for (const [source, saved] of [['shows-sao-paulo', true], ['orlando', false]] as const) {
+    for (const [source, saved] of [['shows-sao-paulo', true], ['lollapalooza', true], ['orlando', false]] as const) {
         setOdooEnv();
         const mock = createOdooMock();
         global.fetch = mock.fetch;

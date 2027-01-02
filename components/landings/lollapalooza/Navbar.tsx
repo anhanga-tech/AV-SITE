@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Menu, X, MessageCircle } from 'lucide-react';
-import { NAVIGATION_LINKS } from './constants';
-import { WAITLIST_SECTION_ID } from './constants';
+import { NAVIGATION_LINKS, STAY_CTA_LABEL, STAY_SECTION_ID } from './constants';
 import { BRAND_LOGO_BLUE_URL } from '../../../lib/media-assets';
 import { useScrolled } from '../../Header/useScrolled';
 
@@ -14,7 +13,7 @@ interface NavbarCta {
   label: string;
   mobileLabel: string;
   ariaLabel: string;
-  /** Sufixo dos ids e do data-tracking (ex.: `lolla-waitlist`). */
+  /** Sufixo dos ids e do data-tracking (ex.: `lolla-stay`). */
   trackingId: string;
 }
 
@@ -23,15 +22,15 @@ interface NavbarProps {
   cta?: NavbarCta;
 }
 
-const WAITLIST_CTA: NavbarCta = {
-  href: `#${WAITLIST_SECTION_ID}`,
-  label: 'Lista de Espera',
-  mobileLabel: 'Entrar na Lista',
-  ariaLabel: 'Ir para a lista de espera',
-  trackingId: 'lolla-waitlist',
+const STAY_CTA: NavbarCta = {
+  href: `#${STAY_SECTION_ID}`,
+  label: STAY_CTA_LABEL,
+  mobileLabel: STAY_CTA_LABEL,
+  ariaLabel: `${STAY_CTA_LABEL}: ir para o formulário`,
+  trackingId: 'lolla-stay',
 };
 
-const Navbar: React.FC<NavbarProps> = ({ links = NAVIGATION_LINKS, cta = WAITLIST_CTA }) => {
+const Navbar: React.FC<NavbarProps> = ({ links = NAVIGATION_LINKS, cta = STAY_CTA }) => {
   const [isOpen, setIsOpen] = useState(false);
   // rAF-throttled scroll hook (shared with Header/BackToTop) instead of an
   // unthrottled listener that called setState on every native scroll event.

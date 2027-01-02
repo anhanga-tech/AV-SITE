@@ -18,8 +18,8 @@ test.describe('Landing Page FAQ Suite', () => {
     {
       path: '/lollapalooza',
       title: 'Dúvidas Frequentes',
-      firstQuestion: 'Os pacotes para o Lollapalooza 2026 estão esgotados?',
-      firstAnswerFragment: 'campanha de pacotes 2026 foi encerrada'
+      firstQuestion: 'Ainda dá para reservar hospedagem para o Lollapalooza 2027?',
+      firstAnswerFragment: 'procura hospedagem em São Paulo'
     },
     {
       path: '/melhor-idade',

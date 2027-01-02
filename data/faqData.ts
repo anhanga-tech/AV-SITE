@@ -34,9 +34,9 @@ export const FAQ_SCHEMA_ITEMS: FAQSchemaItem[] = [
       '4 passos simples: Vamos conversar? Você começa pelo chat, conta seus sonhos e informa quanto quer investir Desenhando o sonho Nossos especialistas criam um roteiro dia-a-dia personalizado Burocracia? Deixa com a gente Emitimos voos, hotéis, passeios e parcelamos Fui! Partiu viajar Você recebe vouchers organizados. Se precisar de algo na viagem, a gente atende no WhatsApp de segunda a sexta, das 9h às 19h, e sábado, das 10h às 15h (horário de Brasília).',
   },
   {
-    question: 'Como funciona a página do Lollapalooza Brasil na Anhangá?',
+    question: 'A Anhangá oferece hospedagem para o Lollapalooza Brasil 2027?',
     answer:
-      'Somos especialistas em grandes festivais. A landing do Lollapalooza Brasil concentra as atualizações da campanha vigente, histórico da operação e a lista de espera para a próxima abertura quando a edição atual já estiver encerrada. Quem se cadastra primeiro recebe aviso prioritário quando a próxima edição abre.',
+      'Sim. Procuramos hotel em São Paulo para quem vai ao Lollapalooza Brasil, nos dias 19, 20 e 21 de março de 2027, no Autódromo de Interlagos. Ingresso e transporte não estão inclusos.',
   },
   {
     question: 'Vocês têm viagens para quem tem 50+ (Melhor Idade)?',
