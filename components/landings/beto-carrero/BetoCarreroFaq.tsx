@@ -97,7 +97,7 @@ const BetoCarreroFaq: React.FC = () => {
               </h3>
 
               <p className="text-zinc-300 text-lg mb-8 max-w-lg mx-auto">
-                Não perca tempo em sites confusos. Diga a data e receba sua proposta completa hoje mesmo.
+                Não perca tempo em sites confusos. Diga a data e a idade das crianças, e um consultor monta a proposta com você.
               </p>
 
               <div className="transform hover:scale-105 transition-transform duration-300">

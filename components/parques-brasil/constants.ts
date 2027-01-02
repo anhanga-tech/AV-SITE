@@ -74,7 +74,7 @@ export const PARKS: Park[] = [
     tier: 'credenciado',
     kind: 'Parque temático',
     claim:
-      'É o maior parque temático da América Latina e o único do país que junta montanha-russa, zoológico e show de dublê no mesmo ingresso.',
+      'É o maior parque temático da América Latina e o único do país que junta montanha-russa, áreas da DreamWorks e show de dublê no mesmo ingresso.',
     bestFor:
       'Família com filhos de idades diferentes. Enquanto um encara a FireWhip, o outro fica na área da Madagascar — e ninguém passa o dia esperando.',
     days: '2 dias inteiros de parque, 3 a 4 de roteiro',
@@ -87,7 +87,7 @@ export const PARKS: Park[] = [
       license: { name: 'Licença Unsplash', url: 'https://unsplash.com/license', author: 'Pietra K.' },
     },
     href: '/beto-carrero/',
-    short: { tagline: 'Montanha-russa, zoológico e show de dublê no mesmo ingresso.', age: 'Todas', days: '3 a 4', when: 'Fora de jan e jul' },
+    short: { tagline: 'Montanha-russa, áreas da DreamWorks e show de dublê no mesmo ingresso.', age: 'Todas', days: '3 a 4', when: 'Fora de jan e jul' },
   },
   {
     slug: 'hopi-hari',
@@ -195,7 +195,7 @@ export const PARQUES_FAQ_ITEMS = [
   {
     question: 'Qual o melhor parque do Brasil para ir com criança pequena?',
     answer:
-      'O Beto Carrero World, em Penha (SC). Ele tem áreas temáticas pensadas para quem ainda não alcança a altura mínima dos brinquedos radicais, além de zoológico e shows — o que dá programa para a criança durante o dia inteiro, não só meia hora. O Hopi Hari, por comparação, rende bem mais para adolescente e adulto.',
+      'O Beto Carrero World, em Penha (SC). Ele tem áreas temáticas pensadas para quem ainda não alcança a altura mínima dos brinquedos radicais, além de shows, o que dá programa para a criança durante o dia inteiro, não só meia hora. O Hopi Hari, por comparação, rende bem mais para adolescente e adulto.',
   },
   {
     question: 'Dá para fazer o Beto Carrero em um dia só?',

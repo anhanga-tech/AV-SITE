@@ -1,4 +1,6 @@
 import { FAQ_SCHEMA_ITEMS } from '../data/faqData';
+import { BETO_FAQ_ITEMS } from '../components/landings/beto-carrero/betoFaqItems';
+import { BETO_PRICES_CHECKED_AT, BETO_TICKET_PRICES } from '../components/landings/beto-carrero/betoTicketPrices';
 import { BLOG_POST_MANIFEST } from '../data/blogManifest';
 import { BLOG_POST_MARKDOWN } from '../data/blogMarkdown';
 import { checkRateLimit } from '../lib/rate-limit';
@@ -155,26 +157,20 @@ Beto Carrero World é o maior parque temático da América Latina, localizado em
 
 - Hot Wheels (família e crianças)
 - FireWhip (montanha-russa radical)
-- Zoológico interno
+- Big Drop (torre de queda livre)
 - Área temática Madagascar
+
+## Ingresso do parque em 2027
+
+| Data | 1 dia | 2 dias |
+| --- | --- | --- |
+${BETO_TICKET_PRICES.map((price) => `| ${price.date} | ${price.oneDay} | ${price.twoDays} |`).join('\n')}
+
+Preço por pessoa do ingresso comum no site do parque, consultado em ${BETO_PRICES_CHECKED_AT}. Muda por lote.
 
 ## Perguntas Frequentes
 
-### Quanto custa em média um pacote para o Beto Carrero?
-
-O valor varia conforme a temporada e o tipo de hospedagem, mas pacotes personalizados que incluem hotel próximo e ingressos costumam começar em torno de R$ 1.200 a R$ 1.800 por pessoa, dependendo da origem e duração.
-
-### Qual a idade recomendada para visitar o parque?
-
-O Beto Carrero World possui atrações para todas as idades. Desde a área temática da Hot Wheels e Madagascar para os pequenos, até montanhas-russas radicais como a FireWhip para os mais velhos. É um destino perfeito para famílias com crianças de todas as faixas etárias.
-
-### Como funciona o estacionamento no Beto Carrero?
-
-O parque oferece um amplo estacionamento oficial pago e seguro. Para quem quer mais comodidade, nossos pacotes podem incluir transfers privativos ou coletivos saindo direto do hotel, eliminando preocupações com trânsito e vagas.
-
-### Qual a duração ideal para viajar ao Beto Carrero?
-
-Para aproveitar o parque com conforto e conhecer as principais atrações, recomendamos roteiros de 3 a 4 dias, permitindo pelo menos 2 dias inteiros dentro do parque.
+${BETO_FAQ_ITEMS.map((item) => `### ${item.question}\n\n${item.answer}`).join('\n\n')}
 `;
 });
 

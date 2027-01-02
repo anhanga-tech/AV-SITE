@@ -1654,7 +1654,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "title": "Disney vs Beto Carrero: Qual Escolher para Crianças de 4 a 10 Anos?",
     "excerpt": "Disney ou Beto Carrero? A resposta depende da idade das crianças, do orçamento e de quanto a família está pronta para aproveitar. Comparação honesta com custos reais.",
     "date": "2026-07-04",
-    "dateModified": "2026-07-23",
+    "dateModified": "2027-01-02",
     "author": "felipe-william",
     "category": "Experiencias",
     "image": "https://media.anhanga.tur.br/images/blog/disney-ou-beto-carrero.jpg",
@@ -1675,7 +1675,7 @@ export const BLOG_POST_MANIFEST: PostMeta[] = [
     "faq": [
       {
         "question": "Qual é mais barato, Beto Carrero ou Disney?",
-        "answer": "O Beto Carrero é bem mais acessível. Uma família de 4 pessoas consegue fazer a viagem completa por R$ 8.000 a R$ 15.000. A mesma família na Disney dificilmente sai por menos de R$ 40.000 considerando voos, hospedagem, ingressos e alimentação por 8 dias."
+        "answer": "O Beto Carrero é bem mais acessível. Uma família de 4 pessoas consegue fazer a viagem completa por R$ 8.000 a R$ 15.000. A mesma família na Disney dificilmente sai por menos de R$ 47.000 considerando voos, hospedagem, ingressos e alimentação por 8 dias."
       },
       {
         "question": "Com que idade a criança aproveita mais a Disney?",

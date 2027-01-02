@@ -25,31 +25,32 @@ const Hero: React.FC = () => {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-white border-2 border-fun-dark px-3 py-1.5 md:px-5 md:py-2.5 rounded-full font-bold text-xs md:text-sm lg:text-base mb-6 md:mb-8 transform -rotate-2 shadow-hard hover:rotate-0 transition-transform cursor-default z-20">
             <Zap size={18} className="text-fun-pink fill-current" />
-            <span className="uppercase tracking-wide text-fun-dark">Diversão sem Burocracia</span>
+            <span className="uppercase tracking-wide text-fun-dark">Agente credenciado do parque</span>
           </div>
 
           {/* Headline — h1 is the visible heading to avoid sr-only cloaking risk */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-sans font-black text-fun-dark leading-[1.1] md:leading-[1] lg:leading-[0.9] mb-6 md:mb-8 drop-shadow-sm max-w-2xl lg:max-w-none">
-            Memórias Que Começam no <br className="hidden md:block" />
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl font-sans font-black text-fun-dark leading-[1.1] md:leading-[1] mb-6 md:mb-8 drop-shadow-sm max-w-2xl lg:max-w-none">
+            Pacote para o <br className="hidden md:block" />
             <span className="relative inline-block mt-1 md:mt-2 lg:mt-4">
               <span className="relative z-10">Beto Carrero</span>
               {/* Marker Highlight Decoration behind the text */}
               <svg className="absolute -bottom-1 md:-bottom-2 left-0 w-full h-6 md:h-8 lg:h-10 text-fun-pink opacity-90 z-0" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden>
                 <path d="M0 16 C18 6, 36 20, 54 12 C72 4, 90 18, 100 14 L100 24 L0 24 Z" fill="currentColor" />
               </svg>
-            </span>
+            </span>{' '}
+            em 2027
           </h1>
 
           {/* Subheadline */}
           <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-sans text-fun-dark mb-8 md:mb-12 leading-relaxed font-semibold max-w-lg lg:max-w-2xl mx-auto lg:mx-0">
-            Aéreo + Hotel + Ingresso em um só pacote. <br className="hidden lg:block" />
+            Voo, hotel e ingresso para 2027, num plano só. <br className="hidden lg:block" />
             Você só se preocupa em <span className="bg-fun-pink text-white px-2 py-0.5 transform -rotate-1 inline-block rounded-sm shadow-sm">gritar na montanha-russa.</span>
           </p>
 
           {/* CTA Area */}
           <div className="flex flex-col sm:flex-row items-center gap-6 relative z-20">
             <div className="relative hover:scale-105 transition-transform duration-300">
-              <Button text="Quero meu pacote no WhatsApp" tooltip="Resposta rápida!" className="w-full sm:w-auto px-8 py-5 text-xl lg:text-2xl" dataTracking="hero-betocarrero" />
+              <Button text="Quero meu pacote no WhatsApp" tooltip="Gente de verdade responde" className="w-full sm:w-auto px-8 py-5 text-xl lg:text-2xl" dataTracking="hero-betocarrero" />
             </div>
 
             {/* Hand-drawn Arrow pointing to button (Hidden on mobile to save space) */}
@@ -106,7 +107,7 @@ const Hero: React.FC = () => {
             <div className="absolute bottom-16 -left-4 sm:bottom-20 sm:-left-12 md:-left-4 md:bottom-24 lg:bottom-8 lg:-left-16 xl:bottom-24 xl:-left-20 bg-fun-pink text-white p-3 sm:p-4 lg:p-4 xl:p-6 px-4 sm:px-6 lg:px-6 xl:px-8 rounded-xl border-2 border-fun-dark shadow-hard transform -rotate-12 z-30 animate-[float_5s_ease-in-out_infinite_1s] scale-90 sm:scale-100 md:scale-85 lg:scale-75 xl:scale-110">
               <div className="flex items-center gap-2 lg:gap-3">
                 <Ticket size={20} className="sm:size-6 lg:size-8" />
-                <span className="font-sans font-bold text-sm sm:text-lg lg:text-2xl">Ingresso VIP</span>
+                <span className="font-sans font-bold text-sm sm:text-lg lg:text-2xl">Ingresso oficial</span>
               </div>
               {/* Perforation line */}
               <div className="absolute -right-1 top-1/2 -translate-y-1/2 size-3 lg:size-4 bg-fun-yellow rounded-full border-2 border-fun-dark"></div>

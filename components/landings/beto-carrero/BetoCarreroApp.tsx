@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Hero from './Hero';
 import Problem from './Problem';
 import Solution from './Solution';
+import TripPlanning from './TripPlanning';
 import Attractions from './Attractions';
 import Features from './Features';
 import Footer from './Footer';
@@ -11,8 +12,8 @@ import { getBetoAssetUrl } from './assetPath';
 import BetoCarreroFaq from './BetoCarreroFaq';
 
 const NAV_LINKS = [
-  { name: 'O Perrengue', href: '#problem' },
-  { name: 'A Solução', href: '#solution' },
+  { name: 'O que inclui', href: '#solution' },
+  { name: 'Preços e datas', href: '#precos' },
   { name: 'Atrações', href: '#attractions' },
   { name: 'Dúvidas', href: '#faq' },
 ];
@@ -194,6 +195,7 @@ const App: React.FC = () => {
         {/* Added scroll-mt (scroll margin top) to offset the fixed header */}
         <div id="problem" className="scroll-mt-32 md:scroll-mt-48"><Problem /></div>
         <div id="solution" className="scroll-mt-32 md:scroll-mt-48"><Solution /></div>
+        <div id="precos" className="scroll-mt-32 md:scroll-mt-48"><TripPlanning /></div>
         <div id="attractions" className="scroll-mt-32 md:scroll-mt-48"><Attractions /></div>
         <Features />
         <div id="faq" className="scroll-mt-32 md:scroll-mt-48"><BetoCarreroFaq /></div>
@@ -203,12 +205,12 @@ const App: React.FC = () => {
 
       {/* Mobile/Sticky CTA */}
       <div className={`fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur border-t-4 border-fun-dark transition-transform duration-300 z-50 md:hidden ${showSticky ? 'translate-y-0' : 'translate-y-full'}`}>
-        <Button text="Quero meu Pacote" fullWidth={true} tooltip="Clique para iniciar" variant="secondary" dataTracking="sticky-mobile-betocarrero" />
+        <Button text="Quero meu pacote" fullWidth={true} tooltip="Clique para iniciar" variant="secondary" dataTracking="sticky-mobile-betocarrero" />
       </div>
 
       {/* Desktop Sticky Bubble */}
       <div className={`fixed bottom-8 right-8 transition duration-500 z-50 hidden xl:block ${showSticky ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}`}>
-        <Button text="Orçamento Rápido" tooltip="Receba em poucos minutos" dataTracking="sticky-desktop-betocarrero" />
+        <Button text="Pedir orçamento" tooltip="Gente de verdade responde" dataTracking="sticky-desktop-betocarrero" />
       </div>
 
     </div>
