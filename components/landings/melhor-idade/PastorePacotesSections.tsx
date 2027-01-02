@@ -151,7 +151,7 @@ export function PastorePacotesList({
           className="mb-10"
         >
           <h2 id="pacotes-titulo" className="text-3xl md:text-4xl font-black text-anhanga-dark mb-3">
-            Seleção da temporada 2026/2027
+            Seleção da temporada 2027
           </h2>
           <p className="text-slate-600 text-lg max-w-2xl">
             Poucos pacotes, escolhidos a dedo entre o catálogo completo da Pastore. Cada um vem

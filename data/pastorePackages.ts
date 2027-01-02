@@ -5,9 +5,9 @@
 // poucas saídas escolhidas a dedo, com uma nota autoral, não a grade completa
 // que a Pastore vende. Mantenha entre ~4 e 8.
 //
-// Fonte dos dados: catálogo 2026/2027 em
+// Fonte dos dados: catálogo 2027 em
 // https://viagens.pastoreturismo.com.br/programacao-pastore-operadora
-// (checado em 03/08/2026). Só entram pacotes com vagas abertas no momento da
+// (checado em 02/01/2027). Só entram pacotes com vagas abertas no momento da
 // checagem ("Vagas disponíveis" ou "Lançamento") — nunca "Grupo completo".
 // O status em si NÃO é renderizado na página: ele muda de um rebuild para o
 // outro e a Anhangá não tem como garantir disponibilidade em tempo real, só
@@ -20,17 +20,14 @@
 // genérica, não específica de cruzeiro).
 //
 // Revisão periódica necessária: o catálogo da Pastore roda por temporada — os
-// pacotes abaixo vencem com o tempo (o mais próximo em 2026-09-20). Reconferir
+// pacotes abaixo vencem com o tempo (o mais próximo em 2027-04-08). Reconferir
 // a URL acima e repor a lista com a mesma cadência de data/cruiseOffers.ts,
 // antes que a página fique vazia.
 //
-// Imagens: `imagem` é um path relativo servido pelo R2 (media.anhanga.tur.br).
-// São PLACEHOLDERS reaproveitados do blog (mesmo padrão de data/cruiseOffers.ts)
-// até a Pastore licenciar fotos reais de cada roteiro — troque o path e o alt
-// quando isso acontecer. Escolhidos com cuidado para NÃO contradizer a legenda
-// (nada de foto do México ilustrando Chile/Argentina, ou Carnaval ilustrando
-// Réveillon): se não houver placeholder honesto para um pacote, deixe-o fora
-// da lista em vez de forçar uma imagem enganosa.
+// Imagens: `imagem` é opcional e só aparece no card em destaque. Use um path
+// relativo servido pelo R2 (media.anhanga.tur.br) com foto do próprio destino.
+// Sem foto honesta do lugar, deixe o campo fora: melhor card só com texto do
+// que foto de outro destino.
 
 export interface PastorePackage {
   /** Slug estável — vira React key, data-tracking e não muda ao editar o mix. */
@@ -40,10 +37,10 @@ export interface PastorePackage {
   categoria: 'Nacional' | 'Internacional';
   /** Rótulo de período legível ("Outubro 2026", "Dezembro 2026 – Janeiro 2027"). */
   periodo: string;
-  noites: number;
-  /** Path relativo no R2 (sem host); otimizado pelo LazyImage. */
-  imagem: string;
-  imagemAlt: string;
+  /** Total de dias informado no catálogo, com deslocamento. */
+  dias: number;
+  /** Foto do destino no R2 (path sem host). Só o card em destaque exibe. */
+  imagem?: { src: string; alt: string };
   /** 1–2 linhas autorais: por que ESTE pacote foi destacado. */
   notaCuratorial: string;
   /** Tags curtas — vira badge no card. */
@@ -56,56 +53,82 @@ export interface PastorePackage {
 
 export const PASTORE_PACKAGES: readonly PastorePackage[] = [
   {
-    id: 'grand-tour-italia-out-2026',
-    destino: 'Grand Tour Itália',
+    id: 'sicilia-malta-abr-2027',
+    destino: 'Sicília e Malta',
     categoria: 'Internacional',
-    periodo: 'Outubro 2026',
-    noites: 13,
-    imagem: 'images/blog/europa-gastronomica-italia.jpg',
-    imagemAlt: 'Rua histórica de cidade italiana ao entardecer',
+    periodo: '22 de abril a 4 de maio de 2027',
+    dias: 13,
     notaCuratorial:
-      'Um dos roteiros mais aguardados do catálogo da Pastore — clássico europeu com hospedagem, deslocamento e guia em português resolvidos do início ao fim.',
+      'Palermo, Taormina, Siracusa, La Valletta e a ilha de Gozo no mesmo roteiro. Bom para quem já conhece Roma e Florença e quer outra Itália.',
+    perfis: ['História', 'Quem já foi à Itália'],
+    expiraEm: '2027-04-08',
+  },
+  {
+    id: 'lencois-maranhenses-mai-2027',
+    destino: 'Lençóis Maranhenses e São Luís',
+    categoria: 'Nacional',
+    periodo: '16 a 21 de maio de 2027',
+    dias: 6,
+    notaCuratorial:
+      'Dunas, lagoas e o centro histórico de São Luís em seis dias. Em maio as lagoas costumam estar cheias.',
+    perfis: ['Natureza', 'Sem voo internacional'],
+    expiraEm: '2027-05-02',
+  },
+  {
+    id: 'turquia-mai-2027',
+    destino: 'Turquia: a rota dos impérios',
+    categoria: 'Internacional',
+    periodo: '22 de maio a 6 de junho de 2027',
+    dias: 16,
+    notaCuratorial:
+      'Istambul, Capadócia, Pamukkale e Éfeso. São muitos trechos internos, e aqui eles já vêm resolvidos.',
+    perfis: ['História', 'Roteiro longo'],
+    expiraEm: '2027-05-08',
+  },
+  {
+    id: 'foz-do-iguacu-jun-2027',
+    destino: 'Foz do Iguaçu',
+    categoria: 'Nacional',
+    periodo: '13 a 17 de junho de 2027',
+    dias: 5,
+    notaCuratorial:
+      'O mais curto da seleção. Serve de teste para quem nunca viajou em grupo.',
+    perfis: ['Primeira vez em grupo', 'Roteiro curto'],
+    expiraEm: '2027-05-30',
+  },
+  {
+    id: 'franca-provence-jun-2027',
+    destino: "França: Paris, Provence e Côte d'Azur",
+    categoria: 'Internacional',
+    periodo: '27 de junho a 11 de julho de 2027',
+    dias: 15,
+    imagem: { src: 'images/destinations/paris.jpg', alt: 'Vista de Paris' },
+    notaCuratorial:
+      'Paris e o sul da França na mesma viagem, na época em que os campos de lavanda da Provence costumam florescer.',
     perfis: ['Clássico europeu', 'Casal ou sozinho'],
     featured: true,
-    expiraEm: '2026-09-20',
+    expiraEm: '2027-06-13',
   },
   {
-    id: 'croacia-eslovenia-montenegro-out-2026',
-    destino: 'Croácia, Eslovênia e Montenegro',
+    id: 'marrocos-ago-2027',
+    destino: 'Marrocos: palácios e desertos',
     categoria: 'Internacional',
-    periodo: 'Outubro/Novembro 2026',
-    noites: 15,
-    imagem: 'images/destinations/lisboa.jpg',
-    imagemAlt: 'Cidade europeia à beira-mar com telhados históricos',
+    periodo: '28 de agosto a 8 de setembro de 2027',
+    dias: 12,
     notaCuratorial:
-      'Três países bálcãs em um único roteiro fechado — a Pastore resolve a logística de cruzar fronteiras, que costuma ser o maior obstáculo de quem tenta montar essa viagem sozinho.',
-    perfis: ['Múltiplos países', 'Quem já viajou em grupo'],
-    expiraEm: '2026-10-04',
+      'As cidades imperiais e as dunas do Saara, com hospedagem em hotéis cinco estrelas.',
+    perfis: ['Cultura', 'Hotéis 5 estrelas'],
+    expiraEm: '2027-08-14',
   },
   {
-    id: 'natal-joao-pessoa-fev-2027',
-    destino: 'Natal e João Pessoa',
+    id: 'cidades-historicas-minas-set-2027',
+    destino: 'Cidades históricas de Minas Gerais',
     categoria: 'Nacional',
-    periodo: 'Fevereiro 2027',
-    noites: 6,
-    imagem: 'images/blog/caribe-destinos-para-brasileiros.jpg',
-    imagemAlt: 'Praia de águas claras com coqueiros',
+    periodo: '13 a 18 de setembro de 2027',
+    dias: 6,
     notaCuratorial:
-      'Praia no Nordeste brasileiro, sem voo internacional nem troca de conexão — roteiro mais curto, bom para testar viagem em grupo pela primeira vez.',
-    perfis: ['Primeira vez em grupo', 'Sem voo internacional'],
-    expiraEm: '2027-02-07',
-  },
-  {
-    id: 'cartagena-san-andres-jan-2027',
-    destino: 'Cartagena e San Andrés',
-    categoria: 'Internacional',
-    periodo: 'Janeiro 2027',
-    noites: 7,
-    imagem: 'images/destinations/cartagena.jpg',
-    imagemAlt: 'Cidade histórica colonial à beira-mar no Caribe',
-    notaCuratorial:
-      'Caribe colombiano em roteiro fechado, sem a dor de cabeça de organizar cada trecho sozinho — sol, mar e a companhia do grupo do início ao fim.',
-    perfis: ['Praia', 'Roteiro curto'],
-    expiraEm: '2027-01-04',
+      'Igrejas barrocas, casarões e ruas de pedra, com hospedagem em pousadas. Vale pelo ritmo e pela história, perto de casa.',
+    perfis: ['História', 'Sem voo internacional'],
+    expiraEm: '2027-08-30',
   },
 ];

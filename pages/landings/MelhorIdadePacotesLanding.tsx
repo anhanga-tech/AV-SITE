@@ -37,13 +37,13 @@ const MelhorIdadePacotesLanding: React.FC = () => {
         <div data-pastore-pacotes-landing className="bg-anhanga-light min-h-screen font-sans">
           <Seo
             title="Pacotes Pastore 50+ | Anhangá Viagens"
-            description="Pacotes em grupo da temporada 2026/2027 da Pastore Turismo para o público 50+, com curadoria da Anhangá e especialista para confirmar disponibilidade."
+            description="Pacotes em grupo da temporada 2027 da Pastore Turismo para o público 50+, com curadoria da Anhangá e especialista para confirmar disponibilidade."
             canonical="https://www.anhanga.tur.br/melhor-idade/pacotes-pastore/"
             noHreflang
           />
           <ServiceSchema
             name="Pacotes em Grupo Pastore Turismo — Melhor Idade"
-            description="Seleção de pacotes em grupo da temporada 2026/2027 da Pastore Turismo, parceira da Anhangá Viagens, para o público 50+."
+            description="Seleção de pacotes em grupo da temporada 2027 da Pastore Turismo, parceira da Anhangá Viagens, para o público 50+."
             serviceUrl="https://www.anhanga.tur.br/melhor-idade/pacotes-pastore/"
             serviceType="Turismo em Grupo para Melhor Idade"
             areaServed="Brasil"
