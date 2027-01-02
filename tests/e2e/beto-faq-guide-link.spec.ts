@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 // painel fechado (aria-hidden, invisível), ele não pode receber foco pelo Tab.
 test('link do guia de custo do Beto Carrero só é focável com a resposta aberta', async ({ page }) => {
   await page.goto('/beto-carrero/');
-  const link = page.getByRole('link', { name: 'Guia: quanto custa o Beto Carrero World em 2026' });
+  const link = page.getByRole('link', { name: 'Guia: quanto custa o Beto Carrero World em 2027' });
   const question = page.getByRole('button', { name: /Quanto custa em média um pacote para o Beto Carrero/ });
 
   // A pergunta de preço é a primeira e abre por padrão.
