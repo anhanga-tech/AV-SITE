@@ -23,7 +23,13 @@ test('a tabela da landing repete os preços e a data de consulta do post de cust
 test('a landing mostra preços, regra de idade e link para o guia de custo no HTML estático', async () => {
   const { appHtml } = await render('/beto-carrero/');
   const html = normalize(appHtml);
-  for (const price of BETO_TICKET_PRICES) assert.ok(html.includes(price.twoDays));
+  const rows = html.split('<tr').slice(1).map((row) => row.split('</tr>')[0]);
+  for (const price of BETO_TICKET_PRICES) {
+    const row = rows.find((candidate) => candidate.includes(`>${price.date}<`));
+    assert.ok(row, `sem linha na tabela: ${price.date}`);
+    assert.ok(row.includes(`>${price.oneDay}<`) && row.includes(`>${price.twoDays}<`), `preço errado: ${price.date}`);
+  }
+  assert.match(html, /compra antecipada/);
   assert.match(html, /De 2 a 4 anos e 11 meses/);
   assert.match(html, /href="\/blog\/quanto-custa-beto-carrero-world-2026\/"/);
   assert.match(html, /<h1[\s\S]*Beto Carrero[\s\S]*em 2027[\s\S]*<\/h1>/);
@@ -33,7 +39,10 @@ test('a landing mostra preços, regra de idade e link para o guia de custo no HT
 test('a versão em Markdown traz os mesmos preços e perguntas da página', async () => {
   const response = await markdownHandler(new Request('http://localhost/api/markdown?path=/beto-carrero'));
   const body = await response.text();
-  for (const price of BETO_TICKET_PRICES) assert.ok(body.includes(price.date));
-  for (const item of BETO_FAQ_ITEMS) assert.ok(body.includes(item.answer));
+  for (const price of BETO_TICKET_PRICES) {
+    assert.ok(body.includes(`| ${price.date} | ${price.oneDay} | ${price.twoDays} |`), `fora do Markdown: ${price.date}`);
+  }
+  for (const item of BETO_FAQ_ITEMS) assert.ok(body.includes(`### ${item.question}\n\n${item.answer}`));
+  assert.match(body, /compra antecipada/);
   assert.doesNotMatch(body, /zoológico/i);
 });

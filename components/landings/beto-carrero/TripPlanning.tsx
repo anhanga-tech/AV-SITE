@@ -38,8 +38,8 @@ const TripPlanning: React.FC = () => (
             </tbody>
           </table>
           <p className="mt-4 text-sm leading-relaxed text-zinc-600">
-            Preço por pessoa, só do ingresso comum, no site do parque em {BETO_PRICES_CHECKED_AT}. O valor muda por lote e
-            é confirmado na sua proposta.
+            Preço por pessoa do ingresso comum, para compra antecipada, no site do parque em {BETO_PRICES_CHECKED_AT}. No dia
+            da visita, a bilheteria cobra mais. O valor muda por lote e é confirmado na sua proposta.
           </p>
           <p className="mt-4">
             <Link to="/blog/quanto-custa-beto-carrero-world-2026/" className={LINK_CLASS}>

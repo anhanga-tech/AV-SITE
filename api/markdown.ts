@@ -171,7 +171,7 @@ Beto Carrero World é o maior parque temático da América Latina, localizado em
 | --- | --- | --- |
 ${BETO_TICKET_PRICES.map((price) => `| ${price.date} | ${price.oneDay} | ${price.twoDays} |`).join('\n')}
 
-Preço por pessoa do ingresso comum no site do parque, consultado em ${BETO_PRICES_CHECKED_AT}. Muda por lote.
+Preço por pessoa do ingresso comum, para compra antecipada, no site do parque em ${BETO_PRICES_CHECKED_AT}. No dia da visita, a bilheteria cobra mais. O valor muda por lote.
 
 ## Perguntas Frequentes
 
