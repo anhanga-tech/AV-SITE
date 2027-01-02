@@ -28,6 +28,11 @@ test('a página do Beto Carrero liga para a do Hopi Hari', async () => {
   assert.ok(hasLink(await renderAll('/beto-carrero'), '/hopi-hari/'));
 });
 
+test('o mapa do site lista o Hopi Hari na lista principal, além do rodapé', async () => {
+  const html = await renderAll('/mapa-do-site');
+  assert.equal(html.split('href="/hopi-hari/"').length - 1, 2);
+});
+
 test('/corporativo descreve o serviço nos dados estruturados', async () => {
   const html = await renderAll('/corporativo');
   assert.match(html, /"@type":"Service","name":"Viagens corporativas"/);
