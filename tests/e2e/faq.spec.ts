@@ -13,7 +13,7 @@ test.describe('Landing Page FAQ Suite', () => {
       path: '/beto-carrero',
       title: 'Dúvidas? Relaxa.',
       firstQuestion: 'Quanto custa em média um pacote para o Beto Carrero?',
-      firstAnswerFragment: 'R$ 1.200'
+      firstAnswerFragment: 'R$ 139,90'
     },
     {
       path: '/lollapalooza',

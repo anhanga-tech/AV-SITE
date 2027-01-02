@@ -70,7 +70,7 @@ Agência especializada em roteiros 100% personalizados para destinos nacionais e
 | Orlando | EUA | ⭐ 4.98 | R$ 15.000 |
 | Punta Cana | Rep. Dominicana | ⭐ 4.95 | R$ 3.800 |
 | Cancún | México | ⭐ 4.89 | R$ 4.100 |
-| Beto Carrero World | Brasil | ⭐ 4.92 | R$ 1.200 |
+| Beto Carrero World | Brasil | ⭐ 4.92 | Sob consulta |
 | Gramado | Brasil | ⭐ 4.91 | R$ 2.200 |
 | Rio de Janeiro | Brasil | ⭐ 4.93 | R$ 1.900 |
 | Natal | Brasil | ⭐ 4.92 | R$ 2.300 |
@@ -143,7 +143,7 @@ const betoCarreroPage = memoize0((): string => {
     return `# Pacote Beto Carrero World — Anhangá Viagens
 
 **URL:** ${SITE_BASE}/beto-carrero
-**A partir de:** R$ 1.200 a R$ 1.800 por pessoa
+**Preço do pacote:** sob consulta, conforme data, origem e hotel
 **Avaliação:** ⭐ 5.0
 
 ## Sobre

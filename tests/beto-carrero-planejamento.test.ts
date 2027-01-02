@@ -44,5 +44,6 @@ test('a versão em Markdown traz os mesmos preços e perguntas da página', asyn
   }
   for (const item of BETO_FAQ_ITEMS) assert.ok(body.includes(`### ${item.question}\n\n${item.answer}`));
   assert.match(body, /compra antecipada/);
+  assert.doesNotMatch(body, /R\$ 1\.[28]00/);
   assert.doesNotMatch(body, /zoológico/i);
 });
